@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.0-beta.9
-* Copyright (c) 2026-11-23 22:14:12 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.1-beta.1
+* Copyright (c) 2026-12-08 15:41:48 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 import EventEmitter from 'eventemitter3';
@@ -14,6 +14,7 @@ import Logger from '@ezuikit/utils-logger';
 import Zoom$1 from '@ezuikit/control-zoom';
 import { Ptz as Ptz$1, MobilePtz } from '@ezuikit/control-ptz';
 import BroadcastPanel from '@ezuikit/control-broadcast';
+import AIChatPanel from '@ezuikit/control-aichat';
 import RecListModal from '@ezuikit/control-rec-list-modal';
 import { DatePicker, TimePicker } from '@ezuikit/control-date-picker';
 import { MobileTimeLine, TimeLine } from '@ezuikit/control-time-line';
@@ -93,6 +94,13 @@ var THEME_PROPS = [
 /**
  * 当移动端 picker 控件打开时需要关闭动画（定时器）
  */ var CLEAR_TIMER_HEADER_FOOTER_ANIMATION = 'CLEAR_TIMER_HEADER_FOOTER_ANIMATION';
+/**
+ * `_displayMore()` 递归链的最大深度
+ *
+ * footer 的每个控件在收拢/展开时各消耗一次递归，控件总数有限（`footer.btnList` 长度），
+ * 正常一轮远小于该值。设上限是为了在「收拢」与「展开」判定互相打架（窗口尺寸抖动、
+ * 字体加载导致宽度回跳）时不把调用栈打爆。
+ */ var DISPLAY_MORE_MAX_DEPTH = 64;
 /**
  * 'rec', 'cloudRec', 'cloudRecord' 是一个组，并且要在头部（移动端特殊处理)
  *
@@ -243,6 +251,16 @@ var EVENTS = {
     /** 麦克风音量变化 */ talkVolumeChange: 'talkVolumeChange',
     /** 语音广播状态变化 */ broadcastPanelChange: 'broadcastPanelChange',
     /** AI对话框状态变化 */ aichatChange: 'aichatChange',
+    /**
+   * AI 对话框：用户发送消息（面板已把消息上屏，业务方监听后调用自己的 AI 接口）
+   *
+   * 载荷：`{ eventType: 'messageSent', message: string, timestamp: number }`
+   */ aiMessageSent: 'aiMessageSent',
+    /** AI 对话框：快捷操作点击，载荷 `{ eventType: 'quickAction', type: string, messageContent?: string, timestamp }` */ aiQuickAction: 'aiQuickAction',
+    /** AI 对话框：查看全部视频，载荷 `{ eventType: 'viewAll', videos: VideoItem[], timestamp }` */ aiViewAll: 'aiViewAll',
+    /** AI 对话框：视频卡点击，载荷 `{ eventType: 'videoPlay', video: VideoItem, timestamp }` */ aiVideoPlay: 'aiVideoPlay',
+    /** AI 对话框：未开通 AI 云存储时点击「开通」，载荷 `{ eventType: 'upgradeService', timestamp, data }` */ aiUpgradeService: 'aiUpgradeService',
+    /** AI 对话框面板内部错误，载荷 `{ eventType: 'error', code, msg, error }` */ aiChatError: 'aiChatError',
     /** 直播模式切换 */ liveChange: 'liveChange',
     /** 回放下拉选择变化 */ recDropdownChange: 'recDropdownChange',
     /** 录像列表面板状态变化 */ recListChange: 'recListChange',
@@ -304,6 +322,12 @@ var EVENTS = {
         /** 语音广播面板录音完成（正常停止，或达到最长时长自动停止），参数为 WAV 录音 `Blob` */ broadcastRecordComplete: 'Control.broadcastRecordComplete',
         /** AI对话框状态变化 */ aichatChange: 'Control.aichatChange',
         /** AI对话框控件销毁 */ aichatDestroy: 'Control.aichatDestroy',
+        /** AI对话框：用户发送消息 */ aichatMessageSent: 'Control.aichatMessageSent',
+        /** AI对话框：快捷操作点击 */ aichatQuickAction: 'Control.aichatQuickAction',
+        /** AI对话框：查看全部视频 */ aichatViewAll: 'Control.aichatViewAll',
+        /** AI对话框：视频卡点击（请求上层切换播放地址） */ aichatVideoPlay: 'Control.aichatVideoPlay',
+        /** AI对话框：未开通服务时点击「开通」 */ aichatUpgradeService: 'Control.aichatUpgradeService',
+        /** AI对话框：面板内部错误 */ aichatError: 'Control.aichatError',
         /** 直播按钮点击 */ liveChange: 'Control.liveChange',
         /** 直播控件销毁 */ liveDestroy: 'Control.liveDestroy',
         /** 回放下拉选择变化 */ recDropdownChange: 'Control.recDropdownChange',
@@ -384,7 +408,7 @@ function getLocale(locales, language) {
     return (locales == null ? void 0 : locales[language]) || (locales == null ? void 0 : locales['zh']) || {};
 }
 
-function _defineProperties$a(target, props) {
+function _defineProperties$b(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -393,8 +417,8 @@ function _defineProperties$a(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$a(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$a(Constructor.prototype, protoProps);
+function _create_class$b(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$b(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _inherits$A(subClass, superClass) {
@@ -591,7 +615,7 @@ function _set_prototype_of$A(o, p) {
         if (!playType) return true;
         return this.supportedPlayTypes.includes(playType);
     };
-    _create_class$a(Control, [
+    _create_class$b(Control, [
         {
             key: "active",
             get: /**
@@ -1250,7 +1274,7 @@ var MESSAGE_DEFAULT_OPTIONS = {};
     return Message;
 }(Control);
 
-function _defineProperties$9(target, props) {
+function _defineProperties$a(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -1259,8 +1283,8 @@ function _defineProperties$9(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$9(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$9(Constructor.prototype, protoProps);
+function _create_class$a(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$a(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _extends$z() {
@@ -1338,7 +1362,7 @@ function _set_prototype_of$w(o, p) {
             });
         }
     };
-    _create_class$9(Play, [
+    _create_class$a(Play, [
         {
             key: "playing",
             get: /**
@@ -1577,7 +1601,7 @@ function _unsupported_iterable_to_array$2(o, minLen) {
    * ```
    */ Utils.isMobile = isMobile();
 
-function _defineProperties$8(target, props) {
+function _defineProperties$9(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -1586,8 +1610,8 @@ function _defineProperties$8(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$8(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$8(Constructor.prototype, protoProps);
+function _create_class$9(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$9(Constructor.prototype, protoProps);
     return Constructor;
 }
 var PROGRESS_DEFAULT_OPTIONS = {
@@ -1853,7 +1877,7 @@ var PROGRESS_DEFAULT_OPTIONS = {
             });
         });
     };
-    _create_class$8(Progress, [
+    _create_class$9(Progress, [
         {
             key: "disabled",
             get: function get() {
@@ -1901,7 +1925,7 @@ var PROGRESS_DEFAULT_OPTIONS = {
     return Progress;
 }();
 
-function _defineProperties$7(target, props) {
+function _defineProperties$8(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -1910,8 +1934,8 @@ function _defineProperties$7(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$7(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$7(Constructor.prototype, protoProps);
+function _create_class$8(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$8(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _extends$y() {
@@ -2104,7 +2128,7 @@ var VOLUME_DEFAULT_OPTIONS = {
             _this._toggleMute();
         });
     };
-    _create_class$7(Volume, [
+    _create_class$8(Volume, [
         {
             key: "muted",
             get: /**
@@ -2998,10 +3022,10 @@ var zh = {
     BTN_RETRY: '重试',
     BTN_RELOAD: '重新加载',
     LOADING: '加载中，请稍等...',
-    TIMEFORMAT_ERROR: '时间格式有误，请确认',
+    TIME_FORMAT_ERROR: '时间格式有误，请确认',
     USE_MULTITHREADING_WARING: '您当前浏览器可以开启谷歌实验室多线程特性，获取更好播放体验，避免浏览器卡顿及崩溃,详见',
     OPEN_INSTRUCTIONS: '开启说明',
-    INIT_FINSHED: '初始化播放器完成',
+    INIT_FINISHED: '初始化播放器完成',
     INIT_SUCCESS: '初始化播放器成功',
     GET_PLAYURL_FAILED: '获取播放地址失败',
     VIDEO_LOADING: '视频加载中',
@@ -3026,7 +3050,7 @@ var zh = {
     SPEED_SWITCH_ERROR: '切换播放速度失败',
     SPEED_SWITCH_NOT_SUPPORT: '切换倍速（{{rate}}）不支持',
     SEEK_CANNOT_CROSS_DAYS: 'seek时间不能跨日期',
-    SEEK_TIMEFORMAT_ERROR: 'seek时间格式错误',
+    SEEK_TIME_FORMAT_ERROR: 'seek时间格式错误',
     PAUSE: '暂停',
     PAUSE_FAILED: '暂停失败',
     RESUME: '恢复播放',
@@ -3069,7 +3093,7 @@ var zh = {
     BTN_GLOBAL_FULLSCREEN: '全局全屏',
     BTN_EXIT_GLOBAL_FULLSCREEN: '退出全局全屏',
     BTN_FULLSCREEN: '全屏',
-    BTN_EXIR_FULLSCREEN: '退出全屏',
+    BTN_EXIT_FULLSCREEN: '退出全屏',
     BTN_HD: '画面清晰度',
     BTN_SPEED: '回放倍速',
     BTN_STREAM_TYPE: '码流切换',
@@ -3197,7 +3221,7 @@ var zh = {
     ok: '确定',
     close: '关闭',
     BTN_REC_LIST_TITLE: '录像片段',
-    UNKOWN_ISSUE: '未知问题 【{{scope}}】',
+    UNKNOWN_ISSUE: '未知问题 【{{scope}}】',
     // play: 'Play',
     // pause: 'Pause',
     // fullscreen: 'Fullscreen',
@@ -3250,8 +3274,6 @@ var zh = {
     // 从 ezuikit_js/player/src/ezopen/locales 同步
     391004: '连接到流媒体服务失败',
     SEEK_NOT_SUPPORT: '当前设备不支持seek',
-    VIDEO_LEVEL_SATNDARD: '标清',
-    VIDEO_LEVEL_SPUER: '超清',
     BTN_SOUND: '声音',
     BTN_EXPEND: '全局全屏',
     BTN_WEBEXPEND: '网页全屏',
@@ -3387,10 +3409,10 @@ var en = {
     BTN_RETRY: 'Retry',
     BTN_RELOAD: 'Reload',
     LOADING: 'loading...',
-    TIMEFORMAT_ERROR: 'The time format is wrong, please confirm',
+    TIME_FORMAT_ERROR: 'The time format is wrong, please confirm',
     USE_MULTITHREADING_WARING: 'Your current browser can enable the multi-threaded feature of Google Labs to get a better playback experience and avoid browser freezes and crashes. For details, see:',
     OPEN_INSTRUCTIONS: 'Enablement instructions',
-    INIT_FINSHED: 'Initialize the player completed',
+    INIT_FINISHED: 'Initialize the player completed',
     INIT_SUCCESS: 'Initialize the player successfully',
     GET_PLAYURL_FAILED: 'Failed to obtain the playback address',
     VIDEO_LOADING: 'Video loading',
@@ -3415,7 +3437,7 @@ var en = {
     SPEED_SWITCH_ERROR: 'Failed to switch playback speed',
     SPEED_SWITCH_NOT_SUPPORT: 'Switching speed({{rate}}) is not supported',
     SEEK_CANNOT_CROSS_DAYS: 'The seek time cannot cross dates',
-    SEEK_TIMEFORMAT_ERROR: 'The seek time format is wrong',
+    SEEK_TIME_FORMAT_ERROR: 'The seek time format is wrong',
     PAUSE: 'Pause',
     PAUSE_FAILED: 'Pause failed',
     RESUME: 'Resume playback',
@@ -3458,7 +3480,7 @@ var en = {
     BTN_GLOBAL_FULLSCREEN: 'Global fullscreen',
     BTN_EXIT_GLOBAL_FULLSCREEN: 'Exit global fullscreen',
     BTN_FULLSCREEN: 'Fullscreen',
-    BTN_EXIR_FULLSCREEN: 'Exit fullscreen',
+    BTN_EXIT_FULLSCREEN: 'Exit fullscreen',
     BTN_EXPEND: 'Global full screen',
     BTN_WEBEXPEND: 'Web page full screen',
     BTN_HD: 'Image definition',
@@ -3588,12 +3610,10 @@ var en = {
     ok: 'Ok',
     close: 'Close',
     BTN_REC_LIST_TITLE: 'Records',
-    UNKOWN_ISSUE: 'Unknown issue [{{scope}}]',
+    UNKNOWN_ISSUE: 'Unknown issue [{{scope}}]',
     // 从 ezuikit_js/player/src/ezopen/locales 同步
     391004: 'Failed to connect to streaming service',
     SEEK_NOT_SUPPORT: 'The current device does not support seek',
-    VIDEO_LEVEL_SATNDARD: 'Standard',
-    VIDEO_LEVEL_SPUER: 'Super',
     BTN_SOUND: 'Sound',
     SOUND_DISABLED_WHEN_TALKING: 'Cannot turn on video sound while talking'
 };
@@ -4461,24 +4481,48 @@ function _set_prototype_of$r(o, p) {
 
 /**
  * 函数防抖
- * @param {Function} func
- * @param {number} wait
- * @typeParam T - 函数类型
- * @returns {Function}
- */ // eslint-disable-next-line @typescript-eslint/ban-types
-function debounce(func, wait) {
-    var timeout;
-    return function() {
+ *
+ * 在 `wait` 毫秒内被重复调用时，只有最后一次调用会在静默期结束后真正执行。
+ * 常用于高频事件（resize / mousemove / input）里收敛真正的工作量。
+ *
+ * @param {Function} func 需要防抖的函数
+ * @param {number} wait 静默期（毫秒）
+ * @typeParam T - 函数类型，返回值保持与原函数一致
+ * @returns {Function} 包装后的函数（额外带 `cancel()`，用于在销毁阶段中止挂起的调用）
+ *
+ * @remarks
+ * - 返回的函数**不保留**原函数的返回值：防抖后同步拿不到结果，需要结果请自行用回调/事件承接。
+ * - 定时器句柄显式初始化为 `null`，且 `cancel()` 之后可再次触发，避免 strict 模式下的未初始化引用。
+ *
+ * @example
+ * ```ts
+ * const onResize = debounce(() => doLayout(), 200);
+ * window.addEventListener('resize', onResize);
+ * // 销毁阶段务必调用，否则最后一次挂起的调用会在组件卸载后仍然执行
+ * onResize.cancel();
+ * ```
+ */ function debounce(func, wait) {
+    // 显式初始化为 null：未初始化时 clearTimeout(undefined) 虽然不报错，
+    // 但类型上会退化为 any，且无法表达「当前没有挂起调用」这一状态
+    var timeout = null;
+    var debounced = function debounced() {
+        var _this = this;
         for(var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++){
             args[_key] = arguments[_key];
         }
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        var context = this;
-        clearTimeout(timeout);
+        if (timeout !== null) clearTimeout(timeout);
         timeout = setTimeout(function() {
-            return func.apply(context, args);
+            timeout = null;
+            func.apply(_this, args);
         }, wait);
     };
+    debounced.cancel = function() {
+        if (timeout !== null) {
+            clearTimeout(timeout);
+            timeout = null;
+        }
+    };
+    return debounced;
 }
 
 /**
@@ -4738,7 +4782,7 @@ function _async_to_generator$8(fn) {
         });
     };
 }
-function _defineProperties$6(target, props) {
+function _defineProperties$7(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -4747,8 +4791,8 @@ function _defineProperties$6(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$6(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$6(Constructor.prototype, protoProps);
+function _create_class$7(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$7(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _extends$t() {
@@ -6013,7 +6057,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.0-beta.9'
+                                    sdkVersion: '3.2.1-beta.1'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$8(function() {
@@ -7218,10 +7262,10 @@ var Services = /*#__PURE__*/ function() {
         this.videoLevelList = {};
         this.streamAddressList = {};
     };
-    _create_class$6(Services, [
+    _create_class$7(Services, [
         {
             key: "url",
-            get: function get() {
+            get: /** 当前播放地址（外部可读，不可直接写） */ function get() {
                 return this._url;
             },
             set: function set(url) {
@@ -7308,8 +7352,10 @@ var Services = /*#__PURE__*/ function() {
         _theme_contentControl_emit, _theme_contentControl;
         (_theme_contentControl = theme.contentControl) == null ? void 0 : (_theme_contentControl_emit = _theme_contentControl.emit) == null ? void 0 : _theme_contentControl_emit.call(_theme_contentControl, EVENTS.resize);
     });
-    theme == null ? void 0 : theme.on('getDeviceInfo', function(info) {
-    });
+    // 注：此处曾有 `theme.on('getDeviceInfo', …)` 监听，但全仓库没有任何地方 emit 该事件名，
+    // 回调里也只有一条 console.warn。设备信息走的是 `theme.getDeviceInfoService()`（主动拉取）
+    // 与 Device 控件的 props，不需要主题层再监听一个不存在的入站事件，故移除。
+    // 若后续内核确实会 emit，请先在 `EVENTS` 中登记常量再绑定。
     theme == null ? void 0 : theme.on(EVENTS.firstFrameDisplay, function() {
         theme._disabled(false);
     });
@@ -7420,8 +7466,8 @@ var Services = /*#__PURE__*/ function() {
     // 放大
     // =======================================================
     theme.on(EVENTS.zoomingChange, function(zooming) {
-        var _theme_controls1, _theme_controls_zoomControl1, _theme_controls2;
-        if (((_theme_controls1 = theme.controls) == null ? void 0 : _theme_controls1.zoomControl) && ((_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_zoomControl1 = _theme_controls2.zoomControl) == null ? void 0 : _theme_controls_zoomControl1.active) !== zooming) {
+        var _theme_controls, _theme_controls_zoomControl, _theme_controls1;
+        if (((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.zoomControl) && ((_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_zoomControl = _theme_controls1.zoomControl) == null ? void 0 : _theme_controls_zoomControl.active) !== zooming) {
             theme.controls.zoomControl.active = zooming;
         }
     });
@@ -7650,6 +7696,31 @@ var Services = /*#__PURE__*/ function() {
         });
         theme.controls.aiChatControl.on(EVENTS.control.aichatDestroy, function() {
             theme.emit(EVENTS.control.aichatDestroy);
+        });
+        // 面板内的业务事件：转成主题级事件，SDK / 业务方无需直接拿面板实例
+        theme.controls.aiChatControl.on(EVENTS.control.aichatMessageSent, function(data) {
+            theme.emit(EVENTS.control.aichatMessageSent, data);
+            theme.emit(EVENTS.aiMessageSent, data);
+        });
+        theme.controls.aiChatControl.on(EVENTS.control.aichatQuickAction, function(data) {
+            theme.emit(EVENTS.control.aichatQuickAction, data);
+            theme.emit(EVENTS.aiQuickAction, data);
+        });
+        theme.controls.aiChatControl.on(EVENTS.control.aichatViewAll, function(data) {
+            theme.emit(EVENTS.control.aichatViewAll, data);
+            theme.emit(EVENTS.aiViewAll, data);
+        });
+        theme.controls.aiChatControl.on(EVENTS.control.aichatVideoPlay, function(data) {
+            theme.emit(EVENTS.control.aichatVideoPlay, data);
+            theme.emit(EVENTS.aiVideoPlay, data);
+        });
+        theme.controls.aiChatControl.on(EVENTS.control.aichatUpgradeService, function(data) {
+            theme.emit(EVENTS.control.aichatUpgradeService, data);
+            theme.emit(EVENTS.aiUpgradeService, data);
+        });
+        theme.controls.aiChatControl.on(EVENTS.control.aichatError, function(data) {
+            theme.emit(EVENTS.control.aichatError, data);
+            theme.emit(EVENTS.aiChatError, data);
         });
     }
     // 直播按钮
@@ -7940,6 +8011,8 @@ var ignoreList = [
  * 重新调整播放器窗口大小
  *
  * Adjust the player window size
+ *
+ * @param theme - Theme 实例
  * @param {number | string} width 宽度（number 类型默认px, 支持字符串大小 "100%" | "50vw"）
  * @param {number | string} height 高度（number 类型默认px, 支持字符串大小 "100%" | "50vh"）
  * @since 0.0.1
@@ -7953,22 +8026,30 @@ var ignoreList = [
  * theme.on(Theme.EVENTS.resize, (width: number, height: number) => {})
  * ```
  * @returns {void}
+ *
+ * @remarks
+ * 只写 `width` / `height` 两个属性，**不再拼接 `style.cssText`**。
+ * 旧实现每次调用都执行 `style.cssText += ...`，等于把整条 inline style 读出来、
+ * 拼上新的声明、再整体重新解析一遍：重复调用时字符串里会不断堆叠同名声明
+ * （`width: 600px; width: 500px;`），虽然浏览器最终只取最后一条、视觉结果不变，
+ * 但每次都触发完整的样式解析与重算，调用越频繁开销越大。
+ * 单属性赋值是增量更新，只影响该属性。
+ *
+ * 未传（或传空串 / null）的维度保持原样，不会重置为 `auto`。
  */ function _resize(theme, width, height) {
-    var cssText = '';
-    if (/^\d+(\.\d+)?$/.test(width + '')) {
-        cssText += "width: " + width + "px;";
-    } else if (width) {
-        cssText += "width: " + width + ";";
+    var $container = theme.$container;
+    if (!$container) return;
+    var style = $container.style;
+    // 纯数字（含小数）按 px 处理，其余非空字符串原样透传（'100%' / '50vw' / '2em' …）
+    if (width !== undefined && width !== null && width !== '') {
+        style.width = /^\d+(\.\d+)?$/.test(String(width)) ? "" + width + "px" : String(width);
     }
-    if (/^\d+(\.\d+)?$/.test(height + '')) {
-        cssText += "height: " + height + "px;";
-    } else if (height) {
-        cssText += "height: " + height + ";";
+    if (height !== undefined && height !== null && height !== '') {
+        style.height = /^\d+(\.\d+)?$/.test(String(height)) ? "" + height + "px" : String(height);
     }
-    if (theme.$container) theme.$container.style.cssText += cssText;
 }
 
-function _defineProperties$5(target, props) {
+function _defineProperties$6(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -7977,8 +8058,8 @@ function _defineProperties$5(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$5(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$5(Constructor.prototype, protoProps);
+function _create_class$6(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$6(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _extends$s() {
@@ -8100,7 +8181,7 @@ var ZOOM_DEFAULT_OPTIONS = {
         this.active = !this.active;
         Control.prototype._onControlClick.call(this, e);
     };
-    _create_class$5(Zoom, [
+    _create_class$6(Zoom, [
         {
             key: "value",
             get: function get() {
@@ -9041,7 +9122,7 @@ function _set_prototype_of$m(o, p) {
     return CapturePicture;
 }(Control);
 
-function _defineProperties$4(target, props) {
+function _defineProperties$5(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -9050,8 +9131,8 @@ function _defineProperties$4(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$4(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$4(Constructor.prototype, protoProps);
+function _create_class$5(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$5(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _extends$l() {
@@ -9190,7 +9271,7 @@ function _set_prototype_of$l(o, p) {
     _proto.reset = function reset(hide) {
         this.active = false;
     };
-    _create_class$4(Ptz, [
+    _create_class$5(Ptz, [
         {
             key: "isRotated",
             get: function get() {
@@ -9243,7 +9324,7 @@ function formatTime(seconds, format) {
     return format.replace('HH', pad(hours)).replace('MM', pad(minutes)).replace('SS', pad(secs));
 }
 
-function _defineProperties$3(target, props) {
+function _defineProperties$4(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -9252,8 +9333,8 @@ function _defineProperties$3(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$3(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$3(Constructor.prototype, protoProps);
+function _create_class$4(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$4(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _extends$k() {
@@ -9371,7 +9452,7 @@ var RECORD_DEFAULT_OPTIONS = {
         this.active = !this.active;
         Control.prototype._onControlClick.call(this, e);
     };
-    _create_class$3(Record, [
+    _create_class$4(Record, [
         {
             key: "active",
             get: /**
@@ -9426,7 +9507,7 @@ function _async_to_generator$6(fn) {
         });
     };
 }
-function _defineProperties$2(target, props) {
+function _defineProperties$3(target, props) {
     for(var i = 0; i < props.length; i++){
         var descriptor = props[i];
         descriptor.enumerable = descriptor.enumerable || false;
@@ -9435,8 +9516,8 @@ function _defineProperties$2(target, props) {
         Object.defineProperty(target, descriptor.key, descriptor);
     }
 }
-function _create_class$2(Constructor, protoProps, staticProps) {
-    if (protoProps) _defineProperties$2(Constructor.prototype, protoProps);
+function _create_class$3(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$3(Constructor.prototype, protoProps);
     return Constructor;
 }
 function _extends$j() {
@@ -9644,7 +9725,7 @@ function _ts_generator$6(thisArg, body) {
             });
         }).call(this);
     };
-    _create_class$2(Talk, [
+    _create_class$3(Talk, [
         {
             key: "value",
             get: /**
@@ -10114,6 +10195,19 @@ function _async_to_generator$4(fn) {
         });
     };
 }
+function _defineProperties$2(target, props) {
+    for(var i = 0; i < props.length; i++){
+        var descriptor = props[i];
+        descriptor.enumerable = descriptor.enumerable || false;
+        descriptor.configurable = true;
+        if ("value" in descriptor) descriptor.writable = true;
+        Object.defineProperty(target, descriptor.key, descriptor);
+    }
+}
+function _create_class$2(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties$2(Constructor.prototype, protoProps);
+    return Constructor;
+}
 function _extends$h() {
     _extends$h = Object.assign || function assign(target) {
         for(var i = 1; i < arguments.length; i++){
@@ -10243,38 +10337,215 @@ function _ts_generator$4(thisArg, body) {
         };
     }
 }
+/** 面板未拿到 `env.domain` 时的默认开放平台地址，与主题 services 默认值保持一致 */ var DEFAULT_BASE_URL = 'https://open.ys7.com';
 /**
- * AI对话框控件
+ * 面板自身的事件 → 控件事件
  *
- * 用于触发AI对话框功能的按钮控件
+ * 事件名取自 `@ezuikit/control-aichat` 的 `AIChat.EVENTS`，这里改用字面量，
+ * 避免对面板实现产生类型依赖（面板只保证运行时派发这些事件）。
+ */ var PANEL_FORWARD_EVENTS = [
+    [
+        'messageSent',
+        EVENTS.control.aichatMessageSent
+    ],
+    [
+        'quickAction',
+        EVENTS.control.aichatQuickAction
+    ],
+    [
+        'viewAll',
+        EVENTS.control.aichatViewAll
+    ],
+    [
+        'videoPlay',
+        EVENTS.control.aichatVideoPlay
+    ],
+    [
+        'upgradeService',
+        EVENTS.control.aichatUpgradeService
+    ],
+    [
+        'error',
+        EVENTS.control.aichatError
+    ]
+];
+/**
+ * 业务可通过 `aiChatOptions` 透传给面板的字段
+ *
+ * 主题已接管的 `container` / `language` / `isMobile` / 鉴权字段仍允许覆盖（与 SDK 旧行为一致），
+ * 因此一并列出。
+ */ var PANEL_OPTION_KEYS = [
+    'container',
+    'language',
+    'isMobile',
+    'deviceSerial',
+    'channelNo',
+    'accessToken',
+    'baseURL',
+    'initialMessages',
+    'suggestedQueries',
+    'isAICloudEnabled',
+    'onUpgradeService',
+    'embed'
+];
+/**
+ * AI 对话框控件
+ *
+ * 按钮控件，并代为创建 / 管理 AI 对话面板（`@ezuikit/control-aichat`）：
+ * - 面板首次打开时才创建，避免未使用的页面提前挂载 DOM 与请求推荐内容；
+ * - 点击按钮在「开 / 关」之间切换并派发 `Control.aichatChange`；
+ * - 外部 `EVENTS.aichatChange` 同步面板开合（不回派事件、不调用 `onChange`）；
+ * - 面板内部的业务事件转发为 `Control.aichat*` 事件。
+ *
+ * 面板配置可由 SDK 通过 {@link setPanelOptions} 下发（如 `isAICloudEnabled` / `onUpgradeService`），
+ * 面板创建后再下发会同步到面板的 `updateOptions`。
  *
  * @category Control
  */ var AIChat = /*#__PURE__*/ function(Control) {
     _inherits$h(AIChat, Control);
     function AIChat(options) {
         var _this;
-        var _options_urlInfo_searchParams, _options_urlInfo, _options_urlInfo1;
         _this = Control.call(this, _extends$h({}, options, {
             tagName: 'span',
             controlType: 'button',
             classNameSuffix: 'aichat'
-        })) || this;
+        })) || this, /** AI 对话面板，首次打开时才创建 */ _this._panel = null, /** SDK 下发的面板配置，创建时合并，创建后直接同步给面板 */ _this._panelOptions = {}, /** 开合由控件自身驱动期间不回派事件，避免事件回环 */ _this._syncing = false;
         _this._options = options;
         _this._render();
+        // 外部（SDK）同步面板状态：打开 / 关闭面板，不再向外派发
         _this.on(EVENTS.aichatChange, function(active) {
-            if (_this.active !== active) {
-                _this.active = active;
-                _this._render();
-            }
+            if (_this.active === active) return;
+            _this._togglePanel(active);
+            _this.active = active;
+            _this._render();
         });
-        if (((_options_urlInfo = options.urlInfo) == null ? void 0 : (_options_urlInfo_searchParams = _options_urlInfo.searchParams) == null ? void 0 : _options_urlInfo_searchParams.busType) !== '7' && ((_options_urlInfo1 = options.urlInfo) == null ? void 0 : _options_urlInfo1.recType) === 'cloud' && options.sdkType === 'base') {
-            _this.$container.style.removeProperty('display');
-        } else {
-            _this.$container.style.display = 'none';
-        }
+        _this._updateVisible();
         return _this;
     }
     var _proto = AIChat.prototype;
+    /**
+   * 打开 AI 对话框（面板不存在时创建）
+   */ _proto.open = function open() {
+        if (this.active) return;
+        this._togglePanel(true);
+        this._setActive(true);
+    };
+    /**
+   * 关闭 AI 对话框
+   */ _proto.close = function close() {
+        if (!this.active) return;
+        this._togglePanel(false);
+        this._setActive(false);
+    };
+    /**
+   * 下发面板配置（`isAICloudEnabled` / `onUpgradeService` / 业务覆盖项等）
+   *
+   * 面板未创建时只记录，创建时合并；已创建时同步给面板。
+   * @param options 面板配置
+   */ _proto.setPanelOptions = function setPanelOptions(options) {
+        if (options === void 0) options = {};
+        var _this__panel_updateOptions, _this__panel;
+        this._panelOptions = _extends$h({}, this._panelOptions, options);
+        (_this__panel = this._panel) == null ? void 0 : (_this__panel_updateOptions = _this__panel.updateOptions) == null ? void 0 : _this__panel_updateOptions.call(_this__panel, options);
+    };
+    /**
+   * 更新控件配置：播放地址变化后重新判断按钮显示条件
+   * @param options 控件配置增量
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        this._options = _extends$h({}, this._options, options);
+        this._updateVisible();
+    };
+    /**
+   * 面板是否需要显示：云存储回放（不含云录制）+ 基线 SDK
+   */ _proto._visible = function _visible() {
+        var _urlInfo_searchParams;
+        var urlInfo = this._options.urlInfo;
+        return (urlInfo == null ? void 0 : (_urlInfo_searchParams = urlInfo.searchParams) == null ? void 0 : _urlInfo_searchParams.busType) !== '7' && (urlInfo == null ? void 0 : urlInfo.recType) === 'cloud' && this._options.sdkType === 'base';
+    };
+    _proto._updateVisible = function _updateVisible() {
+        if (this._visible()) {
+            this.$container.style.removeProperty('display');
+        } else {
+            this.$container.style.display = 'none';
+        }
+    };
+    /**
+   * 从控件配置里挑出面板配置项（`aiChatOptions` 透传 + 主题注入的鉴权字段）
+   */ _proto._pickPanelOptions = function _pickPanelOptions() {
+        var source = this._options;
+        return PANEL_OPTION_KEYS.reduce(function(acc, key) {
+            if (source[key] !== undefined) acc[key] = source[key];
+            return acc;
+        }, {});
+    };
+    /**
+   * 组装面板配置：主题默认值 → `aiChatOptions` 覆盖 → SDK 下发（优先级最高）
+   */ _proto._buildPanelOptions = function _buildPanelOptions() {
+        var _options_env;
+        var options = this._options;
+        var defaults = {
+            container: options.rootContainer || document.body,
+            language: options.language === 'en' ? 'en' : 'zh',
+            isMobile: Utils.isMobile,
+            deviceSerial: options.deviceSerial,
+            channelNo: options.channelNo,
+            accessToken: options.accessToken,
+            baseURL: ((_options_env = options.env) == null ? void 0 : _options_env.domain) || DEFAULT_BASE_URL,
+            isAICloudEnabled: true
+        };
+        return _extends$h({}, defaults, this._pickPanelOptions(), this._panelOptions, {
+            // 面板回调签名是 `() => void`，SDK 传入的是 `(data) => void`，运行时兼容
+            onUpgradeService: this._panelOptions.onUpgradeService
+        });
+    };
+    /**
+   * 创建面板并绑定事件
+   */ _proto._getPanel = function _getPanel() {
+        var _this = this;
+        if (this._panel) return this._panel;
+        var panel = new AIChatPanel(this._buildPanelOptions());
+        this._panel = panel;
+        PANEL_FORWARD_EVENTS.forEach(function(param) {
+            var from = param[0], to = param[1];
+            panel.eventEmitter.on(from, function(data) {
+                return _this.emit(to, data);
+            });
+        });
+        // 面板内部开合（关闭按钮 / 业务调用面板方法）→ 同步按钮状态；
+        // 控件自身驱动的开合处于 `_syncing` 中，不再向外派发
+        panel.eventEmitter.on('open', function() {
+            return _this._setActive(true);
+        });
+        panel.eventEmitter.on('close', function() {
+            return _this._setActive(false);
+        });
+        return panel;
+    };
+    /**
+   * 打开 / 关闭面板（不处理按钮状态与事件）
+   */ _proto._togglePanel = function _togglePanel(active) {
+        this._syncing = true;
+        try {
+            if (active) {
+                this._getPanel().open();
+            } else {
+                var _this__panel;
+                (_this__panel = this._panel) == null ? void 0 : _this__panel.close();
+            }
+        } finally{
+            this._syncing = false;
+        }
+    };
+    /**
+   * 同步激活态；状态变化且不是控件自身驱动时向外派发
+   */ _proto._setActive = function _setActive(active) {
+        if (this.active === active) return;
+        this.active = active;
+        this._render();
+        if (this._syncing) return;
+        this.emit(EVENTS.control.aichatChange, active);
+    };
     _proto._render = function _render() {
         var _this_locale;
         this.$container.innerHTML = IconComponents.aiChat({
@@ -10284,6 +10555,7 @@ function _ts_generator$4(thisArg, body) {
     };
     _proto.reset = function reset(hide) {
         if (this.active) {
+            this._togglePanel(false);
             this.active = false;
             this._render();
             this.emit(EVENTS.control.aichatChange, false);
@@ -10291,33 +10563,48 @@ function _ts_generator$4(thisArg, body) {
         }
     };
     /**
-   * 销毁AI对话框控件
+   * 销毁AI对话框控件：面板销毁会移除 DOM、监听并释放请求
    */ _proto.destroy = function destroy() {
+        var _this__panel;
         if (this.active) {
             this.reset();
         }
+        (_this__panel = this._panel) == null ? void 0 : _this__panel.destroy();
+        this._panel = null;
         Control.prototype.destroy.call(this);
     };
     /**
-   * 点击 Control 会触发
+   * 点击 Control 会触发：打开 / 关闭 AI 对话框
    */ _proto._onControlClick = function _onControlClick(e) {
         var _this = this, _superprop_get__onControlClick = function _superprop_get__onControlClick() {
             return Control.prototype._onControlClick;
         };
         return _async_to_generator$4(function() {
-            var _this__options_onChange, _this__options;
+            var _this__options_onChange, _this__options, active;
             return _ts_generator$4(this, function(_state) {
                 _superprop_get__onControlClick().call(_this, e);
-                this.active = !this.active;
-                this.emit(EVENTS.control.aichatChange, this.active);
-                (_this__options = this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options, this.active);
+                active = !this.active;
+                this._togglePanel(active);
+                this.active = active;
                 this._render();
+                this.emit(EVENTS.control.aichatChange, active);
+                (_this__options = this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options, active);
                 return [
                     2
                 ];
             });
         }).call(this);
     };
+    _create_class$2(AIChat, [
+        {
+            key: "panel",
+            get: /**
+   * 当前面板实例；未创建时返回 `null`
+   */ function get() {
+                return this._panel;
+            }
+        }
+    ]);
     return AIChat;
 }(Control);
 /**
@@ -10369,7 +10656,7 @@ function _set_prototype_of$g(o, p) {
     _inherits$g(Live, Control);
     function Live(options) {
         var _this;
-        var _this___options_props1;
+        var _this___options_props;
         _this = Control.call(this, _extends$g({}, options, {
             tagName: 'span',
             controlType: 'button',
@@ -10382,7 +10669,7 @@ function _set_prototype_of$g(o, p) {
             _this.$container.style.display = 'none';
         }
         // 初始化时根据当前播放模式确定激活状态
-        _this._syncActiveByUrlInfo((_this___options_props1 = _this.__options.props) == null ? void 0 : _this___options_props1.urlInfo);
+        _this._syncActiveByUrlInfo((_this___options_props = _this.__options.props) == null ? void 0 : _this___options_props.urlInfo);
         return _this;
     }
     var _proto = Live.prototype;
@@ -10461,7 +10748,7 @@ function _set_prototype_of$f(o, p) {
     _inherits$f(RecDropdown, Control);
     function RecDropdown(options) {
         var _this;
-        var _options_props, _this___options_props1;
+        var _options_props, _this___options_props;
         _this = Control.call(this, _extends$f({}, options, {
             tagName: 'span',
             controlType: 'button',
@@ -10480,7 +10767,7 @@ function _set_prototype_of$f(o, p) {
         }
         // 初始化时根据 urlInfo 确定当前回放类型和激活状态
         _this._recType = options.playType || ((_options_props = options.props) == null ? void 0 : _options_props.playType) || '';
-        _this._syncActiveByUrlInfo((_this___options_props1 = _this.__options.props) == null ? void 0 : _this___options_props1.urlInfo);
+        _this._syncActiveByUrlInfo((_this___options_props = _this.__options.props) == null ? void 0 : _this___options_props.urlInfo);
         _this._render();
         _this._initPicker();
         return _this;
@@ -10491,9 +10778,9 @@ function _set_prototype_of$f(o, p) {
    * 在初始化和播放地址切换后调用
    */ _proto._syncActiveByUrlInfo = function _syncActiveByUrlInfo(urlInfo) {
         if (urlInfo && urlInfo.type === 'rec') {
-            var _urlInfo_searchParams1;
+            var _urlInfo_searchParams;
             this.active = true;
-            if (urlInfo.recType === 'cloud' && ((_urlInfo_searchParams1 = urlInfo.searchParams) == null ? void 0 : _urlInfo_searchParams1.busType) === '7') {
+            if (urlInfo.recType === 'cloud' && ((_urlInfo_searchParams = urlInfo.searchParams) == null ? void 0 : _urlInfo_searchParams.busType) === '7') {
                 this._recType = 'cloudRecord';
             } else if (urlInfo.recType === 'cloud') {
                 this._recType = 'cloudRec';
@@ -10788,13 +11075,13 @@ function _set_prototype_of$e(o, p) {
         this.active = this._panelOpen;
         if (this.active) {
             var // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-            _this__modal, // this._options.rootContainer
+            _this__modal, // this._modal?.showEventFilter(this._options.showEventFilter ?? true);
+            // this._options.rootContainer
             _this__modal1, _this__modal2;
             var $rootContainer = this._options.rootContainer;
             var width = $rootContainer.clientWidth;
             var rect = $rootContainer.getBoundingClientRect();
             (_this__modal = this._modal) == null ? void 0 : _this__modal.setSections(this.records);
-            // this._modal?.showEventFilter(this._options.showEventFilter ?? true);
             (_this__modal1 = this._modal) == null ? void 0 : _this__modal1.open();
             (_this__modal2 = this._modal) == null ? void 0 : _this__modal2.setPosition(width + rect.x, rect.y);
         } else {
@@ -11013,7 +11300,7 @@ var SELECT_DEFAULT_OPTIONS = {
             clone: false
         });
         _this.list = options.list || [];
-        if (options.value !== undefined || options.value !== null) {
+        if (options.value !== undefined && options.value !== null) {
             _this._value = options.value + '';
         }
         var valueKey = (_ref = (_this__options_fieldNames = _this._options.fieldNames) == null ? void 0 : _this__options_fieldNames.value) != null ? _ref : 'value';
@@ -11182,8 +11469,10 @@ var SELECT_DEFAULT_OPTIONS = {
                 return this._value;
             },
             set: function set(value) {
-                if (this.value !== value) {
-                    this._value = value;
+                // 与构造函数保持一致，统一按字符串存储，否则传入数字时 _activeOption 的 `item.value + '' === this.value` 比较会失败
+                var next = value + '';
+                if (this.value !== next) {
+                    this._value = next;
                     this._activeOption();
                 }
             }
@@ -12580,12 +12869,14 @@ function _set_prototype_of$4(o, p) {
     }
     var _proto = Device.prototype;
     _proto._render = function _render() {
-        var _this___options_props_urlInfo, _this___options_props;
+        var _this___options_props;
         // deviceSerial 由播放地址解析而来（parseEzopenUrl 对它不做字符校验），
         // 这里只需要纯文本，用 textContent 从根上避免注入
         var $span = document.createElement('span');
         $span.className = PREFIX_CLASS + "-text " + PREFIX_CLASS + "-text-device";
-        $span.textContent = this._splicingString(this.__options.deviceName, (_this___options_props = this.__options.props) == null ? void 0 : (_this___options_props_urlInfo = _this___options_props.urlInfo) == null ? void 0 : _this___options_props_urlInfo.deviceSerial);
+        // props.urlInfo 的声明是 number | string | Record<string, unknown>，这里按播放地址解析结果收窄
+        var urlInfo = (_this___options_props = this.__options.props) == null ? void 0 : _this___options_props.urlInfo;
+        $span.textContent = this._splicingString(this.__options.deviceName, urlInfo == null ? void 0 : urlInfo.deviceSerial);
         this.$container.replaceChildren($span);
     };
     /**
@@ -12607,7 +12898,17 @@ function _set_prototype_of$4(o, p) {
     return Device;
 }(Control);
 
-var Controls = {
+/**
+ * iconId → 控件构造器 的注册表
+ *
+ * 不再用 `Record<ControlType, typeof Control>` 抹平类型：保留每个键的**具体构造器类型**，
+ * 这样 `new Controls['device'](opts)` 得到的是 `Device` 而不是基类 `Control`，
+ * 主题侧把实例写入 `theme.controls.deviceControl` 时才不需要 `as any`。
+ *
+ * @remarks
+ * 键是动态的调用点（如 `Controls[item.iconId]`）只能拿到构造器联合类型，
+ * 实例化后仍是 `Control`，这是运行时查表的固有限制。
+ */ var Controls = {
     play: Play,
     volume: Volume,
     device: Device,
@@ -12630,6 +12931,8 @@ var Controls = {
     streamType: StreamType,
     date: DatePickerControl,
     time: TimePickerControl,
+    // TimeLineOptions 继承自 @ezuikit/control-time-line 的 BaseTimeLineOptions，其 language 收窄为 'zh' | 'en'，
+    // 与 ControlOptions.language（任意 string）构造签名不兼容；运行时行为一致，这里只做类型断言
     timeLine: TimeLineControl,
     segmentProgress: SegmentProgressControl
 };
@@ -12952,7 +13255,7 @@ var _unmountedControls = function _unmountedControls(theme) {
     if (Object.keys(theme.controls).length > 0) {
         for(var key in theme.controls){
             var _theme_controls_key_destroy, _theme_controls_key;
-            (_theme_controls_key_destroy = (_theme_controls_key = theme.controls[key]).destroy) == null ? void 0 : _theme_controls_key_destroy.call(_theme_controls_key);
+            (_theme_controls_key = theme.controls[key]) == null ? void 0 : (_theme_controls_key_destroy = _theme_controls_key.destroy) == null ? void 0 : _theme_controls_key_destroy.call(_theme_controls_key);
         }
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         theme.controls = null;
@@ -13265,6 +13568,9 @@ function _renderControls(theme, $container, btnList, props) {
                     ].includes(item.iconId)) {
                         continue;
                     }
+                    // iconId 是运行时查表值，构造器只能拿到「所有控件的联合类型」，实例化结果因此被擦成基类 Control；
+                    // 这里的目标键同样是模板字符串，TS 无法把「key ↔ 类」对应起来，属于动态注册表的固有限制，
+                    // 用一次局部断言换取其它位置的强类型（读取端已按 ThemeControlsMap 收窄）。
                     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
                     theme.controls["" + item.iconId + "Control"] = new Controls[item.iconId](_extends$2({
                         rootContainer: theme.$container,
@@ -13539,7 +13845,9 @@ var _renderTimeLine = function _renderTimeLine(theme, container, props) {
     if (props === void 0) props = {};
     if (!theme.controls.timeLineControl && theme.options.timeLineOptions !== null) {
         var _ref;
-        var _theme_urlInfo, _theme_urlInfo1, _theme_options, _theme_options1, _this, _theme_options2;
+        var _theme_urlInfo, _theme_urlInfo1, _theme_options_timeLineOptions;
+        // timeLine 的构造签名因 language 收窄无法与 Control 对齐（见 Controls/index.ts 的说明），
+        // 注册表里已断言为 typeof Control，实例化结果需再断言回具体类型
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         theme.controls.timeLineControl = new Controls['timeLine'](_extends$2({
             getPopupContainer: function getPopupContainer() {
@@ -13548,8 +13856,8 @@ var _renderTimeLine = function _renderTimeLine(theme, container, props) {
             language: theme.options.language,
             locales: theme.i18n.translations,
             coverQuery: ((_theme_urlInfo = theme.urlInfo) == null ? void 0 : _theme_urlInfo.validateCode) ? "decodekey=" + ((_theme_urlInfo1 = theme.urlInfo) == null ? void 0 : _theme_urlInfo1.validateCode) : ''
-        }, ((_theme_options = theme.options) == null ? void 0 : _theme_options["timeLineOptions"]) || {}, {
-            showSectionIcon: ((_theme_options1 = theme.options) == null ? void 0 : _theme_options1["recListOptions"]) !== null ? (_ref = (_this = ((_theme_options2 = theme.options) == null ? void 0 : _theme_options2["timeLineOptions"]) || {}) == null ? void 0 : _this.showSectionIcon) != null ? _ref : true : true,
+        }, theme.options.timeLineOptions || {}, {
+            showSectionIcon: theme.options.recListOptions !== null ? (_ref = (_theme_options_timeLineOptions = theme.options.timeLineOptions) == null ? void 0 : _theme_options_timeLineOptions.showSectionIcon) != null ? _ref : true : true,
             props: props
         }));
         theme.emit(EVENTS.control.timeLineControlInit);
@@ -15736,8 +16044,8 @@ function _unsupported_iterable_to_array(o, minLen) {
 /**
  * 语言包缺 key 时的兜底文案 key
  *
- * 拼写沿用语言包中既有的 `UNKOWN_ISSUE`（少了一个 N），改名属破坏性变更，故保持原样。
- */ var UNKOWN_ISSUE_KEY = 'UNKOWN_ISSUE';
+ * 语言包 key 与常量名统一为 `UNKNOWN_ISSUE`。
+ */ var UNKNOWN_ISSUE_KEY = 'UNKNOWN_ISSUE';
 var THEME_DEFAULT_OPTIONS = {
     dblClickFullscreen: true,
     language: 'zh',
@@ -16092,22 +16400,22 @@ var THEME_DEFAULT_OPTIONS = {
    * 语言包缺 key 时的兜底文案（`customizeMissing` 的实现）
    *
    * 注意底层是把本方法的返回值「原样返回」、不再做插值，所以这里借
-   * `i18n.t(UNKOWN_ISSUE)` 完成插值。而这一次取值本身也可能缺失
+   * `i18n.t(UNKNOWN_ISSUE)` 完成插值。而这一次取值本身也可能缺失
    * （如 `language` 传了不存在的语言，当前语言包整体不存在），
    * 那会再次回调到这里造成无限递归，因此用重入标记兜住，退化为直接返回原始 scope。
    *
-   * 注：`options.locales` 与内置语言包是深合并，无法移除内置的 UNKOWN_ISSUE，
+   * 注：`options.locales` 与内置语言包是深合并，无法移除内置的 UNKNOWN_ISSUE，
    * 因此正常配置下不会走到退化分支。
    * @param scope 缺失的多语言 key
    * @param variables 原始插值变量
    */ _proto._missingText = function _missingText(scope, variables) {
         // 兜底文案自身也缺失（如当前语言的语言包不存在）：直接返回最初的 scope，
-        // 而不是兜底 key 本身，否则用户看到的是 'UNKOWN_ISSUE' 这种无意义内容
+        // 而不是兜底 key 本身，否则用户看到的是 'UNKNOWN_ISSUE' 这种无意义内容
         if (this._missingScope !== null) return "" + this._missingScope;
         this._missingScope = scope;
         try {
             // scope 放在最后，避免调用方传入同名变量把它覆盖掉
-            return this.i18n.t(UNKOWN_ISSUE_KEY, _extends({}, variables, {
+            return this.i18n.t(UNKNOWN_ISSUE_KEY, _extends({}, variables, {
                 scope: scope
             }));
         } finally{
@@ -16557,8 +16865,18 @@ var THEME_DEFAULT_OPTIONS = {
    */ _proto._footerMoreControlShow = function _footerMoreControlShow() {
         this._displayMore();
     };
-    /* istanbul ignore next -- jsdom has no layout engine; clientWidth-driven footer overflow (More) logic is not exercisable in unit tests */ _proto._displayMore = function _displayMore() {
+    /* istanbul ignore next -- jsdom has no layout engine; clientWidth-driven footer overflow (More) logic is not exercisable in unit tests */ _proto._displayMore = function _displayMore(depth) {
         var _this = this;
+        if (depth === void 0) depth = 0;
+        // 递归深度护栏：理论上每轮必定从 list 中取走一项，但 resize（节流 20ms）与
+        // footerMore 判定（防抖 200ms）会与递归交替执行，窗口尺寸抖动时可能出现
+        // 「刚收拢一项又被判定为可展开」的来回拉扯。控件总数是有限的（footer btnList 长度），
+        // 超过该数量仍未见底，说明判定逻辑陷入振荡，直接中止而不是让调用栈继续增长。
+        if (depth > DISPLAY_MORE_MAX_DEPTH) {
+            var _this_logger;
+            (_this_logger = this.logger) == null ? void 0 : _this_logger.warn("[_displayMore] recursion depth exceeded " + DISPLAY_MORE_MAX_DEPTH + ", aborted");
+            return;
+        }
         if (this._footer) {
             var _this__footer_$left, _this__footer_$right;
             // 判断 footer 的控件是否能放置的下， 否则隐藏暂时 more 按钮
@@ -16609,12 +16927,15 @@ var THEME_DEFAULT_OPTIONS = {
                     for(var _iterator = _create_for_of_iterator_helper_loose(popList), _step; !(_step = _iterator()).done;){
                         var item = _step.value;
                         if (item) {
-                            var _this_controls_key_$container, _this_controls_key, _this_controls, _this_controls_key_$container1, _this_controls_key1, _this_controls1, _this_controls_key_resetPopupContainer, _this_controls_key2, _this_controls2, _this_controls3, _this__footerMoreControl2;
+                            var _this_controls, _control_$container, _control_$container1, _this__footerMoreControl2;
                             var key = "" + item.iconId + "Control";
-                            var width = ((_this_controls = this.controls) == null ? void 0 : (_this_controls_key = _this_controls[key]) == null ? void 0 : (_this_controls_key_$container = _this_controls_key.$container) == null ? void 0 : _this_controls_key_$container.clientWidth) || 0;
-                            var height = ((_this_controls1 = this.controls) == null ? void 0 : (_this_controls_key1 = _this_controls1[key]) == null ? void 0 : (_this_controls_key_$container1 = _this_controls_key1.$container) == null ? void 0 : _this_controls_key_$container1.clientHeight) || 0;
-                            (_this_controls2 = this.controls) == null ? void 0 : (_this_controls_key2 = _this_controls2[key]) == null ? void 0 : (_this_controls_key_resetPopupContainer = _this_controls_key2.resetPopupContainer) == null ? void 0 : _this_controls_key_resetPopupContainer.call(_this_controls_key2, this._footerMoreControl.$panel, 'prepend');
-                            (_this__footerMoreControl2 = this._footerMoreControl) == null ? void 0 : _this__footerMoreControl2.add(key, item.part, (_this_controls3 = this.controls) == null ? void 0 : _this_controls3[key], {
+                            var control = (_this_controls = this.controls) == null ? void 0 : _this_controls[key];
+                            // 控件可能已被模板移除，取不到就跳过，不要往 More 里塞空实例
+                            if (!control) continue;
+                            var width = ((_control_$container = control.$container) == null ? void 0 : _control_$container.clientWidth) || 0;
+                            var height = ((_control_$container1 = control.$container) == null ? void 0 : _control_$container1.clientHeight) || 0;
+                            control.resetPopupContainer == null ? void 0 : control.resetPopupContainer.call(control, this._footerMoreControl.$panel, 'prepend');
+                            (_this__footerMoreControl2 = this._footerMoreControl) == null ? void 0 : _this__footerMoreControl2.add(key, item.part, control, {
                                 width: width,
                                 height: height
                             });
@@ -16623,12 +16944,14 @@ var THEME_DEFAULT_OPTIONS = {
                 } else if (this._footerMoreControl) {
                     var item1 = list.pop();
                     if (item1) {
-                        var _this_controls_key_$container2, _this_controls_key3, _this_controls4, _this_controls_key_$container3, _this_controls_key4, _this_controls5, _this_controls_key_resetPopupContainer1, _this_controls_key5, _this_controls6, _this_controls7, _this__footerMoreControl3;
+                        var _this_controls1, _control_$container2, _control_$container3, _this__footerMoreControl3;
                         var key1 = "" + item1.iconId + "Control";
-                        var width1 = ((_this_controls4 = this.controls) == null ? void 0 : (_this_controls_key3 = _this_controls4[key1]) == null ? void 0 : (_this_controls_key_$container2 = _this_controls_key3.$container) == null ? void 0 : _this_controls_key_$container2.clientWidth) || 0;
-                        var height1 = ((_this_controls5 = this.controls) == null ? void 0 : (_this_controls_key4 = _this_controls5[key1]) == null ? void 0 : (_this_controls_key_$container3 = _this_controls_key4.$container) == null ? void 0 : _this_controls_key_$container3.clientHeight) || 0;
-                        (_this_controls6 = this.controls) == null ? void 0 : (_this_controls_key5 = _this_controls6[key1]) == null ? void 0 : (_this_controls_key_resetPopupContainer1 = _this_controls_key5.resetPopupContainer) == null ? void 0 : _this_controls_key_resetPopupContainer1.call(_this_controls_key5, this._footerMoreControl.$panel, 'prepend');
-                        (_this__footerMoreControl3 = this._footerMoreControl) == null ? void 0 : _this__footerMoreControl3.add(key1, item1.part, (_this_controls7 = this.controls) == null ? void 0 : _this_controls7[key1], {
+                        var control1 = (_this_controls1 = this.controls) == null ? void 0 : _this_controls1[key1];
+                        if (!control1) return;
+                        var width1 = ((_control_$container2 = control1.$container) == null ? void 0 : _control_$container2.clientWidth) || 0;
+                        var height1 = ((_control_$container3 = control1.$container) == null ? void 0 : _control_$container3.clientHeight) || 0;
+                        control1.resetPopupContainer == null ? void 0 : control1.resetPopupContainer.call(control1, this._footerMoreControl.$panel, 'prepend');
+                        (_this__footerMoreControl3 = this._footerMoreControl) == null ? void 0 : _this__footerMoreControl3.add(key1, item1.part, control1, {
                             width: width1,
                             height: height1
                         });
@@ -16642,7 +16965,7 @@ var THEME_DEFAULT_OPTIONS = {
                 }));
                 if (this._footerMoreControl) {
                     // 防止 More 不存在导致死循环
-                    this._displayMore();
+                    this._displayMore(depth + 1);
                 }
             } else {
                 var _this__footerMoreControl_list2, _this__footerMoreControl4, _this__footerMoreControl_list3, _this__footerMoreControl5;
@@ -16693,7 +17016,7 @@ var THEME_DEFAULT_OPTIONS = {
                     this.emit(Theme.EVENTS.control.footerMoreShowControlsChange, !!this._footerMoreControl, (_this__footerMoreControl8 = this._footerMoreControl) == null ? void 0 : (_this__footerMoreControl_list5 = _this__footerMoreControl8.list) == null ? void 0 : _this__footerMoreControl_list5.map(function(item) {
                         return item.key;
                     }));
-                    this._displayMore();
+                    this._displayMore(depth + 1);
                 }
             }
         }
@@ -16701,7 +17024,10 @@ var THEME_DEFAULT_OPTIONS = {
     /**
    * 移除事件
    */ _proto._removeEventListener = function _removeEventListener() {
-        var _this__fullscreen, _this__cleanUpResizeObserver_unobserve, _this__cleanUpResizeObserver;
+        var _this__fullscreen, // disconnect 而不是 unobserve：unobserve 只是摘掉单个节点，observer 实例本身仍存活，
+        // 内部持有的观察列表/回调闭包不会释放；disconnect 会清空全部观察目标并把实例置空。
+        // 先 disconnect 再兜底 unobserve，兼容只实现了 unobserve 的旧版清理对象。
+        _this__cleanUpResizeObserver_disconnect, _this__cleanUpResizeObserver, _this__cleanUpResizeObserver_unobserve, _this__cleanUpResizeObserver1;
         if (this._isCurrentFullscreen) {
             var // 如果当前处于全屏状态，移除后需要退出全屏
             _this__fullscreen1;
@@ -16711,7 +17037,8 @@ var THEME_DEFAULT_OPTIONS = {
         this._fullscreen = null;
         this._cleanupOrientation == null ? void 0 : this._cleanupOrientation.call(this);
         this._cleanupOrientation = null;
-        (_this__cleanUpResizeObserver = this._cleanUpResizeObserver) == null ? void 0 : (_this__cleanUpResizeObserver_unobserve = _this__cleanUpResizeObserver.unobserve) == null ? void 0 : _this__cleanUpResizeObserver_unobserve.call(_this__cleanUpResizeObserver);
+        (_this__cleanUpResizeObserver = this._cleanUpResizeObserver) == null ? void 0 : (_this__cleanUpResizeObserver_disconnect = _this__cleanUpResizeObserver.disconnect) == null ? void 0 : _this__cleanUpResizeObserver_disconnect.call(_this__cleanUpResizeObserver);
+        (_this__cleanUpResizeObserver1 = this._cleanUpResizeObserver) == null ? void 0 : (_this__cleanUpResizeObserver_unobserve = _this__cleanUpResizeObserver1.unobserve) == null ? void 0 : _this__cleanUpResizeObserver_unobserve.call(_this__cleanUpResizeObserver1);
         this._cleanUpResizeObserver = null;
         window.removeEventListener('resize', this._throttleMobileInnerWidthHeight);
         this._throttleMobileInnerWidthHeight = null;
@@ -16756,7 +17083,8 @@ var THEME_DEFAULT_OPTIONS = {
         ].forEach(function(key) {
             var _this_controls;
             if ((_this_controls = _this.controls) == null ? void 0 : _this_controls["" + key + "Control"]) {
-                _this.controls["" + key + "Control"].reset();
+                var _this_controls_;
+                (_this_controls_ = _this.controls["" + key + "Control"]) == null ? void 0 : _this_controls_.reset();
             }
         });
     };
@@ -17743,7 +18071,8 @@ var THEME_DEFAULT_OPTIONS = {
                         ].forEach(function(key) {
                             var _this_controls;
                             if ((_this_controls = _this.controls) == null ? void 0 : _this_controls["" + key + "Control"]) {
-                                _this.controls["" + key + "Control"].reset();
+                                var _this_controls_;
+                                (_this_controls_ = _this.controls["" + key + "Control"]) == null ? void 0 : _this_controls_.reset();
                             }
                         });
                         this._disabled(true);
@@ -17971,6 +18300,22 @@ var THEME_DEFAULT_OPTIONS = {
    * 对讲中
    */ function get() {
                 return this._talking;
+            }
+        },
+        {
+            key: "AIChat",
+            get: /**
+   * AI 对话面板实例
+   *
+   * 面板由 `aiChatControl` 懒创建（首次打开 / 调用面板方法时才实例化），
+   * 未创建过时为 `null`。SDK / 业务方通常只需监听 `EVENTS.aiMessageSent` 等事件，
+   * 需要直接操作面板（如追加消息）时再取本属性。
+   *
+   * @since 3.2.1
+   */ function get() {
+                var _ref;
+                var _this_controls_aiChatControl, _this_controls;
+                return (_ref = (_this_controls = this.controls) == null ? void 0 : (_this_controls_aiChatControl = _this_controls.aiChatControl) == null ? void 0 : _this_controls_aiChatControl.panel) != null ? _ref : null;
             }
         },
         {
@@ -18223,6 +18568,6 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.0-beta.9';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.1-beta.1';
 
 export { CONTROL_INIT_EVENTS, Control, EVENTS, Fullscreen, Loading, Message, Play, Poster, Rec, Theme, Utils, Volume };

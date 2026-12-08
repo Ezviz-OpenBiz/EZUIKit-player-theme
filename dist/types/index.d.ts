@@ -2,12 +2,16 @@ import EventEmitter from 'eventemitter3';
 import I18n, { TranslateVariables, I18nTranslation } from '@ezuikit/utils-i18n';
 import { LoggerCls, LoggerOptions } from '@ezuikit/utils-logger';
 import Picker from '@skax/picker';
-import { BasePtzOptions } from '@ezuikit/control-ptz';
+import { BasePtzOptions, Ptz as Ptz$1, MobilePtz } from '@ezuikit/control-ptz';
+import { BroadcastOptions as BroadcastOptions$1 } from '@ezuikit/control-broadcast';
+import * as AIChatPanel from '@ezuikit/control-aichat';
+import AIChatPanel__default, { AIChatOptions as AIChatOptions$1 } from '@ezuikit/control-aichat';
 import { RecListModalOptions } from '@ezuikit/control-rec-list-modal';
+import { DatePicker, TimePickerOptions, TimePicker } from '@ezuikit/control-date-picker';
+import { TimeLineTimeSection, BaseTimeLineOptions } from '@ezuikit/control-time-line';
+import { SegmentProgressOptions } from '@ezuikit/control-segment-progress';
 import * as _ezuikit_utils_tools from '@ezuikit/utils-tools';
-import Zoom from '@ezuikit/control-zoom';
-import { TimeLineTimeSection } from '@ezuikit/control-time-line';
-import { TimePickerOptions } from '@ezuikit/control-date-picker';
+import Zoom$1 from '@ezuikit/control-zoom';
 
 /** 填充模式 */
 declare const THEME_SCALE_MODE_TYPE: {
@@ -173,6 +177,22 @@ declare const EVENTS: {
     readonly broadcastPanelChange: "broadcastPanelChange";
     /** AI对话框状态变化 */
     readonly aichatChange: "aichatChange";
+    /**
+     * AI 对话框：用户发送消息（面板已把消息上屏，业务方监听后调用自己的 AI 接口）
+     *
+     * 载荷：`{ eventType: 'messageSent', message: string, timestamp: number }`
+     */
+    readonly aiMessageSent: "aiMessageSent";
+    /** AI 对话框：快捷操作点击，载荷 `{ eventType: 'quickAction', type: string, messageContent?: string, timestamp }` */
+    readonly aiQuickAction: "aiQuickAction";
+    /** AI 对话框：查看全部视频，载荷 `{ eventType: 'viewAll', videos: VideoItem[], timestamp }` */
+    readonly aiViewAll: "aiViewAll";
+    /** AI 对话框：视频卡点击，载荷 `{ eventType: 'videoPlay', video: VideoItem, timestamp }` */
+    readonly aiVideoPlay: "aiVideoPlay";
+    /** AI 对话框：未开通 AI 云存储时点击「开通」，载荷 `{ eventType: 'upgradeService', timestamp, data }` */
+    readonly aiUpgradeService: "aiUpgradeService";
+    /** AI 对话框面板内部错误，载荷 `{ eventType: 'error', code, msg, error }` */
+    readonly aiChatError: "aiChatError";
     /** 直播模式切换 */
     readonly liveChange: "liveChange";
     /** 回放下拉选择变化 */
@@ -283,6 +303,18 @@ declare const EVENTS: {
         readonly aichatChange: "Control.aichatChange";
         /** AI对话框控件销毁 */
         readonly aichatDestroy: "Control.aichatDestroy";
+        /** AI对话框：用户发送消息 */
+        readonly aichatMessageSent: "Control.aichatMessageSent";
+        /** AI对话框：快捷操作点击 */
+        readonly aichatQuickAction: "Control.aichatQuickAction";
+        /** AI对话框：查看全部视频 */
+        readonly aichatViewAll: "Control.aichatViewAll";
+        /** AI对话框：视频卡点击（请求上层切换播放地址） */
+        readonly aichatVideoPlay: "Control.aichatVideoPlay";
+        /** AI对话框：未开通服务时点击「开通」 */
+        readonly aichatUpgradeService: "Control.aichatUpgradeService";
+        /** AI对话框：面板内部错误 */
+        readonly aichatError: "Control.aichatError";
         /** 直播按钮点击 */
         readonly liveChange: "Control.liveChange";
         /** 直播控件销毁 */
@@ -444,249 +476,6 @@ declare const EVENTS: {
         readonly getStreamInterruptInfo: "getStreamInterruptInfo";
     };
 };
-
-/**
- * 控件类型（iconId）不可以重复
- */
-type ControlType = 
-/** 播放/暂停 */
-'play'
-/** 音量， 兼容 sound */
- | 'volume'
-/** 截图 */
- | 'capturePicture'
-/** ptz 云台, 兼容 pantile */
- | 'ptz'
-/** 录制, 兼容 recordvideo */
- | 'record'
-/** 对讲 */
- | 'talk'
-/** 语音广播 */
- | 'broadcast'
-/** AI对话 */
- | 'aiChat'
-/** 直播按钮 */
- | 'live'
-/** 回放下拉 */
- | 'recDropdown'
-/** 录像列表 */
- | 'recList'
-/** 告警消息 */
- | 'alarmMessage'
-/** 电子放大 */
- | 'zoom'
-/** 清晰度， 兼容 hd */
- | 'definition'
-/** web 全屏, 兼容 webExtend */
- | 'fullscreen'
-/** 全局全屏, 兼容 extend */
- | 'globalFullscreen'
-/** 倍速 */
- | 'speed'
-/** 码流切换（主码流 / 子码流，本地回放） */
- | 'streamType'
-/** 日期选择 */
- | 'date'
-/** 时间选择 */
- | 'time'
-/** 时间轴 */
- | 'timeLine'
-/** 回放片段进度条（移动端，播放区间约束下渲染） */
- | 'segmentProgress';
-type MergeControlType = 
-/** 设备序列号 */
-'deviceID'
-/** 设备名称 */
- | 'deviceName'
-/** 云存储 */
- | 'cloudRec'
-/** 云录制 */
- | 'cloudRecord'
-/** 本地存储 sdk */
- | 'rec';
-/**
- * 控件
- */
-interface ControlItem {
-    /**
-     * 控件id
-     */
-    iconId: ControlType | MergeControlType;
-    /**
-     * 控件位置
-     * |    left     |    right     |
-     * |:-----------:|:------------:|
-     * | 控件栏的左部  |  控件栏的右部  |
-     */
-    part: 'left' | 'right';
-    /** 是否激活 0 否 1 是 默认是 0 */
-    /**
-     * 是否渲染 0 否 1 是 默认是 undefined， 0 不渲染, 非 0 渲染
-     */
-    isrender?: 0 | 1;
-}
-interface IThemeDataItem {
-    /**
-     * 控件按钮或文本颜色
-     * @since 0.0.1
-     * @deprecated 从 0.0.1 开始不再推荐, 字体和图标颜色， 推荐 css 变量 --ezplayer-default-color
-     */
-    color?: string;
-    /**
-     * 控件栏（header/footer）背景颜色
-     * @since 0.0.1
-     * @deprecated 由于header/footer高度变化， 从 0.0.1 开始不再推荐, 可以通过 className 覆盖样式
-     */
-    backgroundColor?: string;
-    /**
-     * 控件激活后的颜色
-     * @since 0.0.1
-     * @deprecated 从 0.0.1 开始不再推荐,可以通过 className 覆盖样式，推荐 css 变量 --ezplayer-active-color
-     */
-    activeColor?: string;
-    /**
-     * 控件列表
-     * @remarks
-     * 控件列表， 按照 iconId 顺序渲染， 需要注意的是， 控件类型（iconId）不可以重复;
-     * 注意 ⚠️： deviceID, deviceName, rec, cloudRec, cloudRecord  这五个控件特殊处理, deviceID 和 deviceName 是一组, rec、 cloudRec 和 cloudRecord 是一组
-     *
-     * @since 0.0.1
-     */
-    btnList?: ControlItem[];
-}
-/**
- * 主题数据， 优先级最高， 支持用户自定义
- */
-interface IThemeData {
-    /** 控件展示时长,默认自动聚焦持续 3s , 单位秒 0 表示一直展示 */
-    autoFocus?: number;
-    /** 优先级高于初始化 posterOptions.poster */
-    poster?: string;
-    themeType?: 'webLive' | 'webRec' | 'mobileLive' | 'mobileRec';
-    /**
-     * 头部工具栏
-     */
-    header?: Partial<IThemeDataItem> | null;
-    /**
-     * 底部工具栏
-     */
-    footer?: Partial<IThemeDataItem> | null;
-}
-
-/**
- * 消息类型
- * info 普通消息， 内容默认字体白色
- * warn 警告消息， 内容默认字体白色
- * error 错误消息， 内容默认字体白色
- */
-type MessageType = 'info' | 'warn' | 'error';
-/**
- * 消息控件配置项
- */
-interface MessageOptions extends Omit<ControlOptions, 'tagName' | 'controlType'> {
-    /** 自定义消息内容渲染函数， 默认使用内置的渲染函数
-     *
-     * @remarks 返回值会原样写入 `innerHTML`，**不做转义**。内置渲染会对 `msg`
-     * 转义（消息文本可能来自内核或接口），一旦提供本函数，转义责任转交调用方。
-     * @param {string} msg 消息内容
-     * @param {number} duration 认自动关闭延时，单位秒， 默认 0 不关闭， 需手动调用 hide()
-     * @param {MessageType} type 消息类型
-     * @returns {string} html
-     */
-    render?: (msg: string, duration: number, type: MessageType) => string;
-}
-/**
- * 消息控件
- * @category Control
- */
-declare class Message extends Control {
-    private readonly options;
-    private _timer;
-    private _toastTimer;
-    private _$toast;
-    constructor(options?: Partial<MessageOptions>);
-    /**
-     * info 普通消息， 内容默认字体白色
-     * @param {string} msg 消息内容
-     * @param {number} duration 认自动关闭延时，单位秒， 默认 2s后 关闭， 需手动 调用 hide()
-     */
-    info(msg: string, duration?: number): void;
-    /**
-     * warn 警告消息， 内容默认字体黄色
-     * @param {string} msg 消息内容
-     * @param {number} duration 认自动关闭延时，单位秒， 默认 2s后 关闭， 需手动 调用 hide()
-     */
-    warn(msg: string, duration?: number): void;
-    /**
-     * toast 错误消息（渲染在 rootContainer 上的浮层）
-     * @param {string} msg 消息内容
-     * @param {number} duration 自动关闭延时，单位秒， 默认 2s 后关闭
-     */
-    toastError(msg: string, duration?: number): void;
-    /**
-     * error 错误消息， 内容默认字体红色
-     * @param {string} msg 消息内容
-     * @param {number=} duration 认自动关闭延时，单位秒， 默认 0 不关闭， 需手动 调用 hide()
-     */
-    error(msg: string, duration?: number): void;
-    private _toast;
-    /**
-     * 展示消息，如果同时调用多次只展示最后一次的消息
-     * @param  {string} msg 消息内容， 支持 html dom 字符串
-     * @param  {number} duration 认自动关闭延时，单位秒， 默认 0 不关闭 需手动 调用 hide()
-     * @param  {MessageType} type 消息类型
-     */
-    private _show;
-    /**
-     * 销毁
-     */
-    destroy(): void;
-    /**
-     * 隐藏消息， 并清空消息内容
-     */
-    hide(): void;
-    private _getIcon;
-}
-
-/**
- * 封面控件配置项
- */
-interface PosterOptions extends Omit<ControlOptions, 'tagName'> {
-    /** 默认封面 */
-    poster?: string;
-    /** 封面加载失败回调 */
-    onLoadImgError?: (src: string) => void;
-}
-/**
- * 封面控件
- * @category Control
- */
-declare class Poster extends Control {
-    private readonly _options;
-    constructor(options?: Partial<PosterOptions>);
-    /**
-     * 封面图片加载失败
-     * @param error
-     */
-    private _imgLoadErrorEvent;
-    /**
-     * 设置封面 这里不对 poster 进行缓存，如果有值优先使用，如果没有值优先使用 初始化传入的值
-     * @param {string} poster 封面地址或 base64 数据
-     */
-    setPoster(poster?: string): void;
-    /**
-     * 展示封面 这里不对 poster 进行缓存， 如果有值优先使用， 如果没有值优先使用 初始化传入的值
-     */
-    show(): void;
-    /**
-     * 隐藏封面
-     */
-    hide(): void;
-    /**
-     * 销毁
-     */
-    destroy(): void;
-}
 
 /**
  * 播放/暂停控件配置项
@@ -962,6 +751,792 @@ declare class Volume extends Control {
 }
 
 /**
+ * 设备序列号控件配置项
+ */
+interface DeviceOptions extends Omit<ControlOptions, 'tagName'> {
+    deviceName?: string;
+}
+/**
+ * 展示设备序列号控件
+ * @category Control
+ */
+declare class Device extends Control {
+    constructor(options: DeviceOptions);
+    private _render;
+    /**
+     * 更新设备序列号
+     * @param deviceSerial - 设备序列号
+     * @param deviceName - 设备名称
+     */
+    update(deviceName: string, deviceSerial: string): void;
+    private _splicingString;
+}
+
+/**
+ * 截图类型, "download" | "base64" | "blob"， 分别表示下载图片、返回 base64 字符串、返回 blob 对象
+ */
+type CapturePictureType = 'download' | 'base64' | 'blob';
+/**
+ * 截图控件配置项, 仅对控件有效， 对单独调用api截图时无效
+ */
+interface CapturePictureOptions extends Omit<ControlOptions, 'tagName'> {
+    /**
+     * 截图类型，可选值有 "download" | "base64" | "blob"， 分别表示下载图片、返回 base64 字符串、返回 blob 对象, 对单独调用api截图时无效
+     * @default "download"
+     */
+    type?: CapturePictureType;
+    /**
+     * 截图质量, 取值范围 0 - 1, 仅对 type 为 "download" 或 "base64" 有效， 对单独调用api截图时无效
+     * @default 0.9
+     */
+    quality?: number;
+    /**
+     * 云录制上传, 默认true
+     */
+    cloudRecUpload?: boolean;
+    /**
+     * 截图回调函数，仅对 type 为 "base64" 或 "blob" 有效， 对单独调用api截图时无效
+     * @param data 截图数据，类型由 type 决定
+     * @param type 截图数据类型
+     * @returns {void}
+     */
+    onCapture?: (data: string | Blob, type: CapturePictureType) => void;
+}
+/**
+ * 截图控件，点击后会触发截图事件， 截图数据会通过 onCapture 回调函数返回
+ * @category Control
+ */
+declare class CapturePicture extends Control {
+    private readonly options;
+    private _timer;
+    constructor(options: CapturePictureOptions);
+    destroy(): void;
+    private _render;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 云台控件配置项
+ */
+interface PtzOptions extends Omit<ControlOptions, 'tagName'>, BasePtzOptions {
+}
+/**
+ * 云台控件
+ * @category Control
+ */
+declare class Ptz extends Control {
+    /**
+     * 云台是对设备的实时控制，回放场景下转动云台不影响已录制的画面。
+     *
+     * 依据是语义与 mobileRec 模板（不含云台）。`pcRec` 模板的配置里虽然还留着 `pantile`，
+     * 但实测在回放地址下它不会被渲染出来，因此这里声明为 live-only 不会对内置模板误报。
+     */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly _options;
+    private $panel;
+    private _isRotated;
+    _ptzControl: Ptz$1;
+    _ptzControl1: MobilePtz;
+    $turntable: HTMLDivElement;
+    constructor(options: PtzOptions);
+    destroy(): void;
+    private _render;
+    private _renderPanel;
+    renderMobileExtend($container: HTMLElement): void;
+    updateOptions(options: Pick<BasePtzOptions, 'accessToken' | 'channelNo' | 'deviceSerial' | 'token' | 'env'>): void;
+    get isRotated(): boolean;
+    set isRotated(rotated: boolean);
+    private _onSpeedChange;
+    private _onDirection;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+    private _onDBlPanelClick;
+    set active(active: boolean);
+    get active(): boolean;
+    reset(hide?: boolean): void;
+}
+
+/**
+ * 录制控件配置项
+ */
+interface RecordOptions extends Omit<ControlOptions, 'tagName'> {
+    /**
+     * 最长录制时长, 单位秒, 默认 3600 秒 (1 小时), 注意录制过程中会占用浏览器内存, 请根据实际情况进行配置
+     * @default 3600
+     */
+    maxDuration?: number;
+}
+/**
+ * 录制控件，点击开始录制，再次点击停止录制，
+ * 录制开始到结束会依次触发 `startRecord` 和 `stopRecord` 事件
+ *
+ * 注意：
+ *  1. 录制过程中会占用浏览器内存, 请根据实际情况进行配置
+ *  2. 录制时间很短可能会因为浏览器的限制或没有I帧而无法生成有效的视频文件
+ * @category Control
+ */
+declare class Record$1 extends Control {
+    private readonly _options;
+    /** 计时器 */
+    private _timer;
+    /** 计时秒 */
+    private _seconds;
+    /** 渲染计时秒节点 */
+    private _timerNode;
+    constructor(options: RecordOptions);
+    /**
+     * 渲染图标
+     */
+    private _render;
+    /**
+     * 渲染计时器
+     */
+    _renderTimer(): void;
+    /**
+     * 是否激活
+     */
+    get active(): boolean;
+    set active(active: boolean);
+    reset(): void;
+    destroy(): void;
+    /**
+     * 销毁定时器和销毁节点
+     */
+    private _destroyTimer;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 对讲控件配置项
+ */
+interface TalkOptions extends Omit<ControlOptions, 'tagName'> {
+    /**
+     * 对讲音量改变
+     * @param value 音量 [0, 1]
+     * @returns
+     */
+    onChange: (value: number) => void;
+}
+/**
+ * 对讲控件
+ *
+ * navigator.mediaDevices.getUserMedia {@link https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia} 返回一个 Promise 对象，
+ * 成功后会resolve回调一个 MediaStream 对象。若用户拒绝了使用权限，或者需要的媒体源不可用，
+ * promise会reject回调一个 PermissionDeniedError 或者 NotFoundError 。
+ *
+ * @category Control
+ */
+declare class Talk extends Control {
+    /** 对讲是实时上行通道，只有直播场景有意义 */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly _options;
+    private _value;
+    constructor(options: TalkOptions);
+    private _render;
+    /**
+     * 获取当前值
+     */
+    get value(): number;
+    /**
+     * 设置当前值 [0-1]
+     */
+    set value(value: number);
+    reset(hide?: boolean): void;
+    /**
+     * 销毁对讲
+     */
+    destroy(): void;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): Promise<void>;
+}
+
+/**
+ * 透传给云广播面板（`@ezuikit/control-broadcast`）的配置
+ *
+ * 设备、鉴权、域名、语言、移动端由主题注入，这里只开放界面与录音相关的配置和回调。
+ * 面板默认调用内置接口查询语音列表、下发语音；配置 `onRequestSendVoice` / `onRequestSendVoiceOnce` 时下发改由宿主接管，
+ *
+ */
+type BroadcastPanelPassOptions = Pick<BroadcastOptions$1, 'direction' | 'voiceList' | 'onVoiceListChange' | 'onApiResult' | 'onRequestSendVoice' | 'onRequestSendVoiceOnce' | 'onVoiceRecorded' | 'onRecordStart' | 'onRecordStop' | 'onRecordComplete' | 'onError'>;
+/**
+ * 语音广播控件配置项
+ */
+interface BroadcastOptions extends Omit<ControlOptions, 'tagName'>, BroadcastPanelPassOptions {
+    /**
+     * 语音广播状态改变回调（面板打开 / 关闭）
+     * @param active 是否激活
+     * @returns
+     */
+    onChange?: (active: boolean) => void;
+}
+/**
+ * 语音广播控件
+ *
+ * 按钮控件，点击打开 / 关闭云广播面板（`@ezuikit/control-broadcast`）。
+ *
+ * 面板自带开放平台接口：打开时自动查询语音列表（自动翻页），点击语音项 / 录音结束后自动下发。
+ * 控件把面板的结果转成控件事件，由主题转发：
+ * - 语音列表加载完：`Control.broadcastVoiceListChange(list)`
+ * - 内置接口每次调用完成：`Control.broadcastApiResult({ api, success, code, msg, data })`
+ * - 录到有效语音：`Control.broadcastVoiceRecorded({ voiceFile, deviceSerial, channelNo })`
+ * - 开始录音 / 停止录音：`Control.broadcastRecordStart()` / `Control.broadcastRecordStop()`
+ * - 录音完成：`Control.broadcastRecordComplete(voiceFile)`
+ *
+ * @category Control
+ */
+declare class Broadcast extends Control {
+    /** 语音广播是实时上行通道，只有直播场景有意义（另需 `sdkType === 'base'`，见构造函数） */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly _options;
+    /**
+     * 云广播面板，首次打开时才创建：
+     * 面板会直接访问麦克风与 DOM，放到渲染阶段会在页面加载时就做这些事
+     */
+    private _panel;
+    /** 外部同步状态（`broadcastPanelChange`）期间不再向外派发，避免回环 */
+    private _syncing;
+    /** 播放器窗口是否全屏（移动端为模拟全屏，窗口旋转横屏） */
+    private _isCurrentFullscreen;
+    /** 面板当前应用的布局，用来判断全屏 / 旋转后是否需要重建 */
+    private _layout;
+    constructor(options: BroadcastOptions);
+    /**
+     * 按当前端与全屏状态计算面板布局
+     */
+    private _resolveLayout;
+    /**
+     * 把布局应用到面板：挂载节点交给 Drawer 的 `getContainer`（每次打开时解析），方向 / 尺寸需重建 DOM。
+     * 面板打开中布局变化时先关再开，让面板挂到新节点上（会取消进行中的录音，开合不向外派发）。
+     */
+    private _syncPanelLayout;
+    /**
+     * 应用布局（不处理开合）
+     */
+    private _applyLayout;
+    private _render;
+    /**
+     * 创建（或取已创建的）云广播面板
+     */
+    private _getPanel;
+    /**
+     * 同步激活态；状态变化且不是外部同步时向外派发并回调
+     */
+    private _setActive;
+    reset(hide?: boolean): void;
+    /**
+     * 销毁语音广播控件：面板销毁会释放麦克风、取消请求、移除 DOM
+     */
+    destroy(): void;
+    /**
+     * 点击 Control 会触发：打开 / 关闭云广播面板（打开时没有语音列表会自动查询）
+     */
+    protected _onControlClick(e: Event): Promise<void>;
+}
+
+/**
+ * AI 对话框控件配置项
+ *
+ * 除控件自身配置外，还会接收主题注入的鉴权字段（`accessToken` / `env` / `deviceSerial` /
+ * `channelNo` / `urlInfo` / `sdkType`）以及 `aiChatOptions` 透传的面板配置。
+ */
+interface AIChatOptions extends Omit<ControlOptions, 'tagName'> {
+    /**
+     * AI对话框状态改变回调
+     * @param active 是否激活
+     * @returns
+     */
+    onChange?: (active: boolean) => void;
+}
+/**
+ * AI 对话框控件
+ *
+ * 按钮控件，并代为创建 / 管理 AI 对话面板（`@ezuikit/control-aichat`）：
+ * - 面板首次打开时才创建，避免未使用的页面提前挂载 DOM 与请求推荐内容；
+ * - 点击按钮在「开 / 关」之间切换并派发 `Control.aichatChange`；
+ * - 外部 `EVENTS.aichatChange` 同步面板开合（不回派事件、不调用 `onChange`）；
+ * - 面板内部的业务事件转发为 `Control.aichat*` 事件。
+ *
+ * 面板配置可由 SDK 通过 {@link setPanelOptions} 下发（如 `isAICloudEnabled` / `onUpgradeService`），
+ * 面板创建后再下发会同步到面板的 `updateOptions`。
+ *
+ * @category Control
+ */
+declare class AIChat extends Control {
+    /**
+     * 只在云存储回放下可用。
+     *
+     * 这是全部控件里证据最强的一条：构造函数里已显式要求 `recType === 'cloud'`
+     * 且排除 `busType === '7'`（云录制），不满足时直接 `display: none`。
+     */
+    static supportedPlayTypes: ThemePlayType[];
+    private _options;
+    /** AI 对话面板，首次打开时才创建 */
+    private _panel;
+    /** SDK 下发的面板配置，创建时合并，创建后直接同步给面板 */
+    private _panelOptions;
+    /** 开合由控件自身驱动期间不回派事件，避免事件回环 */
+    private _syncing;
+    constructor(options: AIChatOptions);
+    /**
+     * 当前面板实例；未创建时返回 `null`
+     */
+    get panel(): AIChatPanel__default | null;
+    /**
+     * 打开 AI 对话框（面板不存在时创建）
+     */
+    open(): void;
+    /**
+     * 关闭 AI 对话框
+     */
+    close(): void;
+    /**
+     * 下发面板配置（`isAICloudEnabled` / `onUpgradeService` / 业务覆盖项等）
+     *
+     * 面板未创建时只记录，创建时合并；已创建时同步给面板。
+     * @param options 面板配置
+     */
+    setPanelOptions(options?: Partial<AIChatOptions$1>): void;
+    /**
+     * 更新控件配置：播放地址变化后重新判断按钮显示条件
+     * @param options 控件配置增量
+     */
+    updateOptions(options?: Partial<AIChatOptions>): void;
+    /**
+     * 面板是否需要显示：云存储回放（不含云录制）+ 基线 SDK
+     */
+    private _visible;
+    private _updateVisible;
+    /**
+     * 从控件配置里挑出面板配置项（`aiChatOptions` 透传 + 主题注入的鉴权字段）
+     */
+    private _pickPanelOptions;
+    /**
+     * 组装面板配置：主题默认值 → `aiChatOptions` 覆盖 → SDK 下发（优先级最高）
+     */
+    private _buildPanelOptions;
+    /**
+     * 创建面板并绑定事件
+     */
+    private _getPanel;
+    /**
+     * 打开 / 关闭面板（不处理按钮状态与事件）
+     */
+    private _togglePanel;
+    /**
+     * 同步激活态；状态变化且不是控件自身驱动时向外派发
+     */
+    private _setActive;
+    private _render;
+    reset(hide?: boolean): void;
+    /**
+     * 销毁AI对话框控件：面板销毁会移除 DOM、监听并释放请求
+     */
+    destroy(): void;
+    /**
+     * 点击 Control 会触发：打开 / 关闭 AI 对话框
+     */
+    protected _onControlClick(e: Event): Promise<void>;
+}
+
+/**
+ * 直播按钮控件配置项
+ */
+interface LiveOptions extends Omit<ControlOptions, 'tagName'> {
+    /**
+     * 直播按钮点击回调
+     */
+    onChange?: () => void;
+}
+/**
+ * 直播按钮控件
+ *
+ * 点击切换到直播模式
+ *
+ * @category Control
+ */
+declare class Live extends Control {
+    private readonly _options;
+    constructor(options: LiveOptions);
+    /**
+     * 根据 urlInfo 同步激活状态
+     * 在初始化和播放地址切换后调用
+     */
+    _syncActiveByUrlInfo(urlInfo: any): void;
+    private _render;
+    /**
+     * 销毁
+     */
+    destroy(): void;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 回放下拉控件配置项
+ */
+interface RecDropdownOptions extends Omit<ControlOptions, 'tagName'> {
+    /** 当前回放类型 */
+    playType?: ThemeRecType;
+    /** 回放支持类型(['rec', 'cloudRec', 'cloudRecord']) @since 3.1.8 */
+    list?: ThemeRecType[];
+    /**
+     * 回放类型选择回调
+     */
+    onChange?: (type: ThemeRecType) => void;
+}
+/**
+ * 回放下拉控件
+ *
+ * 鼠标移入弹出气泡，展示云存储、云录制、本地回放三个选项
+ *
+ * @category Control
+ */
+declare class RecDropdown extends Control {
+    private readonly _options;
+    private _picker;
+    private _delegation;
+    private _recType;
+    constructor(options: RecDropdownOptions);
+    /**
+     * 根据 urlInfo 同步激活状态和回放类型
+     * 在初始化和播放地址切换后调用
+     */
+    _syncActiveByUrlInfo(urlInfo: any): void;
+    /**
+     * 在根节点上同步当前回放类型的样式类名：`{PREFIX}-rec-type-{rec|cloudRec|cloudRecord}`
+     * 先移除旧的 rec-type 类名再添加新的，传空串则只移除（非回放状态）。
+     */
+    private _syncRootClass;
+    private _render;
+    private _initPicker;
+    /**
+     * 按控件在播放器实例窗口中的位置调整弹窗对齐方式
+     *
+     * 默认 `bottom` 是相对控件水平居中，弹窗比控件宽，控件靠近右边缘时弹窗会探出边界。
+     * 这种情况改用 `br`（弹窗右边缘与控件右边缘对齐、向左展开），控件本身在边界内，
+     * 因此右侧一定不会溢出。
+     *
+     * 边界取的是**播放器实例窗口**（`rootContainer`）而非浏览器窗口：播放器通常只占页面一部分，
+     * 弹窗一旦超出播放器就会画到播放器外面去，按浏览器窗口判断会漏掉这种情况。
+     * 拿不到 `rootContainer` 时退回按浏览器窗口判断。
+     *
+     * 每次打开都重新判断：resize、全屏切换、控件栏溢出收纳都会改变控件的相对位置，
+     * 一次性设定会在位置变化后失效。
+     */
+    private _adjustPlacement;
+    private _getPanelHTML;
+    private _bindPanelEvents;
+    private _activeOption;
+    /**
+     * 销毁
+     */
+    destroy(): void;
+    /**
+     * 点击 Control 会触发（移动端 click 触发 picker）
+     */
+    protected _onControlClick(_e: Event): void;
+}
+
+/**
+ * 录像列表按钮控件配置项
+ */
+interface RecListOptions extends Omit<ControlOptions, 'tagName'>, RecListModalOptions {
+}
+/**
+ * 录像列表按钮控件
+ *
+ * 点击切换录像列表面板的展示/隐藏状态
+ *
+ * @category Control
+ */
+declare class RecList extends Control {
+    /**
+     * 录像片段列表，只对回放有意义。
+     *
+     * 依据是内置模板分布（仅 pcRec 含 `recList`）与语义。若后续确认本地卡回放
+     * 没有片段列表接口，把 `'rec'` 去掉即可。
+     */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly _options;
+    private _panelOpen;
+    private records;
+    private _modal;
+    constructor(options: RecListOptions);
+    private _render;
+    /**
+     * 销毁
+     */
+    destroy(): void;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 告警消息按钮控件配置项
+ */
+interface AlarmMessageOptions extends Omit<ControlOptions, 'tagName'> {
+    /**
+     * 告警消息面板状态改变回调
+     * @param active 是否打开面板
+     */
+    onChange?: (active: boolean) => void;
+}
+/**
+ * 告警消息按钮控件
+ *
+ * 点击弹出告警消息列表弹窗（纯触发按钮，无激活状态）
+ *
+ * @category Control
+ */
+declare class AlarmMessage extends Control {
+    private readonly _options;
+    private _panelOpen;
+    constructor(options: AlarmMessageOptions);
+    private _render;
+    /**
+     * 销毁
+     */
+    destroy(): void;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 电子放大控件配置项
+ */
+interface ZoomOptions extends Exclude<ControlOptions, 'tagName'> {
+    onChange?: (value: number, percent: number, range: [number, number]) => void;
+    open?: boolean;
+    max?: number;
+}
+/**
+ * 电子放大控件
+ * @category Control
+ */
+declare class Zoom extends Control {
+    private readonly _options;
+    private _$zoomPanel;
+    private _progress;
+    private _value;
+    private _isRotated;
+    constructor(options: ZoomOptions);
+    private _render;
+    get value(): number;
+    set value(value: number);
+    /**
+     * 是否激活
+     */
+    get active(): boolean;
+    set active(active: boolean);
+    set isRotated(rotated: boolean);
+    get isRotated(): boolean;
+    reset(hide?: boolean): void;
+    destroy(): void;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 选择器项
+ */
+interface SelectItem {
+    /** 标签 */
+    label?: string;
+    /** 值 */
+    value?: number | string;
+    [key: string]: any;
+}
+/**
+ * 选择器控件配置, PC 和 Mobile 都支持
+ */
+interface SelectOptions extends Omit<ControlOptions, 'tagName'> {
+    /** 选中项 */
+    value?: SelectItem['value'];
+    /** 选项列表 */
+    list?: SelectItem[];
+    /** 列表项的 label 和 value 的字段名 */
+    fieldNames?: {
+        /** 标签字段名 */
+        label?: string;
+        /** 值字段名 */
+        value?: string;
+    };
+    /** dom节点 title 属性值 */
+    title?: string;
+    /**
+     * 自定义当前选中的 label 内容 render
+     *
+     * @remarks 返回值会原样写入 `innerHTML`，**不做转义**。内置实现会转义 `label`
+     * （清晰度/倍速列表可能由内核下发），一旦提供本函数，转义责任转交调用方。
+     */
+    renderLabel?: (label: string, item: SelectItem, list: SelectItem[]) => string;
+    /**
+     * 选中项变化回调
+     * @param value - 选中项的 value
+     * @param item - 选中项
+     * @returns {void}
+     */
+    onChange?: (value: SelectItem['value'], item: SelectItem) => void;
+    /**
+     * 选择是否打开面板
+     * @param open - 是否打开
+     * @param value - 选中项的 value
+     * @param item - 选中项
+     * @returns
+     */
+    onOpenChange?: (open: boolean, value: SelectItem['value'], item: SelectItem) => void;
+}
+/**
+ * 选择器切换 (支持PC/Mobile)
+ * @category Control
+ * @example
+ * ```ts
+ * new Select({
+ *   title: '清晰度',
+ *   list: [
+ *     {
+ *       label: '高清',
+ *       value: 'hd',
+ *       streamTypeIn: 1,
+ *     },
+ *     {
+ *       label: '超清',
+ *       value: 'super',
+ *       streamTypeIn: 2,
+ *     }
+ *   ],
+ *   value: 'hd',
+ *   onChange: (value, item) => {
+ *     console.log('选择了', value, item);
+ *   }
+ * })
+ *
+ * // 如果想扩展 Select 组件，可以继承 Select 组件
+ * // 例如清晰度切换组件
+ * class Definition extends Select {
+ *    options: DefinitionOptions;
+ *    constructor(options: DefinitionOptions) {
+ *      super({
+ *        ...options,
+ *        fieldNames: {  label: 'name',  value: 'level',},
+ *        title: options?.locale?.definition,
+ *        controlType: 'button',
+ *        classNameSuffix: 'definition',
+ *        onChange: (value: SelectItem['value'], item) => {
+ *            options?.onChange?.(value, item);
+ *            this.emit(EVENTS.control.definitionChange, value, item);
+ *        },
+ *        onOpenChange: (open: boolean, value: SelectItem['value'], item) => {
+ *          options?.onOpenChange?.(open, value, item);
+ *         this.emit(EVENTS.control.definitionPanelOpenChange, open, value, item);
+ *        }
+ *      });
+ *   }
+ * }
+ * ```
+ */
+declare class Select extends Control {
+    _value: SelectItem['value'];
+    list: SelectItem[];
+    private readonly _options;
+    private _picker;
+    private _delegationOption;
+    private _delegationClose;
+    private _delegationCancel;
+    constructor(options: SelectOptions);
+    /**
+     * 更新选项列表
+     * @param list - 选项列表
+     */
+    updateOptions(list?: SelectItem[]): void;
+    private _render;
+    get value(): SelectItem['value'];
+    set value(value: SelectItem['value']);
+    private _activeOption;
+    protected _onSelectChange(): void;
+    /**
+     * 销毁
+     */
+    destroy(): void;
+    /**
+     * 是否禁用
+     */
+    get disabled(): boolean;
+    set disabled(disabled: boolean);
+    private _onDBlPanelClick;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 清晰度项
+ */
+interface DefinitionItem {
+    /** 清晰度 0: 流畅； 1: 标清; 2: 高清; 3: 超清; 4: 极清; 5: 3K; 6: 4K */
+    level: number;
+    /**
+     * 清晰度名称, 默认为 level 对应的语言值， 也可以自定义名称
+     * 如果传入的值是 ['VIDEO_LEVEL_FLUENT', 'VIDEO_LEVEL_STANDARD', 'VIDEO_LEVEL_HEIGH', 'VIDEO_LEVEL_SUPER', 'VIDEO_LEVEL_EXTREME', 'VIDEO_LEVEL_3K', 'VIDEO_LEVEL_4k'] 等值会使用 locale 进行转换
+     */
+    name?: string;
+    /** 1: 主码流, 2: 子码流 （仅支持这两种） */
+    streamTypeIn: 1 | 2;
+    /** 如果 type === 'compatible' 代表兼容模式(没有查到清晰度列表)，兼容模式下 streamTypeIn 默认为 1， 因为有可能没有子码流， 如果开发者已知设备支持子码流可以设置 streamTypeIn: 2 */
+    type?: 'compatible' | undefined;
+}
+type DefinitionOptions = Omit<SelectOptions, 'list' | 'fieldNames'> & {
+    /** 清晰度列表, 默认值 [], 如果没有传 list，则使用接口（查询设备清晰度）查询的结果，如果有 list，则使用 list 内部不再请求接口（查询设备清晰度）查询 */
+    list?: DefinitionItem[];
+};
+/**
+ * 清晰度切换控件
+ *
+ * 清晰度切换控件有三套UI
+ * 1. PC 端默认UI，hover 展示清晰度切换面板
+ * 2. 移动端 picker选择器清晰度切换面板  + 取消按钮
+ * 3. 移动端全屏模式右侧菜单清晰度切换面板
+ *
+ * @category Control
+ */
+declare class Definition extends Select {
+    /**
+     * 清晰度切换只在直播下有意义：回放播的是已落盘的码流，清晰度由录制时决定。
+     *
+     * 依据是内置模板分布（`hd` 只出现在 pcLive / mobileLive / security），控件本身无硬约束。
+     * 若后续确认本地卡回放支持主/子码流切换，把 `'rec'` 加进来即可。
+     */
+    static supportedPlayTypes: ThemePlayType[];
+    options: DefinitionOptions;
+    _level: string;
+    constructor(options?: DefinitionOptions);
+    /**
+     * 重置，恢复默认值
+     * @param hide 默认不隐藏
+     */
+    reset(hide?: boolean): void;
+}
+
+/**
  * 全屏信息
  */
 interface FullscreenChangeInfo$1 {
@@ -1090,114 +1665,18 @@ declare class Fullscreen extends Control {
  */
 interface GlobalFullscreenOptions extends FullscreenOptions {
 }
-
 /**
- * 截图类型, "download" | "base64" | "blob"， 分别表示下载图片、返回 base64 字符串、返回 blob 对象
+ * 全局全屏
+ * 主题和播放器不提供全局全屏的api， 如果开发者想要可以参考这个组件自己实现
+ * @category Control
  */
-type CapturePictureType = 'download' | 'base64' | 'blob';
-/**
- * 截图控件配置项, 仅对控件有效， 对单独调用api截图时无效
- */
-interface CapturePictureOptions extends Omit<ControlOptions, 'tagName'> {
+declare class GlobalFullscreen extends Fullscreen {
+    constructor(options: GlobalFullscreenOptions);
+    protected _render(): void;
     /**
-     * 截图类型，可选值有 "download" | "base64" | "blob"， 分别表示下载图片、返回 base64 字符串、返回 blob 对象, 对单独调用api截图时无效
-     * @default "download"
+     * 点击 Control 会触发
      */
-    type?: CapturePictureType;
-    /**
-     * 截图质量, 取值范围 0 - 1, 仅对 type 为 "download" 或 "base64" 有效， 对单独调用api截图时无效
-     * @default 0.9
-     */
-    quality?: number;
-    /**
-     * 云录制上传, 默认true
-     */
-    cloudRecUpload?: boolean;
-    /**
-     * 截图回调函数，仅对 type 为 "base64" 或 "blob" 有效， 对单独调用api截图时无效
-     * @param data 截图数据，类型由 type 决定
-     * @param type 截图数据类型
-     * @returns {void}
-     */
-    onCapture?: (data: string | Blob, type: CapturePictureType) => void;
-}
-
-/**
- * 选择器项
- */
-interface SelectItem {
-    /** 标签 */
-    label?: string;
-    /** 值 */
-    value?: number | string;
-    [key: string]: any;
-}
-/**
- * 选择器控件配置, PC 和 Mobile 都支持
- */
-interface SelectOptions extends Omit<ControlOptions, 'tagName'> {
-    /** 选中项 */
-    value?: SelectItem['value'];
-    /** 选项列表 */
-    list?: SelectItem[];
-    /** 列表项的 label 和 value 的字段名 */
-    fieldNames?: {
-        /** 标签字段名 */
-        label?: string;
-        /** 值字段名 */
-        value?: string;
-    };
-    /** dom节点 title 属性值 */
-    title?: string;
-    /**
-     * 自定义当前选中的 label 内容 render
-     *
-     * @remarks 返回值会原样写入 `innerHTML`，**不做转义**。内置实现会转义 `label`
-     * （清晰度/倍速列表可能由内核下发），一旦提供本函数，转义责任转交调用方。
-     */
-    renderLabel?: (label: string, item: SelectItem, list: SelectItem[]) => string;
-    /**
-     * 选中项变化回调
-     * @param value - 选中项的 value
-     * @param item - 选中项
-     * @returns {void}
-     */
-    onChange?: (value: SelectItem['value'], item: SelectItem) => void;
-    /**
-     * 选择是否打开面板
-     * @param open - 是否打开
-     * @param value - 选中项的 value
-     * @param item - 选中项
-     * @returns
-     */
-    onOpenChange?: (open: boolean, value: SelectItem['value'], item: SelectItem) => void;
-}
-
-/**
- * 清晰度项
- */
-interface DefinitionItem {
-    /** 清晰度 0: 流畅； 1: 标清; 2: 高清; 3: 超清; 4: 极清; 5: 3K; 6: 4K */
-    level: number;
-    /**
-     * 清晰度名称, 默认为 level 对应的语言值， 也可以自定义名称
-     * 如果传入的值是 ['VIDEO_LEVEL_FLUENT', 'VIDEO_LEVEL_STANDARD', 'VIDEO_LEVEL_HEIGH', 'VIDEO_LEVEL_SUPER', 'VIDEO_LEVEL_EXTREME', 'VIDEO_LEVEL_3K', 'VIDEO_LEVEL_4k'] 等值会使用 locale 进行转换
-     */
-    name?: string;
-    /** 1: 主码流, 2: 子码流 （仅支持这两种） */
-    streamTypeIn: 1 | 2;
-    /** 如果 type === 'compatible' 代表兼容模式(没有查到清晰度列表)，兼容模式下 streamTypeIn 默认为 1， 因为有可能没有子码流， 如果开发者已知设备支持子码流可以设置 streamTypeIn: 2 */
-    type?: 'compatible' | undefined;
-}
-type DefinitionOptions = Omit<SelectOptions, 'list' | 'fieldNames'> & {
-    /** 清晰度列表, 默认值 [], 如果没有传 list，则使用接口（查询设备清晰度）查询的结果，如果有 list，则使用 list 内部不再请求接口（查询设备清晰度）查询 */
-    list?: DefinitionItem[];
-};
-
-/**
- * 云台控件配置项
- */
-interface PtzOptions extends Omit<ControlOptions, 'tagName'>, BasePtzOptions {
+    protected _onControlClick(): void;
 }
 
 /**
@@ -1240,23 +1719,6 @@ declare class Rec extends Control {
 }
 
 /**
- * 录像列表按钮控件配置项
- */
-interface RecListOptions extends Omit<ControlOptions, 'tagName'>, RecListModalOptions {
-}
-
-/**
- * 录制控件配置项
- */
-interface RecordOptions extends Omit<ControlOptions, 'tagName'> {
-    /**
-     * 最长录制时长, 单位秒, 默认 3600 秒 (1 小时), 注意录制过程中会占用浏览器内存, 请根据实际情况进行配置
-     * @default 3600
-     */
-    maxDuration?: number;
-}
-
-/**
  * 倍速控件配置
  *
  * - `list`：通用倍速列表，某类回放没有单独配置时使用。
@@ -1285,6 +1747,48 @@ interface SpeedOptions extends SelectOptions {
     /** 云录制回放倍速列表 */
     cloudRecord?: SelectItem[];
 }
+/**
+ * 倍速切换控件, 不支持动态切换倍速列表
+ *
+ * 注意：
+ *   1. 本地回放倍速需要设备本身支持才可以， 如果不支持切换后的倍数不会生效， 云端回放（云存储，云录制）倍速都是支持， 需要是 2 的指数，不能小于 0.5， 最大 16 倍；
+ *   2. 标准流不支持；
+ * @category Control
+ */
+declare class Speed extends Select {
+    /**
+     * 倍速只对回放有意义；直播是实时流，没有倍速语义。
+     *
+     * 三类回放都支持，但档位上限不同（见 `_resolveSpeedList`）：
+     * 本地卡回放与标准流 ≤ 4x，云存储 / 云录制 ≤ 16x。
+     */
+    static supportedPlayTypes: ThemePlayType[];
+    /** 用户按回放类型传入的倍速列表，切换回放类型时据此重新解析 */
+    private readonly _userSpeedLists;
+    constructor(options: SpeedOptions);
+    /**
+     * 按回放类型重算倍速列表
+     * @param type 回放类型
+     * @param url 播放地址，标准流回放（/openpb/）按本地回放的上限处理
+     * @param syncValue 是否把当前倍速同步到新列表内
+     */
+    private _updateSpeedList;
+    /**
+     * 解析某类回放该用哪份倍速列表
+     *
+     * 优先级：按回放类型单独配置的列表 > 通用 `list` > 内置默认列表。
+     * 用户显式配置时不做过滤，交给调用方自己决定档位。
+     */
+    private _resolveSpeedList;
+    /**
+     * 当前倍速不在新列表里时，回落到不超过它的最高档位（没有则取最小档位）。
+     *
+     * 例如云存储回放停在 8x 时切到本地卡回放，8x 不在列表里，
+     * 不处理的话按钮上会渲染成空 label，且控件显示与播放器实际倍速对不上。
+     */
+    private _syncValueWithList;
+    reset(hide?: boolean): void;
+}
 
 /**
  * 码流类型：1 主码流，2 子码流（仅支持这两种）
@@ -1294,26 +1798,533 @@ type StreamTypeOptions = Omit<SelectOptions, 'list' | 'fieldNames' | 'value'> & 
     /** 初始码流，默认取播放地址里的 streamTypeIn，都没有时为 1（主码流） */
     value?: StreamTypeIn;
 };
-
 /**
- * 对讲控件配置项
+ * 码流切换控件（主码流 / 子码流）
+ *
+ * 用于本地回放：设备同时支持主、子码流时，让用户选择回放哪一路码流。
+ * 切换后派发 `Control.streamTypeChange`，参数为 1（主码流）或 2（子码流），由 SDK 层负责实际切换。
+ *
+ * @category Control
  */
-interface TalkOptions extends Omit<ControlOptions, 'tagName'> {
+declare class StreamType extends Select {
     /**
-     * 对讲音量改变
-     * @param value 音量 [0, 1]
-     * @returns
+     * 码流切换只对本地回放有意义（设备存储的录像分主、子码流两路），
+     * 直播的主子码流由清晰度控件（`definition`）承担；云存储 / 云录制没有这个概念。
+     *
+     * 这里仍声明三类回放都「支持」：内置回放模板（pcRec / mobileRec）是三类回放共用的，
+     * 控件自己会在非本地回放时隐藏（见 {@link syncByRecType}），不需要再对云回放告警；
+     * 直播地址配回放模板时依然会提示。
      */
-    onChange: (value: number) => void;
+    static supportedPlayTypes: ThemePlayType[];
+    constructor(options?: StreamTypeOptions);
+    /** 设备是否支持主子码流，默认 false */
+    private _supported;
+    /** 当前回放类型 */
+    private _recType;
+    /**
+     * 设置是否支持主子码流切换。默认不支持（控件隐藏），收到 `supportLocalRecordStreamType` 事件后调用。
+     * @param support 默认 true
+     * @param streamTypeIn 可选，同时同步当前码流（1 主码流 / 2 子码流），列表里没有的值会被忽略
+     */
+    setSupported(support?: boolean, streamTypeIn?: 1 | 2): void;
+    /**
+     * 按回放类型更新显隐：只有本地回放（`rec`）才有主、子码流，直播、云存储、云录制下隐藏。
+     *
+     * 在初始化、手动切换回放类型、播放地址切换（首帧）后调用。
+     * @param recType 回放类型，直播 / 未知时为空
+     */
+    syncByRecType(recType?: string): void;
+    /** 显示条件：设备支持主子码流 且 当前是本地回放 */
+    private _updateVisible;
+    /**
+     * 重置，恢复默认码流（列表第一项，通常是主码流）
+     * @param hide 默认不隐藏
+     */
+    reset(hide?: boolean): void;
 }
 
 /**
- * 电子放大控件配置项
+ * 日历选择器控件配置项
  */
-interface ZoomOptions extends Exclude<ControlOptions, 'tagName'> {
-    onChange?: (value: number, percent: number, range: [number, number]) => void;
-    open?: boolean;
-    max?: number;
+interface DatePickerOptions extends Omit<ControlOptions, 'tagName'> {
+    maxDate?: Date;
+    recMonth?: Array<Date | string>;
+    onChange?: (date: Date) => void;
+    onPanelChange?: (OPEN: boolean, date: Date | undefined) => void;
+    /**
+     * 日历面板展示的月份变化回调（翻月、翻年导致展示月份变化时都会触发）
+     * @param date 面板当前展示的日期
+     * @param month 面板当前展示的月份，格式 `YYYY-MM`
+     */
+    onMonthChange?: (date: Date, month: string) => void;
+    /**
+     * 日历面板展示的年份变化回调
+     * @param date 面板当前展示的日期
+     * @param year 面板当前展示的年份，格式 `YYYY`
+     */
+    onYearChange?: (date: Date, year: string) => void;
+}
+/**
+ * 日历选择器控件
+ * @category Control
+ */
+declare class DatePickerControl extends Control {
+    /** 选日期是为了定位录像，只对回放有意义（初值取自 `urlInfo.searchParams.begin`） */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly options;
+    datePicker: DatePicker;
+    private _value;
+    /** 日历面板当前展示的月份 `YYYY-MM`，用于判定年 / 月是否发生变化 */
+    private _renderMonth;
+    constructor(options: DatePickerOptions);
+    private _render;
+    /**
+     * 设置日期, change = true 时触发 onChange 事件
+     * @param date 设置的日期
+     * @param change 是否触发 onChange 事件
+     */
+    setDate(date: Date, change?: boolean): void;
+    reset(): void;
+    /**
+     * 销毁控件
+     * @override
+     */
+    destroy(): void;
+    private _getDateStr;
+    /**
+     * 月 / 年面板中被点选的单元格是否已被调用方禁用
+     *
+     * 禁用的单元格底层不会切换展示的年月，因此不应派发变化
+     * @param date 单元格日期
+     * @param mode 当前面板模式
+     */
+    private _isPanelCellDisabled;
+    /**
+     * 日历面板展示的年月发生变化时，派发年份 / 月份变化
+     *
+     * 年份变化会先于月份变化派发；跨年翻页（如 2026-01 -> 2025-12）两者都会触发
+     * @param renderDate 面板当前展示的日期
+     */
+    private _onPanelDateChange;
+    /**
+     * 点击 Control 会触发
+     * @overload super._onControlClick(e: Event)
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 时间选择器控件配置项
+ */
+interface TimePickerControlOptions extends Omit<ControlOptions, 'tagName'>, Partial<Omit<TimePickerOptions, 'locale' | 'locales'>> {
+    onPanelChange?: (open: boolean, time: string) => void;
+}
+/**
+ * 时间选择器控件
+ * @category Control
+ */
+declare class TimePickerControl extends Control {
+    /** 选时间是为了定位录像，只对回放有意义（初值取自 `urlInfo.searchParams.begin`） */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly options;
+    timePicker: TimePicker;
+    private _value;
+    constructor(options: TimePickerControlOptions);
+    private _render;
+    /**
+     * 设置时间
+     * @param time 设置的时间 HH:mm:ss
+     */
+    setTime(time: string): void;
+    reset(): void;
+    /**
+     * 销毁控件
+     * @override
+     */
+    destroy(): void;
+    private _getTimeStr;
+    /**
+     * 点击 Control 会触发
+     * @overload super._onControlClick(e: Event)
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 回放时间轴控件配置项
+ * @category Control
+ */
+interface TimeLineOptions extends Omit<ControlOptions, 'tagName'>, BaseTimeLineOptions {
+    /** 封面图片的额外参数， 默认空字符串 */
+    coverQuery?: string;
+    onChange?: (date: Date | string) => void;
+    /** 展示缩放, 默认 true */
+    showTimeWidthBtn?: boolean;
+}
+/**
+ * 回放时间轴控件
+ */
+declare class TimeLineControl extends Control {
+    /** 时间轴展示的是录像片段，只对回放有意义（渲染层的 `_needTimeLine` 也要求 `urlInfo.type === 'rec'`） */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly _options;
+    private _$add;
+    private _$reduce;
+    private _$scaleWrapper;
+    private _currentTime;
+    records: TimeLineTimeSection[];
+    private timeLineUtil;
+    constructor(options: TimeLineOptions);
+    private _render;
+    setWidth(width: number): void;
+    _renderAddReduce(): void;
+    destroy(): void;
+    /**
+     * 点击 Control 会触发
+     */
+    protected _onControlClick(e: Event): void;
+}
+
+/**
+ * 回放片段进度条控件配置项
+ * @category Control
+ */
+interface SegmentProgressControlOptions extends Omit<ControlOptions, 'tagName'>, Pick<SegmentProgressOptions, 'onChange'> {
+}
+/**
+ * 回放片段进度条控件（移动端）
+ *
+ * 只在设置了播放区间时渲染，范围是「当前录像片段 ∩ 播放区间」。
+ * 区间内跨片段的定位由时间轴承担，这里只负责当前片段的精细拖动。
+ * @category Control
+ */
+declare class SegmentProgressControl extends Control {
+    /** 片段进度条拖动的是录像片段内的位置，只对回放有意义（另需移动端 + 已设置播放区间） */
+    static supportedPlayTypes: ThemePlayType[];
+    private readonly _options;
+    private _progress;
+    /** 播放区间（毫秒） */
+    private _rangeBeginMs;
+    private _rangeEndMs;
+    /** 区间内的录像片段，按起点升序 */
+    private _segments;
+    /** 当前片段下标，-1 表示不在任何片段内 */
+    private _currentIndex;
+    private _isDragging;
+    /** 播放结束静默期的截止时刻（时间戳），此前忽略 OSD 回写 */
+    private _silenceUntil;
+    constructor(options: SegmentProgressControlOptions);
+    private _render;
+    /**
+     * 设置播放区间
+     * @param range 区间；null 表示解除约束
+     */
+    private _setRange;
+    /**
+     * 用区间裁剪录像片段
+     * @param records 全天录像片段
+     */
+    private _setSegments;
+    /** 用当前进度重新定位所属片段 */
+    private _syncSegment;
+    /**
+     * 按播放进度更新片段与进度
+     * @param currentMs 当前播放时间（毫秒）
+     */
+    private _syncCurrent;
+    /**
+     * 没有可用片段信息时退化为整个区间，避免进度条空转
+     *
+     * 两个调用方（`_syncCurrent` 开头、`_updateVisible` 的 `visible` 分支）都已经
+     * 判过 `_hasRange()`，这里不再重复判断。
+     */
+    private _fallbackToRange;
+    private _hasRange;
+    private _updateVisible;
+    destroy(): void;
+}
+
+/**
+ * 控件类型（iconId）不可以重复
+ */
+
+type ControlType = 
+/** 播放/暂停 */
+'play'
+/** 音量， 兼容 sound */
+ | 'volume'
+/** 截图 */
+ | 'capturePicture'
+/** ptz 云台, 兼容 pantile */
+ | 'ptz'
+/** 录制, 兼容 recordvideo */
+ | 'record'
+/** 对讲 */
+ | 'talk'
+/** 语音广播 */
+ | 'broadcast'
+/** AI对话 */
+ | 'aiChat'
+/** 直播按钮 */
+ | 'live'
+/** 回放下拉 */
+ | 'recDropdown'
+/** 录像列表 */
+ | 'recList'
+/** 告警消息 */
+ | 'alarmMessage'
+/** 电子放大 */
+ | 'zoom'
+/** 清晰度， 兼容 hd */
+ | 'definition'
+/** web 全屏, 兼容 webExtend */
+ | 'fullscreen'
+/** 全局全屏, 兼容 extend */
+ | 'globalFullscreen'
+/** 倍速 */
+ | 'speed'
+/** 码流切换（主码流 / 子码流，本地回放） */
+ | 'streamType'
+/** 日期选择 */
+ | 'date'
+/** 时间选择 */
+ | 'time'
+/** 时间轴 */
+ | 'timeLine'
+/** 回放片段进度条（移动端，播放区间约束下渲染） */
+ | 'segmentProgress';
+type MergeControlType = 
+/** 设备序列号 */
+'deviceID'
+/** 设备名称 */
+ | 'deviceName'
+/** 云存储 */
+ | 'cloudRec'
+/** 云录制 */
+ | 'cloudRecord'
+/** 本地存储 sdk */
+ | 'rec';
+/**
+ * 控件
+ */
+interface ControlItem {
+    /**
+     * 控件id
+     */
+    iconId: ControlType | MergeControlType;
+    /**
+     * 控件位置
+     * |    left     |    right     |
+     * |:-----------:|:------------:|
+     * | 控件栏的左部  |  控件栏的右部  |
+     */
+    part: 'left' | 'right';
+    /** 是否激活 0 否 1 是 默认是 0 */
+    /**
+     * 是否渲染 0 否 1 是 默认是 undefined， 0 不渲染, 非 0 渲染
+     */
+    isrender?: 0 | 1;
+}
+interface IThemeDataItem {
+    /**
+     * 控件按钮或文本颜色
+     * @since 0.0.1
+     * @deprecated 从 0.0.1 开始不再推荐, 字体和图标颜色， 推荐 css 变量 --ezplayer-default-color
+     */
+    color?: string;
+    /**
+     * 控件栏（header/footer）背景颜色
+     * @since 0.0.1
+     * @deprecated 由于header/footer高度变化， 从 0.0.1 开始不再推荐, 可以通过 className 覆盖样式
+     */
+    backgroundColor?: string;
+    /**
+     * 控件激活后的颜色
+     * @since 0.0.1
+     * @deprecated 从 0.0.1 开始不再推荐,可以通过 className 覆盖样式，推荐 css 变量 --ezplayer-active-color
+     */
+    activeColor?: string;
+    /**
+     * 控件列表
+     * @remarks
+     * 控件列表， 按照 iconId 顺序渲染， 需要注意的是， 控件类型（iconId）不可以重复;
+     * 注意 ⚠️： deviceID, deviceName, rec, cloudRec, cloudRecord  这五个控件特殊处理, deviceID 和 deviceName 是一组, rec、 cloudRec 和 cloudRecord 是一组
+     *
+     * @since 0.0.1
+     */
+    btnList?: ControlItem[];
+}
+/**
+ * 主题数据， 优先级最高， 支持用户自定义
+ */
+interface IThemeData {
+    /** 控件展示时长,默认自动聚焦持续 3s , 单位秒 0 表示一直展示 */
+    autoFocus?: number;
+    /** 优先级高于初始化 posterOptions.poster */
+    poster?: string;
+    themeType?: 'webLive' | 'webRec' | 'mobileLive' | 'mobileRec';
+    /**
+     * 头部工具栏
+     */
+    header?: Partial<IThemeDataItem> | null;
+    /**
+     * 底部工具栏
+     */
+    footer?: Partial<IThemeDataItem> | null;
+}
+/**
+ * 主题上的控件实例映射
+ *
+ * `Theme.controls` 的运行时结构是「`${iconId}Control` → 控件实例」，
+ * 且按模板动态增删，所以这里以索引签名兜底（未列出的键仍是 `Control`），
+ * 同时把已知的键收窄成**具体控件类**，避免每次访问都要 `as any` 才能拿到
+ * 子类方法（`datePicker` / `syncByRecType` / `_panelOpen` …）。
+ *
+ * @remarks
+ * - 所有属性均为可选：模板里没配的控件在运行时就是 `undefined`，访问前需判空。
+ * - 写入时仍然是 `theme.controls['xxxControl'] = new Xxx(...)`，索引签名保证可行。
+ * - 新增控件时请同步补充此表，否则只能拿到基类 `Control` 的成员。
+ */
+interface ThemeControlsMap extends Record<string, Control | undefined> {
+    playControl?: Play;
+    volumeControl?: Volume;
+    deviceControl?: Device;
+    capturePictureControl?: CapturePicture;
+    ptzControl?: Ptz;
+    recordControl?: Record$1;
+    talkControl?: Talk;
+    broadcastControl?: Broadcast;
+    aiChatControl?: AIChat;
+    liveControl?: Live;
+    recDropdownControl?: RecDropdown;
+    recListControl?: RecList;
+    alarmMessageControl?: AlarmMessage;
+    zoomControl?: Zoom;
+    definitionControl?: Definition;
+    fullscreenControl?: Fullscreen;
+    globalFullscreenControl?: GlobalFullscreen;
+    recControl?: Rec;
+    speedControl?: Speed;
+    streamTypeControl?: StreamType;
+    dateControl?: DatePickerControl;
+    timeControl?: TimePickerControl;
+    timeLineControl?: TimeLineControl;
+    segmentProgressControl?: SegmentProgressControl;
+}
+
+/**
+ * 消息类型
+ * info 普通消息， 内容默认字体白色
+ * warn 警告消息， 内容默认字体白色
+ * error 错误消息， 内容默认字体白色
+ */
+type MessageType = 'info' | 'warn' | 'error';
+/**
+ * 消息控件配置项
+ */
+interface MessageOptions extends Omit<ControlOptions, 'tagName' | 'controlType'> {
+    /** 自定义消息内容渲染函数， 默认使用内置的渲染函数
+     *
+     * @remarks 返回值会原样写入 `innerHTML`，**不做转义**。内置渲染会对 `msg`
+     * 转义（消息文本可能来自内核或接口），一旦提供本函数，转义责任转交调用方。
+     * @param {string} msg 消息内容
+     * @param {number} duration 认自动关闭延时，单位秒， 默认 0 不关闭， 需手动调用 hide()
+     * @param {MessageType} type 消息类型
+     * @returns {string} html
+     */
+    render?: (msg: string, duration: number, type: MessageType) => string;
+}
+/**
+ * 消息控件
+ * @category Control
+ */
+declare class Message extends Control {
+    private readonly options;
+    private _timer;
+    private _toastTimer;
+    private _$toast;
+    constructor(options?: Partial<MessageOptions>);
+    /**
+     * info 普通消息， 内容默认字体白色
+     * @param {string} msg 消息内容
+     * @param {number} duration 认自动关闭延时，单位秒， 默认 2s后 关闭， 需手动 调用 hide()
+     */
+    info(msg: string, duration?: number): void;
+    /**
+     * warn 警告消息， 内容默认字体黄色
+     * @param {string} msg 消息内容
+     * @param {number} duration 认自动关闭延时，单位秒， 默认 2s后 关闭， 需手动 调用 hide()
+     */
+    warn(msg: string, duration?: number): void;
+    /**
+     * toast 错误消息（渲染在 rootContainer 上的浮层）
+     * @param {string} msg 消息内容
+     * @param {number} duration 自动关闭延时，单位秒， 默认 2s 后关闭
+     */
+    toastError(msg: string, duration?: number): void;
+    /**
+     * error 错误消息， 内容默认字体红色
+     * @param {string} msg 消息内容
+     * @param {number=} duration 认自动关闭延时，单位秒， 默认 0 不关闭， 需手动 调用 hide()
+     */
+    error(msg: string, duration?: number): void;
+    private _toast;
+    /**
+     * 展示消息，如果同时调用多次只展示最后一次的消息
+     * @param  {string} msg 消息内容， 支持 html dom 字符串
+     * @param  {number} duration 认自动关闭延时，单位秒， 默认 0 不关闭 需手动 调用 hide()
+     * @param  {MessageType} type 消息类型
+     */
+    private _show;
+    /**
+     * 销毁
+     */
+    destroy(): void;
+    /**
+     * 隐藏消息， 并清空消息内容
+     */
+    hide(): void;
+    private _getIcon;
+}
+
+/**
+ * 封面控件配置项
+ */
+interface PosterOptions extends Omit<ControlOptions, 'tagName'> {
+    /** 默认封面 */
+    poster?: string;
+    /** 封面加载失败回调 */
+    onLoadImgError?: (src: string) => void;
+}
+/**
+ * 封面控件
+ * @category Control
+ */
+declare class Poster extends Control {
+    private readonly _options;
+    constructor(options?: Partial<PosterOptions>);
+    /**
+     * 封面图片加载失败
+     * @param error
+     */
+    private _imgLoadErrorEvent;
+    /**
+     * 设置封面 这里不对 poster 进行缓存，如果有值优先使用，如果没有值优先使用 初始化传入的值
+     * @param {string} poster 封面地址或 base64 数据
+     */
+    setPoster(poster?: string): void;
+    /**
+     * 展示封面 这里不对 poster 进行缓存， 如果有值优先使用， 如果没有值优先使用 初始化传入的值
+     */
+    show(): void;
+    /**
+     * 隐藏封面
+     */
+    hide(): void;
+    /**
+     * 销毁
+     */
+    destroy(): void;
 }
 
 /**
@@ -2015,6 +3026,7 @@ interface EzvizVideoLevel {
     streamTypeIn: 1 | 2;
     type?: string;
     /** 标准流可以扩展 url 等数据 */
+    url?: string;
     [key: string]: any;
 }
 /**
@@ -2435,7 +3447,8 @@ declare class Services {
     /** 在途的模板请求，新请求发起前中止上一个 */
     private _templateAbortController;
     private _url;
-    private get url();
+    /** 当前播放地址（外部可读，不可直接写） */
+    get url(): string;
     private set url(value);
     get urlInfo(): Partial<_ezuikit_utils_tools.EzopenURL>;
     /**
@@ -2902,9 +3915,9 @@ declare class Theme extends EventEmitter {
         readonly audioCodecUnsupported: "audioCodecUnsupported";
         readonly changeTheme: "changeTheme";
         readonly recTypeChange: "recTypeChange";
-        readonly playTypeChange: "playTypeChange"; /** 正在兜底的原始 scope，非 null 表示处于兜底取值中（用于避免 customizeMissing 无限递归） */
+        readonly playTypeChange: "playTypeChange";
         readonly definitionChange: "definitionChange";
-        readonly speedChange: "speedChange";
+        readonly speedChange: "speedChange"; /** 录制中 @private */
         readonly streamTypeChange: "streamTypeChange";
         readonly supportLocalRecordStreamType: "supportLocalRecordStreamType";
         readonly recordingChange: "recordingChange";
@@ -2912,6 +3925,12 @@ declare class Theme extends EventEmitter {
         readonly talkVolumeChange: "talkVolumeChange";
         readonly broadcastPanelChange: "broadcastPanelChange";
         readonly aichatChange: "aichatChange";
+        readonly aiMessageSent: "aiMessageSent";
+        readonly aiQuickAction: "aiQuickAction";
+        readonly aiViewAll: "aiViewAll";
+        readonly aiVideoPlay: "aiVideoPlay";
+        readonly aiUpgradeService: "aiUpgradeService";
+        readonly aiChatError: "aiChatError";
         readonly liveChange: "liveChange";
         readonly recDropdownChange: "recDropdownChange";
         readonly recListChange: "recListChange";
@@ -2971,6 +3990,14 @@ declare class Theme extends EventEmitter {
             readonly broadcastRecordComplete: "Control.broadcastRecordComplete";
             readonly aichatChange: "Control.aichatChange";
             readonly aichatDestroy: "Control.aichatDestroy";
+            readonly aichatMessageSent: "Control.aichatMessageSent";
+            readonly aichatQuickAction: "Control.aichatQuickAction";
+            readonly aichatViewAll: "Control.aichatViewAll";
+            readonly aichatVideoPlay: "Control.aichatVideoPlay"; /**
+             * 主子码流 1 | 2
+             */
+            readonly aichatUpgradeService: "Control.aichatUpgradeService";
+            readonly aichatError: "Control.aichatError";
             readonly liveChange: "Control.liveChange";
             readonly liveDestroy: "Control.liveDestroy";
             readonly recDropdownChange: "Control.recDropdownChange";
@@ -2989,21 +4016,7 @@ declare class Theme extends EventEmitter {
             readonly dateChange: "Control.dateChange";
             readonly dateMonthChange: "Control.dateMonthChange";
             readonly datePanelMonthChange: "Control.datePanelMonthChange";
-            readonly datePanelYearChange: "Control.datePanelYearChange"; /**
-             * 当前播放类型，由播放地址解析得出
-             *
-             * 取值 `'live' | 'rec' | 'cloudRec' | 'cloudRecord'`，无法判定时为空字符串 `''`。
-             *
-             * 与 {@link recType} 的关系：`recType` 只覆盖三种回放，直播时为空串；
-             * 本 getter 把直播也纳入同一个枚举，作为「当前播放类型」的统一出口。
-             *
-             * @remarks 空串表示无法从地址判定（如 rtmp、webrtc、地址未设置）。
-             * 此时控件支持性校验会整体跳过，避免对判不出类型的地址误报。
-             * @since 3.1.7
-             * ```ts
-             * theme.playType // 'cloudRec'
-             * ```
-             */
+            readonly datePanelYearChange: "Control.datePanelYearChange";
             readonly dateDestroy: "Control.dateDestroy";
             readonly timePanelOpenChange: "Control.timePanelOpenChange";
             readonly timeChange: "Control.timeChange";
@@ -3013,7 +4026,7 @@ declare class Theme extends EventEmitter {
             readonly unsupportedPlayType: "Control.unsupportedPlayType";
             readonly beforeMountControls: "Control.beforeMountControls";
             readonly mountedControls: "Control.mountedControls";
-            readonly beforeUnmountControls: "Control.beforeUnmountControls"; /** 萤石直播 */
+            readonly beforeUnmountControls: "Control.beforeUnmountControls";
             readonly unmountedControls: "Control.unmountedControls";
             readonly posterDestroy: "Control.posterDestroy";
             readonly loadingDestroy: "Control.loadingDestroy";
@@ -3059,6 +4072,13 @@ declare class Theme extends EventEmitter {
             readonly getEzopenUrl: "getEzopenUrl";
             readonly queryVoiceList: "queryVoiceList";
             readonly sendVoiceOnce: "sendVoiceOnce";
+            /**
+             * 加载状态
+             * ```ts
+             * // 事件监听
+             * theme.on(Theme.EVENTS.loading, (loading: boolean) => {})
+             * ```
+             */
             readonly sendVoice: "sendVoice";
             readonly postDevicePtzMirror: "postDevicePtzMirror";
             readonly getRecordMonth: "getRecordMonth";
@@ -3211,10 +4231,10 @@ declare class Theme extends EventEmitter {
             BTN_RETRY: string;
             BTN_RELOAD: string;
             LOADING: string;
-            TIMEFORMAT_ERROR: string;
+            TIME_FORMAT_ERROR: string;
             USE_MULTITHREADING_WARING: string;
             OPEN_INSTRUCTIONS: string;
-            INIT_FINSHED: string;
+            INIT_FINISHED: string;
             INIT_SUCCESS: string;
             GET_PLAYURL_FAILED: string;
             VIDEO_LOADING: string;
@@ -3239,7 +4259,7 @@ declare class Theme extends EventEmitter {
             SPEED_SWITCH_ERROR: string;
             SPEED_SWITCH_NOT_SUPPORT: string;
             SEEK_CANNOT_CROSS_DAYS: string;
-            SEEK_TIMEFORMAT_ERROR: string;
+            SEEK_TIME_FORMAT_ERROR: string;
             PAUSE: string;
             PAUSE_FAILED: string;
             RESUME: string;
@@ -3282,13 +4302,12 @@ declare class Theme extends EventEmitter {
             BTN_GLOBAL_FULLSCREEN: string;
             BTN_EXIT_GLOBAL_FULLSCREEN: string;
             BTN_FULLSCREEN: string;
-            /** 版本号 @since 0.0.1 */
-            BTN_EXIR_FULLSCREEN: string;
+            BTN_EXIT_FULLSCREEN: string;
             BTN_HD: string;
-            BTN_SPEED: string; /** 播放器配置项 */
+            BTN_SPEED: string;
             BTN_STREAM_TYPE: string;
             STREAM_TYPE_MAIN: string;
-            STREAM_TYPE_SUB: string; /** 主题挂载节点 */
+            STREAM_TYPE_SUB: string; /** 播放器配置项 */
             STREAM_SWITCH_ERROR: string;
             STREAM_SWITCH_NOT_SUPPORT: string;
             BTN_CLOUDREC: string;
@@ -3302,9 +4321,9 @@ declare class Theme extends EventEmitter {
             CAPTURE_SUCCESS: string;
             CAPTURE_FAILED: string;
             START_RECORD_SUCCESS: string;
-            START_RECORD_FAILED: string; /** 加载控件 @since 0.0.1  @private */
+            START_RECORD_FAILED: string;
             STOP_RECORD_SUCCESS: string;
-            STOP_RECORD_FAILED: string; /** 暂停控件 @since 0.0.1 @private */
+            STOP_RECORD_FAILED: string;
             RECORD_TIPS: string;
             RECORDS: string;
             OPEN_SOUND: string;
@@ -3326,16 +4345,17 @@ declare class Theme extends EventEmitter {
             START_3D_ZOOM: string;
             CLOSE_3D_ZOOM: string;
             DEVICE_NOT_SUPPORT_3D_ZOOM: string;
-            '3D_ZOOM_ACTIVED': string; /** 回放底部时间轴 @since 0.0.1 @private */
+            '3D_ZOOM_ACTIVED': string;
+            /** 低部控件 @since 0.0.1 @private */
             '3D_ZOOM_NOT_ACTIVED': string;
-            '3D_ZOOM_CLOSED': string;
+            '3D_ZOOM_CLOSED': string; /** 回放底部时间轴 @since 0.0.1 @private */
             CHANGE_ZOOM_TYPE: string;
             FULLSCREEN: string;
             FULLSCREEN_EXIT: string;
             GET_WEB_FULLSCREEN_STATUS: string;
             WEB_FULLSCREEN: string;
             WEB_FULLSCREEN_EXIT: string;
-            DESTROY: string;
+            DESTROY: string; /**  @since 0.0.1 @private */
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
             GET_DEVICE_INFO_SUCCESS: string;
@@ -3349,26 +4369,24 @@ declare class Theme extends EventEmitter {
             SEND_VOICE_SUCCESS: string;
             SEND_VOICE_FAILED: string;
             PTZ_MIRROR_SUCCESS: string;
-            /** 当前容器的全屏状态  true: 全屏， false: 非全屏 */
-            PTZ_MIRROR_FAILED: string;
+            PTZ_MIRROR_FAILED: string; /** 容器的高 */
             GET_RECORD_MONTH_SUCCESS: string;
             GET_RECORD_MONTH_FAILED: string;
             GET_APP_KEY_SUCCESS: string;
             GET_APP_KEY_FAILED: string;
-            /** 是否播放中 @private */
             GET_DEVICE_LIST_SUCCESS: string;
             GET_DEVICE_LIST_FAILED: string;
-            SET_VIDEO_LEVEL_SUCCESS: string;
+            SET_VIDEO_LEVEL_SUCCESS: string; /** @private 加载中 */
             SET_VIDEO_LEVEL_FAILED: string;
             GET_CLOUD_INFO_SUCCESS: string;
             GET_CLOUD_INFO_FAILED: string;
             GET_CLOUD_UPLOAD_URL_SUCCESS: string;
             GET_CLOUD_UPLOAD_URL_FAILED: string;
-            GET_STREAM_ADDRESS_LIST_SUCCESS: string;
+            GET_STREAM_ADDRESS_LIST_SUCCESS: string; /** 电子放大倍数 @private */
             GET_STREAM_ADDRESS_LIST_FAILED: string;
             GET_REC_TIMES_SUCCESS: string;
             GET_REC_TIMES_FAILED: string;
-            GET_ALARM_LIST_SUCCESS: string;
+            GET_ALARM_LIST_SUCCESS: string; /** 对讲中 @private */
             GET_ALARM_LIST_FAILED: string;
             CAPTURE_SAVE_SUCCESS: string;
             CAPTURE_SAVE_FAILED: string;
@@ -3381,9 +4399,6 @@ declare class Theme extends EventEmitter {
             GET_CDN_ADDRESS_SUCCESS: string;
             GET_CDN_ADDRESS_FAILED: string;
             GET_STREAM_INTERRUPT_INFO_SUCCESS: string;
-            /**
-             * 录像回放的月份列表 @private
-             */
             GET_STREAM_INTERRUPT_INFO_FAILED: string;
             GET_PTZ_STATUS: string;
             GET_PTZ_STATUS_FAILED: string;
@@ -3396,6 +4411,9 @@ declare class Theme extends EventEmitter {
              * 录像回放的月份列表 @private
              */
             PTZ_SLOW: string;
+            /**
+             * 录像回放的月份列表 @private
+             */
             PTZ_SPEED: string;
             DEVICE_ZOOM: string;
             DEVICE_FOCUS: string;
@@ -3411,7 +4429,7 @@ declare class Theme extends EventEmitter {
             SET_FEC_PARAMS: string;
             GET_FEC_PARAMS: string;
             SET_FEC_PARAMS_FAILED: string;
-            GET_FEC_PARAMS_FAILED: string;
+            GET_FEC_PARAMS_FAILED: string; /** 销毁标识  @readonly */
             GET_FEC_PARAMS_SUPPORT_VERSION: string;
             SET_WATERMARK: string;
             FETCH_THEME_FAILED: string;
@@ -3419,11 +4437,9 @@ declare class Theme extends EventEmitter {
             ok: string;
             close: string;
             BTN_REC_LIST_TITLE: string;
-            UNKOWN_ISSUE: string;
+            UNKNOWN_ISSUE: string;
             391004: string;
             SEEK_NOT_SUPPORT: string;
-            VIDEO_LEVEL_SATNDARD: string;
-            VIDEO_LEVEL_SPUER: string;
             BTN_SOUND: string;
             BTN_EXPEND: string;
             BTN_WEBEXPEND: string;
@@ -3501,13 +4517,12 @@ declare class Theme extends EventEmitter {
             396109: string;
             396110: string;
             396501: string;
-            /** 所有控件列表, 所有控件名称规则（`${iconId}Control`）， 如音量控件 this.controls["volumeControl"]  @since 0.0.1 */
             396502: string;
             396503: string;
             396504: string;
             396505: string;
             396506: string;
-            396508: string;
+            396508: string; /** 封面控件 @since 0.0.1 @private */
             396509: string;
             396510: string;
             396511: string;
@@ -3515,24 +4530,24 @@ declare class Theme extends EventEmitter {
             396513: string;
             396514: string;
             396515: string;
-            396516: string; /**  @since 0.0.1 @private */
-            396517: string;
+            396516: string;
+            396517: string; /**  @since 0.0.1 @private */
             396518: string;
             396519: string;
             396520: string;
             396700: string;
-            396701: string; /** 容器的宽 */
-            397001: string;
+            396701: string;
+            397001: string; /** 容器的宽 */
             397002: string;
             397003: string;
             397004: string;
-            397005: string; /** 静音 */
-            397006: string;
+            397005: string;
+            397006: string; /** 静音 */
             397007: string;
             399000: string;
             399001: string;
             399002: string;
-            399016: string; /** 自定清晰度 @private */
+            399016: string; /** 对讲中 @private */
             399048: string;
             399049: string;
             399030: string;
@@ -3542,9 +4557,6 @@ declare class Theme extends EventEmitter {
             3820002: string;
             3820006: string;
             3820007: string;
-            /**
-             * 录像回放的月份列表 @private
-             */
             3820008: string;
             3820014: string;
             3820032: string;
@@ -3561,10 +4573,10 @@ declare class Theme extends EventEmitter {
             BTN_RETRY: string;
             BTN_RELOAD: string;
             LOADING: string;
-            TIMEFORMAT_ERROR: string;
+            TIME_FORMAT_ERROR: string;
             USE_MULTITHREADING_WARING: string;
             OPEN_INSTRUCTIONS: string;
-            INIT_FINSHED: string;
+            INIT_FINISHED: string;
             INIT_SUCCESS: string;
             GET_PLAYURL_FAILED: string;
             VIDEO_LOADING: string;
@@ -3589,7 +4601,7 @@ declare class Theme extends EventEmitter {
             SPEED_SWITCH_ERROR: string;
             SPEED_SWITCH_NOT_SUPPORT: string;
             SEEK_CANNOT_CROSS_DAYS: string;
-            SEEK_TIMEFORMAT_ERROR: string;
+            SEEK_TIME_FORMAT_ERROR: string;
             PAUSE: string;
             PAUSE_FAILED: string;
             RESUME: string;
@@ -3632,7 +4644,7 @@ declare class Theme extends EventEmitter {
             BTN_GLOBAL_FULLSCREEN: string;
             BTN_EXIT_GLOBAL_FULLSCREEN: string;
             BTN_FULLSCREEN: string;
-            BTN_EXIR_FULLSCREEN: string;
+            BTN_EXIT_FULLSCREEN: string;
             BTN_EXPEND: string;
             BTN_WEBEXPEND: string;
             BTN_HD: string;
@@ -3696,28 +4708,22 @@ declare class Theme extends EventEmitter {
             GET_EZOPEN_URL_SUCCESS: string;
             GET_EZOPEN_URL_FAILED: string;
             QUERY_VOICE_LIST_SUCCESS: string;
-            /**
-             * 视频分辨率 宽
-             *
-             * @version 3.1.2
-             *
-             * ```ts
-             * theme.videoWidth // number
-             * ```
-             */
             QUERY_VOICE_LIST_FAILED: string;
             SEND_VOICE_SUCCESS: string;
             SEND_VOICE_FAILED: string;
-            PTZ_MIRROR_SUCCESS: string; /**
-             * 视频分辨率 高
-             * @version 3.1.2
-             */
+            PTZ_MIRROR_SUCCESS: string;
             PTZ_MIRROR_FAILED: string;
             GET_RECORD_MONTH_SUCCESS: string;
             GET_RECORD_MONTH_FAILED: string;
             GET_APP_KEY_SUCCESS: string;
             GET_APP_KEY_FAILED: string;
-            GET_DEVICE_LIST_SUCCESS: string;
+            GET_DEVICE_LIST_SUCCESS: string; /**
+             * 播放状态
+             * ```ts
+             * // 事件监听
+             * theme.on(Theme.EVENTS.play, (playing: boolean) => {})
+             * ```
+             */
             GET_DEVICE_LIST_FAILED: string;
             SET_VIDEO_LEVEL_SUCCESS: string;
             SET_VIDEO_LEVEL_FAILED: string;
@@ -3738,6 +4744,13 @@ declare class Theme extends EventEmitter {
             GET_SPACE_LIST_SUCCESS: string;
             GET_SPACE_LIST_FAILED: string;
             GET_ADDRESS_SUCCESS: string;
+            /**
+             * 加载状态
+             * ```ts
+             * // 事件监听
+             * theme.on(Theme.EVENTS.loading, (loading: boolean) => {})
+             * ```
+             */
             GET_ADDRESS_FAILED: string;
             GET_CDN_ADDRESS_SUCCESS: string;
             GET_CDN_ADDRESS_FAILED: string;
@@ -3745,6 +4758,13 @@ declare class Theme extends EventEmitter {
             GET_STREAM_INTERRUPT_INFO_FAILED: string;
             GET_PTZ_STATUS: string;
             GET_PTZ_STATUS_FAILED: string;
+            /**
+             * 音量值
+             * ```ts
+             * // 事件监听
+             * theme.on(Theme.EVENTS.volumechange, (volume: number, muted: boolean) => {})
+             * ```
+             */
             MOBILE_HIDE_PTZ: string;
             OPTION_PTZ_FAILED: string;
             MOBILE_PTZ_TIPS: string;
@@ -3758,14 +4778,6 @@ declare class Theme extends EventEmitter {
             NOT_SUPPORT_FOCUS: string;
             MIRROR: string;
             MIRROR_TYPE_ERROR: string;
-            /**
-             * 静音
-             * @example
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.volumechange, (volume: number, muted: boolean) => {})
-             * ```
-             */
             CHANGE_FEC_TYPE: string;
             DEVICE_NOT_SUPPORT: string;
             TYPE_NOT_SUPPORT: string;
@@ -3782,32 +4794,11 @@ declare class Theme extends EventEmitter {
             ok: string;
             close: string;
             BTN_REC_LIST_TITLE: string;
-            UNKOWN_ISSUE: string;
+            UNKNOWN_ISSUE: string;
             391004: string;
-            /**
-             * 电子放大倍数， 仅 ezopen 支持
-             * @since 0.0.1
-             * @example
-             * ```ts
-             * theme.zoom // 放大倍数
-             * // 事件监听
-             * theme.on(Theme.EVENTS.zoom, (zoom: number) => {})
-             * ```
-             */
             SEEK_NOT_SUPPORT: string;
-            VIDEO_LEVEL_SATNDARD: string;
-            VIDEO_LEVEL_SPUER: string;
             BTN_SOUND: string;
-            SOUND_DISABLED_WHEN_TALKING: string; /**
-             * 电子放大倍数，最多保留一位小数 (需要 zooming = true 才能进行缩放)
-             * @example
-             * ```ts
-             * theme.zoom = 2 // 放大倍数
-             * theme.zoom = 2.5 // 放大倍数
-             * // 事件监听
-             * theme.on(Theme.EVENTS.zoomChange, (zoom: number) => {})
-             * ```
-             */
+            SOUND_DISABLED_WHEN_TALKING: string;
         };
     };
     /** 版本号 @since 0.0.1 */
@@ -3821,7 +4812,7 @@ declare class Theme extends EventEmitter {
     i18n: I18n;
     staticPath: string;
     /** 所有控件列表, 所有控件名称规则（`${iconId}Control`）， 如音量控件 this.controls["volumeControl"]  @since 0.0.1 */
-    controls: Record<string, Control>;
+    controls: ThemeControlsMap;
     /** 内容控件 @since 0.0.1 */
     contentControl: Content;
     /** 加载控件 @since 0.0.1  @private */
@@ -3865,7 +4856,7 @@ declare class Theme extends EventEmitter {
     /**  @since 0.0.1 @private */
     _themeData: IThemeData | null;
     private _fullscreen;
-    zoomUtil: Zoom | null;
+    zoomUtil: Zoom$1 | null;
     /** 清除屏幕旋转 */
     private _cleanupOrientation;
     /**  resizeObserver 监听销毁 */
@@ -4105,6 +5096,16 @@ declare class Theme extends EventEmitter {
      * 对讲中
      */
     get talking(): boolean;
+    /**
+     * AI 对话面板实例
+     *
+     * 面板由 `aiChatControl` 懒创建（首次打开 / 调用面板方法时才实例化），
+     * 未创建过时为 `null`。SDK / 业务方通常只需监听 `EVENTS.aiMessageSent` 等事件，
+     * 需要直接操作面板（如追加消息）时再取本属性。
+     *
+     * @since 3.2.1
+     */
+    get AIChat(): AIChatPanel.default | null;
     get speed(): number;
     /**
      * 倍速
@@ -4132,7 +5133,7 @@ declare class Theme extends EventEmitter {
     /**
      * 云台开启中
      */
-    get ptzing(): boolean;
+    get ptzing(): boolean | undefined;
     /**
      * 清晰度自动
      */
@@ -4287,11 +5288,11 @@ declare class Theme extends EventEmitter {
      * 语言包缺 key 时的兜底文案（`customizeMissing` 的实现）
      *
      * 注意底层是把本方法的返回值「原样返回」、不再做插值，所以这里借
-     * `i18n.t(UNKOWN_ISSUE)` 完成插值。而这一次取值本身也可能缺失
+     * `i18n.t(UNKNOWN_ISSUE)` 完成插值。而这一次取值本身也可能缺失
      * （如 `language` 传了不存在的语言，当前语言包整体不存在），
      * 那会再次回调到这里造成无限递归，因此用重入标记兜住，退化为直接返回原始 scope。
      *
-     * 注：`options.locales` 与内置语言包是深合并，无法移除内置的 UNKOWN_ISSUE，
+     * 注：`options.locales` 与内置语言包是深合并，无法移除内置的 UNKNOWN_ISSUE，
      * 因此正常配置下不会走到退化分支。
      * @param scope 缺失的多语言 key
      * @param variables 原始插值变量
@@ -4756,34 +5757,6 @@ declare const TEMPLATES: {
 type ThemeTemplateType = keyof typeof TEMPLATES;
 
 /**
- * 设备序列号控件配置项
- */
-interface DeviceOptions extends Omit<ControlOptions, 'tagName'> {
-    deviceName?: string;
-}
-
-/**
- * 时间选择器控件配置项
- */
-interface TimePickerControlOptions extends Omit<ControlOptions, 'tagName'>, Partial<Omit<TimePickerOptions, 'locale' | 'locales'>> {
-    onPanelChange?: (open: boolean, time: string) => void;
-}
-
-/**
- * 回放下拉控件配置项
- */
-interface RecDropdownOptions extends Omit<ControlOptions, 'tagName'> {
-    /** 当前回放类型 */
-    playType?: ThemeRecType;
-    /** 回放支持类型(['rec', 'cloudRec', 'cloudRecord']) @since 3.1.8 */
-    list?: ThemeRecType[];
-    /**
-     * 回放类型选择回调
-     */
-    onChange?: (type: ThemeRecType) => void;
-}
-
-/**
  * 主题配置项
  *
  * Theme configuration options
@@ -4899,6 +5872,13 @@ interface ThemeOptions {
     segmentProgressOptions?: any | null;
     /** 下拉回放类型控件配置， 设置 null 不渲染控件 */
     recDropdownOptions?: OmitControlOptions<RecDropdownOptions> | null;
+    /**
+     * AI 对话控件配置，设置 null 不创建按钮。
+     *
+     * 面板（`@ezuikit/control-aichat`）由控件代为创建，除控件自身字段外，
+     * 这里透传的面板字段会合并进面板配置（优先级高于主题注入的默认值）。
+     */
+    aiChatOptions?: OmitControlOptions<AIChatOptions> | null;
     /** 初始化开始回调, 在内部可以添加事件(Control.beforeMountControls, Control.mountedControls)监听 */
     onInitializing?: (theme: Theme) => void;
     /**
@@ -4979,9 +5959,9 @@ interface ControlOptions {
      */
     language?: 'zh' | 'en' | string;
     /**
-     * 所有语言数据
+     * 所有语言数据，与 `@ezuikit/utils-i18n` 的 `I18nTranslation` 保持一致
      */
-    locales?: Record<string, Record<string | number, string | number>>;
+    locales?: Record<string, I18nTranslation>;
     /** 点击控件时的回调 */
     onClick?: (e: Event) => void;
     /**
@@ -5232,7 +6212,7 @@ declare class Utils {
 
 type EventsConst = typeof EVENTS;
 /** 对外事件名，如 `'play'`、`'volumechange'`、`'message'` */
-type ThemeOuterEventName = EventsConst[Exclude<keyof EventsConst, 'control' | 'theme'>];
+type ThemeOuterEventName = EventsConst[Exclude<keyof EventsConst, 'control' | 'theme' | 'http'>];
 /** 控件事件名，如 `'Control.play'`、`'Control.volumechange'` */
 type ControlEventName = EventsConst['control'][keyof EventsConst['control']];
 /** 主题生命周期事件名，如 `'Theme.destroyed'` */
@@ -5352,6 +6332,44 @@ interface ThemeEventMap extends ControlInitEventMap {
     broadcastPanelChange: (active: boolean) => void;
     /** AI 对话框状态变化 */
     aichatChange: (active: boolean) => void;
+    /** AI 对话框：用户发送消息，业务方监听后调用自己的 AI 接口 */
+    aiMessageSent: (data: {
+        eventType: string;
+        message: string;
+        timestamp: number;
+    }) => void;
+    /** AI 对话框：快捷操作点击 */
+    aiQuickAction: (data: {
+        eventType: string;
+        type: string;
+        messageContent?: string;
+        timestamp: number;
+    }) => void;
+    /** AI 对话框：查看全部视频 */
+    aiViewAll: (data: {
+        eventType: string;
+        videos: unknown[];
+        timestamp: number;
+    }) => void;
+    /** AI 对话框：视频卡点击，上层据此切换播放地址 */
+    aiVideoPlay: (data: {
+        eventType: string;
+        video: unknown;
+        timestamp: number;
+    }) => void;
+    /** AI 对话框：未开通 AI 云存储时点击「开通」 */
+    aiUpgradeService: (data: {
+        eventType: string;
+        timestamp: number;
+        data?: unknown;
+    }) => void;
+    /** AI 对话框面板内部错误 */
+    aiChatError: (data: {
+        eventType: string;
+        code: number;
+        msg: string;
+        error?: unknown;
+    }) => void;
     /** 直播模式切换 */
     liveChange: () => void;
     /** 回放下拉选择变化 */
@@ -5379,6 +6397,10 @@ interface ThemeEventMap extends ControlInitEventMap {
     /** OSD 时间（高频） */
     getOSDTime: (time: {
         data: number;
+    }) => void;
+    /** 播放区间播放结束（SDK 层 playbackRange 特性） */
+    playbackEnd: (data: {
+        reason?: string;
     }) => void;
     /** 统一消息提示入口（duration 单位秒） */
     message: (message: string, type: string, duration?: number) => void;
@@ -5450,6 +6472,44 @@ interface ThemeEventMap extends ControlInitEventMap {
     'Control.broadcastRecordComplete': (voiceFile: Blob) => void;
     'Control.aichatChange': (active: boolean) => void;
     'Control.aichatDestroy': () => void;
+    /** 面板内用户发送消息 */
+    'Control.aichatMessageSent': (data: {
+        eventType: string;
+        message: string;
+        timestamp: number;
+    }) => void;
+    /** 面板内快捷操作点击 */
+    'Control.aichatQuickAction': (data: {
+        eventType: string;
+        type: string;
+        messageContent?: string;
+        timestamp: number;
+    }) => void;
+    /** 面板内查看全部视频 */
+    'Control.aichatViewAll': (data: {
+        eventType: string;
+        videos: unknown[];
+        timestamp: number;
+    }) => void;
+    /** 面板内视频卡点击（请求上层切换播放地址） */
+    'Control.aichatVideoPlay': (data: {
+        eventType: string;
+        video: unknown;
+        timestamp: number;
+    }) => void;
+    /** 面板内点击「开通」AI 云存储 */
+    'Control.aichatUpgradeService': (data: {
+        eventType: string;
+        timestamp: number;
+        data?: unknown;
+    }) => void;
+    /** 面板内部错误 */
+    'Control.aichatError': (data: {
+        eventType: string;
+        code: number;
+        msg: string;
+        error?: unknown;
+    }) => void;
     'Control.liveChange': () => void;
     'Control.liveDestroy': () => void;
     'Control.recDropdownChange': (type: string) => void;
@@ -5504,7 +6564,7 @@ interface ThemeEventMap extends ControlInitEventMap {
 /** 单个事件的监听器类型，如 `ThemeEventHandler<'volumechange'>` */
 type ThemeEventHandler<K extends ThemeEventName> = K extends keyof ThemeEventMap ? ThemeEventMap[K] : (...args: unknown[]) => void;
 /** 单个事件的参数元组，如 `ThemeEventArgs<'volumechange'>` = `[number, boolean]` */
-type ThemeEventArgs<K extends ThemeEventName> = K extends keyof ThemeEventMap ? Parameters<ThemeEventMap[K]> : unknown[];
+type ThemeEventArgs<K extends ThemeEventName> = K extends keyof ThemeEventMap ? (ThemeEventMap[K] extends (...args: infer P) => unknown ? P : unknown[]) : unknown[];
 
 export { CONTROL_INIT_EVENTS, Control, EVENTS, Fullscreen, Loading, Message, Play, Poster, Rec, Theme, Utils, Volume };
 export type { AudioInfo, CaptureCameraData, CaptureCameraOptions, CleanUpResizeObserver, CleanUpScreenOrientationFun, CloudCaptureResult, ControlEventName, ControlInitEventMap, ControlItem, ControlOptions, CreateCaptureTaskOptions, FooterOptions, FullscreenChangeInfo, FullscreenOptions, GetSpaceListOptions, HeaderOptions, IThemeData, IThemeDataItem, LoadingOptions, MessageOptions, OrientationAngle, PlayOptions, PosterOptions, PtzErrorInfo, RecOptions, ResizeInfo, ScreenOrientation, SpaceInfo, SpaceListData, ThemeEventArgs, ThemeEventHandler, ThemeEventMap, ThemeEventName, ThemeLifecycleEventName, ThemeOptions, ThemeOuterEventName, VideoInfo, VolumeOptions };

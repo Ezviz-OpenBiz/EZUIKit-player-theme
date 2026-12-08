@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.0-beta.9
-* Copyright (c) 2026-11-23 22:14:12 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.1-beta.1
+* Copyright (c) 2026-12-08 15:41:48 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 function _extends() {
@@ -78,6 +78,13 @@ var THEME_PROPS = [
 /**
  * 当移动端 picker 控件打开时需要关闭动画（定时器）
  */ var CLEAR_TIMER_HEADER_FOOTER_ANIMATION = 'CLEAR_TIMER_HEADER_FOOTER_ANIMATION';
+/**
+ * `_displayMore()` 递归链的最大深度
+ *
+ * footer 的每个控件在收拢/展开时各消耗一次递归，控件总数有限（`footer.btnList` 长度），
+ * 正常一轮远小于该值。设上限是为了在「收拢」与「展开」判定互相打架（窗口尺寸抖动、
+ * 字体加载导致宽度回跳）时不把调用栈打爆。
+ */ var DISPLAY_MORE_MAX_DEPTH = 64;
 /**
  * 'rec', 'cloudRec', 'cloudRecord' 是一个组，并且要在头部（移动端特殊处理)
  *
@@ -259,6 +266,16 @@ var EVENTS = {
     /** 麦克风音量变化 */ talkVolumeChange: 'talkVolumeChange',
     /** 语音广播状态变化 */ broadcastPanelChange: 'broadcastPanelChange',
     /** AI对话框状态变化 */ aichatChange: 'aichatChange',
+    /**
+   * AI 对话框：用户发送消息（面板已把消息上屏，业务方监听后调用自己的 AI 接口）
+   *
+   * 载荷：`{ eventType: 'messageSent', message: string, timestamp: number }`
+   */ aiMessageSent: 'aiMessageSent',
+    /** AI 对话框：快捷操作点击，载荷 `{ eventType: 'quickAction', type: string, messageContent?: string, timestamp }` */ aiQuickAction: 'aiQuickAction',
+    /** AI 对话框：查看全部视频，载荷 `{ eventType: 'viewAll', videos: VideoItem[], timestamp }` */ aiViewAll: 'aiViewAll',
+    /** AI 对话框：视频卡点击，载荷 `{ eventType: 'videoPlay', video: VideoItem, timestamp }` */ aiVideoPlay: 'aiVideoPlay',
+    /** AI 对话框：未开通 AI 云存储时点击「开通」，载荷 `{ eventType: 'upgradeService', timestamp, data }` */ aiUpgradeService: 'aiUpgradeService',
+    /** AI 对话框面板内部错误，载荷 `{ eventType: 'error', code, msg, error }` */ aiChatError: 'aiChatError',
     /** 直播模式切换 */ liveChange: 'liveChange',
     /** 回放下拉选择变化 */ recDropdownChange: 'recDropdownChange',
     /** 录像列表面板状态变化 */ recListChange: 'recListChange',
@@ -320,6 +337,12 @@ var EVENTS = {
         /** 语音广播面板录音完成（正常停止，或达到最长时长自动停止），参数为 WAV 录音 `Blob` */ broadcastRecordComplete: 'Control.broadcastRecordComplete',
         /** AI对话框状态变化 */ aichatChange: 'Control.aichatChange',
         /** AI对话框控件销毁 */ aichatDestroy: 'Control.aichatDestroy',
+        /** AI对话框：用户发送消息 */ aichatMessageSent: 'Control.aichatMessageSent',
+        /** AI对话框：快捷操作点击 */ aichatQuickAction: 'Control.aichatQuickAction',
+        /** AI对话框：查看全部视频 */ aichatViewAll: 'Control.aichatViewAll',
+        /** AI对话框：视频卡点击（请求上层切换播放地址） */ aichatVideoPlay: 'Control.aichatVideoPlay',
+        /** AI对话框：未开通服务时点击「开通」 */ aichatUpgradeService: 'Control.aichatUpgradeService',
+        /** AI对话框：面板内部错误 */ aichatError: 'Control.aichatError',
         /** 直播按钮点击 */ liveChange: 'Control.liveChange',
         /** 直播控件销毁 */ liveDestroy: 'Control.liveDestroy',
         /** 回放下拉选择变化 */ recDropdownChange: 'Control.recDropdownChange',
@@ -395,4 +418,4 @@ var EVENTS = {
     }
 };
 
-export { CLEAR_TIMER_HEADER_FOOTER_ANIMATION, CONTROL_INIT_EVENTS, DATE_PICKER_ICON_WIDTH, DEVICE_INFO_GROUP, EVENTS, FOOTER_MORE_GROUP, MOBILE_EXTENDS, PAUSE_DISABLED_BTN, PLAY_TYPES, PREFIX_CLASS, REC_BOTTOM_GROUP, REC_GROUP, THEME_PROPS, THEME_SCALE_MODE_TYPE, VIDEO_LEVEL, VIDEO_LEVEL_NAME };
+export { CLEAR_TIMER_HEADER_FOOTER_ANIMATION, CONTROL_INIT_EVENTS, DATE_PICKER_ICON_WIDTH, DEVICE_INFO_GROUP, DISPLAY_MORE_MAX_DEPTH, EVENTS, FOOTER_MORE_GROUP, MOBILE_EXTENDS, PAUSE_DISABLED_BTN, PLAY_TYPES, PREFIX_CLASS, REC_BOTTOM_GROUP, REC_GROUP, THEME_PROPS, THEME_SCALE_MODE_TYPE, VIDEO_LEVEL, VIDEO_LEVEL_NAME };
