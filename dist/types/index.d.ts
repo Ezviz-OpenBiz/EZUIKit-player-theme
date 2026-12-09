@@ -1501,8 +1501,6 @@ interface DefinitionItem {
     name?: string;
     /** 1: 主码流, 2: 子码流 （仅支持这两种） */
     streamTypeIn: 1 | 2;
-    /** 如果 type === 'compatible' 代表兼容模式(没有查到清晰度列表)，兼容模式下 streamTypeIn 默认为 1， 因为有可能没有子码流， 如果开发者已知设备支持子码流可以设置 streamTypeIn: 2 */
-    type?: 'compatible' | undefined;
 }
 type DefinitionOptions = Omit<SelectOptions, 'list' | 'fieldNames'> & {
     /** 清晰度列表, 默认值 [], 如果没有传 list，则使用接口（查询设备清晰度）查询的结果，如果有 list，则使用 list 内部不再请求接口（查询设备清晰度）查询 */
@@ -3227,6 +3225,36 @@ interface IQueryVoiceParams {
 }
 
 /**
+ * `_setVideoLevel` 的选项
+ */
+interface SetVideoLevelOptions {
+    /**
+     * 取流会话标识（clientLid），只有直播无缝切档需要，默认取 `theme._sessionId`。
+     *
+     * services 层会再按设备能力集决定走 V2（带 clientLid，无缝）还是 V1（旧命令），
+     * 所以不支持无缝切换的设备传了也不会走错分支。
+     */
+    clientLid?: string;
+    /** 切换前档位，用于计算 adaptive 升降档方向；默认取当前档位 */
+    prevVideoLevel?: number | string;
+}
+/**
+ * `_setVideoLevel` 的返回值
+ */
+interface SetVideoLevelResult {
+    /** `0` 指令已下发 | `1` 已切到 auto | `-1` 请求抛错或超时 | `-2` 档位不存在 */
+    code: 0 | 1 | -1 | -2;
+    data: string;
+    /** 命中的档位项；`auto` 与「档位不存在」分支没有具体档位 */
+    item?: EzvizVideoLevel;
+    /**
+     * `setVideoLevel` 接口原始响应，供调用方按业务码判定（如 SDK 无缝切换以 `code === 200` 为准）。
+     * 请求抛错或超时时为 `undefined`。
+     */
+    response?: any;
+}
+
+/**
  * Header/Footer 的父组件
  */
 interface ComponentOptions {
@@ -3917,15 +3945,18 @@ declare class Theme extends EventEmitter {
         readonly recTypeChange: "recTypeChange";
         readonly playTypeChange: "playTypeChange";
         readonly definitionChange: "definitionChange";
-        readonly speedChange: "speedChange"; /** 录制中 @private */
+        readonly speedChange: "speedChange";
         readonly streamTypeChange: "streamTypeChange";
         readonly supportLocalRecordStreamType: "supportLocalRecordStreamType";
-        readonly recordingChange: "recordingChange";
-        readonly talkingChange: "talkingChange";
+        readonly recordingChange: "recordingChange"; /** 自定清晰度 @private */
+        readonly talkingChange: "talkingChange"; /**
+         * 当前清晰度
+         */
         readonly talkVolumeChange: "talkVolumeChange";
         readonly broadcastPanelChange: "broadcastPanelChange";
         readonly aichatChange: "aichatChange";
         readonly aiMessageSent: "aiMessageSent";
+        /** 窗口尺寸变化时，设置窗口超出隐藏，防止出现滚动条 */
         readonly aiQuickAction: "aiQuickAction";
         readonly aiViewAll: "aiViewAll";
         readonly aiVideoPlay: "aiVideoPlay";
@@ -3993,9 +4024,7 @@ declare class Theme extends EventEmitter {
             readonly aichatMessageSent: "Control.aichatMessageSent";
             readonly aichatQuickAction: "Control.aichatQuickAction";
             readonly aichatViewAll: "Control.aichatViewAll";
-            readonly aichatVideoPlay: "Control.aichatVideoPlay"; /**
-             * 主子码流 1 | 2
-             */
+            readonly aichatVideoPlay: "Control.aichatVideoPlay";
             readonly aichatUpgradeService: "Control.aichatUpgradeService";
             readonly aichatError: "Control.aichatError";
             readonly liveChange: "Control.liveChange";
@@ -4072,15 +4101,14 @@ declare class Theme extends EventEmitter {
             readonly getEzopenUrl: "getEzopenUrl";
             readonly queryVoiceList: "queryVoiceList";
             readonly sendVoiceOnce: "sendVoiceOnce";
-            /**
-             * 加载状态
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.loading, (loading: boolean) => {})
-             * ```
-             */
             readonly sendVoice: "sendVoice";
             readonly postDevicePtzMirror: "postDevicePtzMirror";
+            /**
+             * 加载中
+             * ```ts
+             * theme.loading // boolean
+             * ```
+             */
             readonly getRecordMonth: "getRecordMonth";
             readonly getAppKey: "getAppKey";
             readonly getDeviceList: "getDeviceList";
@@ -4094,6 +4122,9 @@ declare class Theme extends EventEmitter {
             readonly getAlarmList: "getAlarmList";
             readonly captureSave: "captureSave";
             readonly createCaptureTask: "createCaptureTask";
+            /**
+             * 音量值
+             */
             readonly getSpaceList: "getSpaceList";
             readonly getAddress: "getAddress";
             readonly getCDNLiveAddress: "getCDNLiveAddress";
@@ -4254,6 +4285,11 @@ declare class Theme extends EventEmitter {
             SPEED_RATE: string;
             SPEED_CANCEL: string;
             GET_SPEED: string;
+            /**
+             * 语言包缺 key 时的兜底文案 key
+             *
+             * 语言包 key 与常量名统一为 `UNKNOWN_ISSUE`。
+             */
             MAX_SPEED_LIMIT: string;
             MIN_SPEED_LIMIT: string;
             SPEED_SWITCH_ERROR: string;
@@ -4307,31 +4343,33 @@ declare class Theme extends EventEmitter {
             BTN_SPEED: string;
             BTN_STREAM_TYPE: string;
             STREAM_TYPE_MAIN: string;
-            STREAM_TYPE_SUB: string; /** 播放器配置项 */
+            STREAM_TYPE_SUB: string;
             STREAM_SWITCH_ERROR: string;
             STREAM_SWITCH_NOT_SUPPORT: string;
-            BTN_CLOUDREC: string;
+            BTN_CLOUDREC: string; /** 播放器配置项 */
             BTN_CLOUDRECORD: string;
             BTN_REC: string;
             BTN_CALENDAR: string;
             BTN_TIME: string;
             BTN_MORE: string;
             DEVICE_NAME: string;
-            DEVICE_ID: string;
+            DEVICE_ID: string; /** 多语言对象 https://www.npmjs.com/package/@ezuikit/utils-i18n  @since 0.0.1 */
             CAPTURE_SUCCESS: string;
             CAPTURE_FAILED: string;
             START_RECORD_SUCCESS: string;
-            START_RECORD_FAILED: string;
+            START_RECORD_FAILED: string; /** 所有控件列表, 所有控件名称规则（`${iconId}Control`）， 如音量控件 this.controls["volumeControl"]  @since 0.0.1 */
             STOP_RECORD_SUCCESS: string;
             STOP_RECORD_FAILED: string;
             RECORD_TIPS: string;
             RECORDS: string;
             OPEN_SOUND: string;
+            /** 内容控件 @since 0.0.1 */
             CLOSE_SOUND: string;
             SOUND_OPENED: string;
             ZOOM: string;
             START_ZOOM: string;
             CLOSE_ZOOM: string;
+            /** 暂停控件 @since 0.0.1 @private */
             ZOOM_ADD: string;
             ZOOM_SUB: string;
             ZOOM_ADD_MAX: string;
@@ -4346,21 +4384,20 @@ declare class Theme extends EventEmitter {
             CLOSE_3D_ZOOM: string;
             DEVICE_NOT_SUPPORT_3D_ZOOM: string;
             '3D_ZOOM_ACTIVED': string;
-            /** 低部控件 @since 0.0.1 @private */
             '3D_ZOOM_NOT_ACTIVED': string;
-            '3D_ZOOM_CLOSED': string; /** 回放底部时间轴 @since 0.0.1 @private */
+            '3D_ZOOM_CLOSED': string;
             CHANGE_ZOOM_TYPE: string;
             FULLSCREEN: string;
             FULLSCREEN_EXIT: string;
             GET_WEB_FULLSCREEN_STATUS: string;
             WEB_FULLSCREEN: string;
             WEB_FULLSCREEN_EXIT: string;
-            DESTROY: string; /**  @since 0.0.1 @private */
+            DESTROY: string;
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
-            GET_DEVICE_INFO_SUCCESS: string;
+            GET_DEVICE_INFO_SUCCESS: string; /**  @since 0.0.1 @private */
             GET_DEVICE_INFO_FAILED: string;
-            GET_DEVICE_SUPPORT_QUALITY_SUCCESS: string;
+            GET_DEVICE_SUPPORT_QUALITY_SUCCESS: string; /**  @since 0.0.1 @private */
             GET_DEVICE_SUPPORT_QUALITY_FAILED: string;
             GET_EZOPEN_URL_SUCCESS: string;
             GET_EZOPEN_URL_FAILED: string;
@@ -4369,24 +4406,24 @@ declare class Theme extends EventEmitter {
             SEND_VOICE_SUCCESS: string;
             SEND_VOICE_FAILED: string;
             PTZ_MIRROR_SUCCESS: string;
-            PTZ_MIRROR_FAILED: string; /** 容器的高 */
+            PTZ_MIRROR_FAILED: string;
             GET_RECORD_MONTH_SUCCESS: string;
             GET_RECORD_MONTH_FAILED: string;
             GET_APP_KEY_SUCCESS: string;
             GET_APP_KEY_FAILED: string;
             GET_DEVICE_LIST_SUCCESS: string;
             GET_DEVICE_LIST_FAILED: string;
-            SET_VIDEO_LEVEL_SUCCESS: string; /** @private 加载中 */
+            SET_VIDEO_LEVEL_SUCCESS: string;
             SET_VIDEO_LEVEL_FAILED: string;
             GET_CLOUD_INFO_SUCCESS: string;
             GET_CLOUD_INFO_FAILED: string;
             GET_CLOUD_UPLOAD_URL_SUCCESS: string;
-            GET_CLOUD_UPLOAD_URL_FAILED: string;
-            GET_STREAM_ADDRESS_LIST_SUCCESS: string; /** 电子放大倍数 @private */
+            GET_CLOUD_UPLOAD_URL_FAILED: string; /** 静音 */
+            GET_STREAM_ADDRESS_LIST_SUCCESS: string;
             GET_STREAM_ADDRESS_LIST_FAILED: string;
             GET_REC_TIMES_SUCCESS: string;
             GET_REC_TIMES_FAILED: string;
-            GET_ALARM_LIST_SUCCESS: string; /** 对讲中 @private */
+            GET_ALARM_LIST_SUCCESS: string;
             GET_ALARM_LIST_FAILED: string;
             CAPTURE_SAVE_SUCCESS: string;
             CAPTURE_SAVE_FAILED: string;
@@ -4401,19 +4438,16 @@ declare class Theme extends EventEmitter {
             GET_STREAM_INTERRUPT_INFO_SUCCESS: string;
             GET_STREAM_INTERRUPT_INFO_FAILED: string;
             GET_PTZ_STATUS: string;
-            GET_PTZ_STATUS_FAILED: string;
+            GET_PTZ_STATUS_FAILED: string; /** 窗口尺寸变化时，设置窗口超出隐藏，防止出现滚动条 */
             MOBILE_HIDE_PTZ: string;
             OPTION_PTZ_FAILED: string;
             MOBILE_PTZ_TIPS: string;
+            /**
+             * 录像回放的月份列表 @private
+             */
             PTZ_FAST: string;
             PTZ_MID: string;
-            /**
-             * 录像回放的月份列表 @private
-             */
             PTZ_SLOW: string;
-            /**
-             * 录像回放的月份列表 @private
-             */
             PTZ_SPEED: string;
             DEVICE_ZOOM: string;
             DEVICE_FOCUS: string;
@@ -4429,7 +4463,7 @@ declare class Theme extends EventEmitter {
             SET_FEC_PARAMS: string;
             GET_FEC_PARAMS: string;
             SET_FEC_PARAMS_FAILED: string;
-            GET_FEC_PARAMS_FAILED: string; /** 销毁标识  @readonly */
+            GET_FEC_PARAMS_FAILED: string;
             GET_FEC_PARAMS_SUPPORT_VERSION: string;
             SET_WATERMARK: string;
             FETCH_THEME_FAILED: string;
@@ -4521,8 +4555,8 @@ declare class Theme extends EventEmitter {
             396503: string;
             396504: string;
             396505: string;
-            396506: string;
-            396508: string; /** 封面控件 @since 0.0.1 @private */
+            396506: string; /** 加载控件 @since 0.0.1  @private */
+            396508: string;
             396509: string;
             396510: string;
             396511: string;
@@ -4531,23 +4565,24 @@ declare class Theme extends EventEmitter {
             396514: string;
             396515: string;
             396516: string;
-            396517: string; /**  @since 0.0.1 @private */
+            396517: string;
             396518: string;
             396519: string;
             396520: string;
             396700: string;
             396701: string;
-            397001: string; /** 容器的宽 */
+            397001: string;
             397002: string;
             397003: string;
             397004: string;
             397005: string;
-            397006: string; /** 静音 */
+            397006: string;
             397007: string;
-            399000: string;
+            /** 音量 */
+            399000: string; /** 正在兜底的原始 scope，非 null 表示处于兜底取值中（用于避免 customizeMissing 无限递归） */
             399001: string;
             399002: string;
-            399016: string; /** 对讲中 @private */
+            399016: string;
             399048: string;
             399049: string;
             399030: string;
@@ -4701,7 +4736,7 @@ declare class Theme extends EventEmitter {
             DESTROY: string;
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
-            GET_DEVICE_INFO_SUCCESS: string;
+            GET_DEVICE_INFO_SUCCESS: string; /** 萤石云录制 */
             GET_DEVICE_INFO_FAILED: string;
             GET_DEVICE_SUPPORT_QUALITY_SUCCESS: string;
             GET_DEVICE_SUPPORT_QUALITY_FAILED: string;
@@ -4717,13 +4752,7 @@ declare class Theme extends EventEmitter {
             GET_RECORD_MONTH_FAILED: string;
             GET_APP_KEY_SUCCESS: string;
             GET_APP_KEY_FAILED: string;
-            GET_DEVICE_LIST_SUCCESS: string; /**
-             * 播放状态
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.play, (playing: boolean) => {})
-             * ```
-             */
+            GET_DEVICE_LIST_SUCCESS: string;
             GET_DEVICE_LIST_FAILED: string;
             SET_VIDEO_LEVEL_SUCCESS: string;
             SET_VIDEO_LEVEL_FAILED: string;
@@ -4744,13 +4773,6 @@ declare class Theme extends EventEmitter {
             GET_SPACE_LIST_SUCCESS: string;
             GET_SPACE_LIST_FAILED: string;
             GET_ADDRESS_SUCCESS: string;
-            /**
-             * 加载状态
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.loading, (loading: boolean) => {})
-             * ```
-             */
             GET_ADDRESS_FAILED: string;
             GET_CDN_ADDRESS_SUCCESS: string;
             GET_CDN_ADDRESS_FAILED: string;
@@ -4758,13 +4780,6 @@ declare class Theme extends EventEmitter {
             GET_STREAM_INTERRUPT_INFO_FAILED: string;
             GET_PTZ_STATUS: string;
             GET_PTZ_STATUS_FAILED: string;
-            /**
-             * 音量值
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.volumechange, (volume: number, muted: boolean) => {})
-             * ```
-             */
             MOBILE_HIDE_PTZ: string;
             OPTION_PTZ_FAILED: string;
             MOBILE_PTZ_TIPS: string;
@@ -4897,6 +4912,7 @@ declare class Theme extends EventEmitter {
      * 当前清晰度
      */
     _currentVideoLevel: EzvizVideoLevel | null;
+    _sessionId: string;
     /** 回放片段列表 */
     recordList: TimeLineTimeSection[];
     /**
@@ -5621,6 +5637,17 @@ declare class Theme extends EventEmitter {
      * @since 3.2.0
      */
     getDeviceListService(): Promise<EzvizCameraInfo[] | undefined>;
+    /**
+     * 设置设备清晰度（解析档位 + 下发指令，不负责重新取流）
+     *
+     * 由 `EVENTS.control.definitionChange`（清晰度控件）和 SDK 共用；
+     * 需要断流重连的场景由调用方拿到结果后自行处理。
+     *
+     * @param videoLevel 目标档位，`'auto'` 为客户端自适应，`'pp'` / `'qp'` 为性能 / 画质优先
+     * @param options 会话标识与切换前档位，见 {@link SetVideoLevelOptions}
+     * @since 3.2.1
+     */
+    _setVideoLevel(videoLevel: number | string, options?: SetVideoLevelOptions): Promise<SetVideoLevelResult>;
     /**
      * 设置设备视频质量（清晰度） https://open.ys7.com/help/2286
      * @param videoLevel 清晰度等级 0-流畅 1-均衡 2-高清 3-超清 4-极清 5-3K 6-4K

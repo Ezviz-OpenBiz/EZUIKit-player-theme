@@ -1,6 +1,6 @@
 {
   "name": "@ezuikit/player-theme",
-  "version": "3.2.1-beta.1",
+  "version": "3.2.1-beta.2",
   "description": "player theme",
   "title": "theme",
   "main": "dist/index.cjs",
@@ -44,7 +44,7 @@
     "@ezuikit/control-zoom": "1.0.0-beta.4",
     "@ezuikit/utils-i18n": "^2.0.1",
     "@ezuikit/utils-logger": "^2.1.0",
-    "@ezuikit/utils-tools": "^2.0.11",
+    "@ezuikit/utils-tools": "^2.0.12",
     "@skax/delegate": "4.0.2",
     "@skax/picker": "1.1.8",
     "deepmerge": "^4.3.1",

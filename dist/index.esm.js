@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.1-beta.1
-* Copyright (c) 2026-12-08 15:41:48 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.1-beta.2
+* Copyright (c) 2026-12-09 19:47:19 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 import EventEmitter from 'eventemitter3';
@@ -39,13 +39,11 @@ function _extends$D() {
  */ var VIDEO_LEVEL = [
     {
         videoLevel: 1,
-        streamTypeIn: 2,
-        type: 'compatible'
+        streamTypeIn: 2
     },
     {
         videoLevel: 2,
-        streamTypeIn: 1,
-        type: 'compatible'
+        streamTypeIn: 1
     }
 ];
 /** 清晰度 */ var VIDEO_LEVEL_NAME = {
@@ -2204,7 +2202,7 @@ var VOLUME_DEFAULT_OPTIONS = {
     return Volume;
 }(Control);
 
-function asyncGeneratorStep$9(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$a(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -2215,22 +2213,22 @@ function asyncGeneratorStep$9(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$9(fn) {
+function _async_to_generator$a(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$9(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$a(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$9(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$a(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
     };
 }
-function _ts_generator$9(thisArg, body) {
+function _ts_generator$a(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -2451,8 +2449,8 @@ var __fullscreenProvider__ = Provider.getInstance();
    * 全屏
    * @returns Promise<void>
    */ _proto.fullscreen = function fullscreen() {
-        return _async_to_generator$9(function() {
-            return _ts_generator$9(this, function(_state) {
+        return _async_to_generator$a(function() {
+            return _ts_generator$a(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (!Utils.isMobile) return [
@@ -2487,8 +2485,8 @@ var __fullscreenProvider__ = Provider.getInstance();
    * 退出全屏
    * @returns Promise<void>
    */ _proto.exitFullscreen = function exitFullscreen() {
-        return _async_to_generator$9(function() {
-            return _ts_generator$9(this, function(_state) {
+        return _async_to_generator$a(function() {
+            return _ts_generator$a(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (!Utils.isMobile) return [
@@ -2527,8 +2525,8 @@ var __fullscreenProvider__ = Provider.getInstance();
    * 全屏切换
    * @returns Promise<void>
    */ _proto.toggle = function toggle() {
-        return _async_to_generator$9(function() {
-            return _ts_generator$9(this, function(_state) {
+        return _async_to_generator$a(function() {
+            return _ts_generator$a(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (!Utils.isMobile) return [
@@ -4756,7 +4754,7 @@ var SYSTEM_PARAM_SET = new Set(SYSTEM_PARAM_KEYS);
     return url;
 }
 
-function asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$9(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -4767,16 +4765,16 @@ function asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$8(fn) {
+function _async_to_generator$9(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$9(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$9(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -4811,7 +4809,7 @@ function _instanceof$1(left, right) {
         return !!right[Symbol.hasInstance](left);
     } else return left instanceof right;
 }
-function _ts_generator$8(thisArg, body) {
+function _ts_generator$9(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -4987,9 +4985,9 @@ var Services = /*#__PURE__*/ function() {
    * @param {RequestInit} options  请求参数
    * @private
    */ _proto._fetch = function _fetch() {
-        return _async_to_generator$8(function(url, options) {
+        return _async_to_generator$9(function(url, options) {
             var _this, fetchUrl, controller, signal, outerSignal, headers, fetchOptions;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         _this = this;
@@ -5051,8 +5049,8 @@ var Services = /*#__PURE__*/ function() {
    * @description get请求
    * @param {string} url 请求地址
    */ _proto.get = function get() {
-        return _async_to_generator$8(function(url, options) {
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function(url, options) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (options === void 0) options = {};
@@ -5075,8 +5073,8 @@ var Services = /*#__PURE__*/ function() {
    * @description post请求
    * @param {string} url 请求地址
    */ _proto.post = function post() {
-        return _async_to_generator$8(function(url, options) {
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function(url, options) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (options === void 0) options = {};
@@ -5099,8 +5097,8 @@ var Services = /*#__PURE__*/ function() {
    * @description pust请求
    * @param {string} url 请求地址
    */ _proto.put = function put() {
-        return _async_to_generator$8(function(url, options) {
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function(url, options) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (options === void 0) options = {};
@@ -5123,8 +5121,8 @@ var Services = /*#__PURE__*/ function() {
    * @description delete请求
    * @param {string} url 请求地址
    */ _proto.delete = function _delete() {
-        return _async_to_generator$8(function(url, options) {
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function(url, options) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (options === void 0) options = {};
@@ -5151,10 +5149,10 @@ var Services = /*#__PURE__*/ function() {
    * @param id 开放平台轻应用模板id （https://open.ys7.com/console/ezuikit/template.html）
    * @returns
    */ _proto.getThemeDataByTemplate = function getThemeDataByTemplate(id) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_httpToken, _this__options_token, // 中止上一个在途的模板请求（重复渲染 / 切换模板时只保留最后一次）；destroy 时由 abortAll 中止
             _this__templateAbortController, accessToken, url, controller;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         accessToken = this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_httpToken = _this__options_token.httpToken) == null ? void 0 : _this__options_token_httpToken.url);
@@ -5169,8 +5167,8 @@ var Services = /*#__PURE__*/ function() {
                             this.get(url, {
                                 signal: controller.signal
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5223,9 +5221,9 @@ var Services = /*#__PURE__*/ function() {
    *   - 请求结束（无论成功失败）后清空缓存，允许后续新一轮调用重新发起
    *   - 成功后自动把结果回填到 this._options.deviceCapacity，供 ECDH 判定复用
    */ _proto.getDeviceCapacity = function getDeviceCapacity() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this, key, pending;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         _this = this;
@@ -5258,9 +5256,9 @@ var Services = /*#__PURE__*/ function() {
         }).call(this);
     };
     _proto._fetchDeviceCapacity = function _fetchDeviceCapacity() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, formData, response, res, cap, clientAutoVideoLevel;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         formData = new FormData();
@@ -5329,9 +5327,9 @@ var Services = /*#__PURE__*/ function() {
     /**
    * @description 获取设备信息 https://open.ys7.com/help/672
    */ _proto.getDeviceInfo = function getDeviceInfo() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, formData, response, res, info;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (this.deviceInfo[this.getKeyName] && Object.keys(this.deviceInfo[this.getKeyName]).length) {
@@ -5391,9 +5389,9 @@ var Services = /*#__PURE__*/ function() {
    * @description 获取设备清晰度列表接口
    * @returns {Promise<Array<EzvizVideoLevel>>}
    */ _proto.getDeviceSupportQuality = function getDeviceSupportQuality() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this, _this_videoLevelList_this_getKeyName, _this__options_token_deviceToken, _this__options_token, token, channelNo, deviceSerial, result;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         _this = this;
@@ -5412,8 +5410,8 @@ var Services = /*#__PURE__*/ function() {
                             this.get(API.getDeviceSupportQuality + ("?accessToken=" + token + "&deviceSerial=" + deviceSerial + "&channelNo=" + channelNo), {
                                 headers: null
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5436,8 +5434,7 @@ var Services = /*#__PURE__*/ function() {
                                     result.push({
                                         name: VIDEO_LEVEL_NAME[item.videoLevel],
                                         level: item.videoLevel,
-                                        streamTypeIn: item.streamTypeIn,
-                                        type: item.type
+                                        streamTypeIn: item.streamTypeIn
                                     });
                                 });
                                 var list = result.sort(function(a, b) {
@@ -5456,8 +5453,7 @@ var Services = /*#__PURE__*/ function() {
                                     result.push({
                                         name: VIDEO_LEVEL_NAME[item.videoLevel],
                                         level: item.videoLevel,
-                                        streamTypeIn: item.streamTypeIn,
-                                        type: 'compatible'
+                                        streamTypeIn: item.streamTypeIn
                                     });
                                 });
                                 _this.videoLevelList[_this.getKeyName] = result;
@@ -5479,9 +5475,9 @@ var Services = /*#__PURE__*/ function() {
    * @param {number} command 镜像方向：0-上下, 1-左右, 2-中心 , 和设备报备的能力集有关，即使设备支持，但是没有报备也一样不支持
    * @returns 不等待接口结果，始终 resolve undefined
    */ _proto.postDevicePtzMirror = function postDevicePtzMirror(command) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, data;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 data = new FormData();
                 data.append('command', command + '');
                 data.append('accessToken', this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video) || '');
@@ -5505,8 +5501,8 @@ var Services = /*#__PURE__*/ function() {
    * @param spaceId 云录制空间的 spaceId， 仅云录制需要
    * @returns 有录像的日期列表，如 `["2025-08-14", "2025-08-16"]`（云录制为接口原始 data）；失败时为 `[]`
    */ _proto.getRecordMonth = function getRecordMonth(recType, month, spaceId) {
-        return _async_to_generator$8(function() {
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function() {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (!(recType === -1)) return [
@@ -5544,9 +5540,9 @@ var Services = /*#__PURE__*/ function() {
    * @param queryMonth 查询的月份，时间格式为：yyyy-MM
    * @returns
    */ _proto._getSdkCloudMonth = function _getSdkCloudMonth(recType, month) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, key;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         key = [
@@ -5558,8 +5554,8 @@ var Services = /*#__PURE__*/ function() {
                         return [
                             4,
                             this.get(API.getSdkCloudMonth + ("?accessToken=" + (this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video)) + "&deviceSerial=" + this.urlInfo.deviceSerial + "&channelNo=" + this.urlInfo.channelNo + "&recType=" + recType + "&queryMonth=" + month)).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5604,9 +5600,9 @@ var Services = /*#__PURE__*/ function() {
    * @param month 查询的月份，时间格式为：yyyyMM / yyyy-MM / yyyy-MM
    * @returns
    */ _proto._getCloudRecordMonth = function _getCloudRecordMonth(spaceId, month) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         month = month.replace(/-|\//gi, '');
@@ -5617,8 +5613,8 @@ var Services = /*#__PURE__*/ function() {
                                     accessToken: this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.global)
                                 }
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5656,9 +5652,9 @@ var Services = /*#__PURE__*/ function() {
    * 获取appkey 用来上报
    * @returns 接口原始返回 `{ meta, data: { appKey } }`；请求失败时为空串
    */ _proto.getAppKey = function getAppKey() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (!(this._options.sdkType === 'custom')) return [
@@ -5691,8 +5687,8 @@ var Services = /*#__PURE__*/ function() {
                             this.get(API.getAppKey + "?checkToken=" + (this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video)) + "&sn=" + this.urlInfo.deviceSerial + "&cno=" + this.urlInfo.channelNo, {
                                 headers: null
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5725,9 +5721,9 @@ var Services = /*#__PURE__*/ function() {
    * @description 获取指定设备的通道信息 https://open.ys7.com/help/1478
    * @returns 通道列表；失败时为 `[]`
    */ _proto.getDeviceList = function getDeviceList() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, token, deviceSerial;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         token = this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video);
@@ -5735,8 +5731,8 @@ var Services = /*#__PURE__*/ function() {
                         return [
                             4,
                             this.post("/api/lapp/device/camera/list?accessToken=" + token + "&deviceSerial=" + deviceSerial).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5779,9 +5775,9 @@ var Services = /*#__PURE__*/ function() {
    * @param {number | string=} prevVideoLevel 切换前清晰度，用于计算 adaptive 方向（升/降/保持）
    * @returns 接口原始返回；videoLevel 小于 0 时不发请求，返回 `{}`
    */ _proto.setVideoLevel = function setVideoLevel(videoLevel, clientLid, prevVideoLevel) {
-        return _async_to_generator$8(function() {
-            var _this__options_token_deviceToken, _this__options_token, _this__options_token_deviceToken1, _this__options_token1, data, adaptive;
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function() {
+            var _this_deviceCapacity_this_getKeyName, _this__options_token_deviceToken, _this__options_token, _this__options_token_deviceToken1, _this__options_token1, data, adaptive;
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (+videoLevel < 0) {
@@ -5794,7 +5790,8 @@ var Services = /*#__PURE__*/ function() {
                         data.append('videoLevel', videoLevel + '');
                         // 9.0.22 (OPOOL-12269): 无缝清晰度切换 —— clientLid 非空时走 V2 命令，携带 adaptive + clientLid
                         // clientLid 为空走 V1 命令（旧路径），不含 adaptive / clientLid
-                        if (clientLid) {
+                        // 双目设备不支持, 自动清晰度选项，不支持跨码流切换
+                        if (clientLid && ((_this_deviceCapacity_this_getKeyName = this.deviceCapacity[this.getKeyName]) == null ? void 0 : _this_deviceCapacity_this_getKeyName.support_device_auto_video_level) === 1) {
                             // adaptive 自适应调整方向 — -1 降档, 0 保持, 1 升档；无 prevVideoLevel 时以空串下发（兼容）
                             adaptive = prevVideoLevel != null ? +videoLevel > +prevVideoLevel ? '1' : +videoLevel < +prevVideoLevel ? '-1' : '0' : '';
                             data.append('adaptive', adaptive);
@@ -5813,8 +5810,8 @@ var Services = /*#__PURE__*/ function() {
                                 },
                                 body: data
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5846,9 +5843,9 @@ var Services = /*#__PURE__*/ function() {
    * 查询设备云存储信息 https://open.ys7.com/help/1404
    * @returns 当前通道的云存储信息（接口 data 的第一项）；接口失败或无数据时为 `{}`
    */ _proto.getCloudInfo = function getCloudInfo() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, data;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         data = new FormData();
@@ -5861,8 +5858,8 @@ var Services = /*#__PURE__*/ function() {
                                 headers: null,
                                 body: data
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5901,17 +5898,17 @@ var Services = /*#__PURE__*/ function() {
    * @param fileName 截图文件名
    * @returns 接口原始返回 `{ meta, data }`
    */ _proto.getCloudUploadUrl = function getCloudUploadUrl(fileName) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_httpToken, _this__options_token, query;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         query = "fileName=" + encodeURIComponent(fileName) + "&fileType=pic&expireDays=-1&urlExpireTime=1&bizType=ezuikit&accessToken=" + encodeURIComponent(this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_httpToken = _this__options_token.httpToken) == null ? void 0 : _this__options_token_httpToken.url) || '');
                         return [
                             4,
                             this.get(API.getCloudUploadUrl + "?" + query).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -5946,9 +5943,9 @@ var Services = /*#__PURE__*/ function() {
    * @returns `[地址个数, 接口原始 data, 归一化后的地址列表（主机房在第一个）]`；
    *   接口非 200 时**不给第三位**，调用方保持已有列表不动，避免一次接口抖动把备用地址清空
    */ _proto.getStreamAddressList = function getStreamAddressList() {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, _res_meta, response, res, key, list, data, _ref, _list_, expire, remoteList, sortedDomains, isSame;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (this._options.sdkType === 'custom') {
@@ -6032,9 +6029,9 @@ var Services = /*#__PURE__*/ function() {
    * @returns {string | Object} wss 取流地址；接口返回错误码时原样返回接口结果，请求失败返回空串
    * FIXME: 服务端接口有问题  预览 和 本地回放、 云存储 、云录制 同等条件下返回不一样， 海外和国内也是
    */ _proto.getEzopenUrl = function getEzopenUrl(url) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this, _window_navigator, _window, _this__options, _this__options_token_deviceToken, _this__options_token, formData;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         _this = this;
@@ -6057,11 +6054,11 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.1-beta.1'
+                                    sdkVersion: '3.2.1-beta.2'
                                 }
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6145,9 +6142,9 @@ var Services = /*#__PURE__*/ function() {
    * ezopen://open.ys7.com/BC7799091/1.cloud.rec?begin=20250401000000&busType=7&spaceId=21536
    * @returns {Promise<EzvizFetchRecItem[]>}
    */ _proto.getCloudRecordTimes = function getCloudRecordTimes(body) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this, _this__options_token_deviceToken, _this__options_token, query, _this__options_token_deviceToken1, _this__options_token1, queryStr;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         _this = this;
@@ -6173,8 +6170,8 @@ var Services = /*#__PURE__*/ function() {
                                     accessToken: this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.global)
                                 }
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6224,9 +6221,9 @@ var Services = /*#__PURE__*/ function() {
    * @param {EzvizFetchCloudRecParams} body 开始时间和结束时间 支持 时间字符串和时间戳
    * @returns {Promise<EzvizFetchRecItem[]>} (已处理时区问题)
    */ _proto.getCloudTimes = function getCloudTimes(body) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var recType;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         // url 不是云存储地址时按本地录像查
@@ -6249,9 +6246,9 @@ var Services = /*#__PURE__*/ function() {
    * @param {EzvizFetchLocalRecParams | EzvizFetchCloudRecParams} params 开始时间和结束时间 支持 时间字符串和时间戳
    * @returns {EzvizFetchRecItem[]} (已处理时区问题)
    */ _proto.getLocalRecTimes = function getLocalRecTimes(params) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this, startTime, endTime, getLocalVideoUnifyQueryHttp, list;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         _this = this;
@@ -6272,9 +6269,9 @@ var Services = /*#__PURE__*/ function() {
                         startTime = this._toSeconds(params.begin);
                         endTime = this._toSeconds(params.end);
                         getLocalVideoUnifyQueryHttp = function getLocalVideoUnifyQueryHttp1(query) {
-                            return _async_to_generator$8(function() {
+                            return _async_to_generator$9(function() {
                                 var _this_deviceCapacity_this_getKeyName, list, path, _this__options_token_deviceToken, _this__options_token, _data_meta, _data_data_records, _data_data, _data_data1, data, _data_data2, _;
-                                return _ts_generator$8(this, function(_state) {
+                                return _ts_generator$9(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             list = [];
@@ -6304,8 +6301,8 @@ var Services = /*#__PURE__*/ function() {
                                                         deviceSerial: this.urlInfo.deviceSerial
                                                     }
                                                 }).then(function(res) {
-                                                    return _async_to_generator$8(function() {
-                                                        return _ts_generator$8(this, function(_state) {
+                                                    return _async_to_generator$9(function() {
+                                                        return _ts_generator$9(this, function(_state) {
                                                             switch(_state.label){
                                                                 case 0:
                                                                     return [
@@ -6394,9 +6391,9 @@ var Services = /*#__PURE__*/ function() {
    * @param {number} params.pageSize 分页大小，默认为10，最大为50（可选）
    * @returns `{ data, page }`；非 base 版本或接口失败时为空列表
    */ _proto.queryVoiceList = function queryVoiceList() {
-        return _async_to_generator$8(function(params) {
+        return _async_to_generator$9(function(params) {
             var _this__options_token_httpToken, _this__options_token, empty, data;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (params === void 0) params = {};
@@ -6427,8 +6424,8 @@ var Services = /*#__PURE__*/ function() {
                                 body: data,
                                 headers: null
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6473,9 +6470,9 @@ var Services = /*#__PURE__*/ function() {
    * @returns 接口原始返回 `{ code, msg }`；非 base 版本为 `{}`，请求失败为 `{ code: '500', msg, error }`
    * @description 需要设备支持能力集 support_talk=1或3
    */ _proto.sendVoiceOnce = function sendVoiceOnce(voiceFile, channelNo) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, file, data;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (this._options.sdkType !== 'base') {
@@ -6512,8 +6509,8 @@ var Services = /*#__PURE__*/ function() {
                                 body: data,
                                 headers: null
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6554,9 +6551,9 @@ var Services = /*#__PURE__*/ function() {
    * @returns 接口原始返回 `{ code, msg }`；非 base 版本为 `{}`，请求失败为 `{ code: '500', msg, error }`
    * @description 需要设备支持能力集 support_talk=1或3
    */ _proto.sendVoice = function sendVoice(fileUrl, channelNo) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, data;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (this._options.sdkType !== 'base') {
@@ -6576,8 +6573,8 @@ var Services = /*#__PURE__*/ function() {
                                 body: data,
                                 headers: null
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6620,9 +6617,9 @@ var Services = /*#__PURE__*/ function() {
    * @param params.alarmType 告警类型，默认-1（全部）
    * @returns `{ data, page }`；非 base 版本为空列表；接口非 200 时 reject 接口原始结果
    */ _proto.getAlarmList = function getAlarmList() {
-        return _async_to_generator$8(function(params) {
+        return _async_to_generator$9(function(params) {
             var _params_status, _params_alarmType, _this__options_token_deviceToken, _this__options_token, data, response, res;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (params === void 0) params = {};
@@ -6690,9 +6687,9 @@ var Services = /*#__PURE__*/ function() {
    * @param params.channelNo 通道号,默认取播放地址里的通道号
    * @returns 接口原始返回 `{ meta, data: { picUrl, fileNodeId } }`
    */ _proto.captureSave = function captureSave(params) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _params_channelNo, _this__options_token_deviceToken, _this__options_token, _this__options_token_deviceToken1, _this__options_token1, data;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         data = new FormData();
@@ -6709,8 +6706,8 @@ var Services = /*#__PURE__*/ function() {
                                 },
                                 body: data
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6752,9 +6749,9 @@ var Services = /*#__PURE__*/ function() {
    * @param params.validateCode 视频解密密钥(加密设备必填)
    * @returns 接口原始返回 `{ meta, data: { taskId } }`
    */ _proto.createCaptureTask = function createCaptureTask(params) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this__options_token_deviceToken, _this__options_token, data;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         data = new FormData();
@@ -6777,8 +6774,8 @@ var Services = /*#__PURE__*/ function() {
                                 },
                                 body: data
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6815,9 +6812,9 @@ var Services = /*#__PURE__*/ function() {
    * @param params.bizTypeList 存储空间类型,默认 cloudCapture
    * @returns 接口原始返回 `{ meta, data: { result, lastId, pageSize, hasNext } }`
    */ _proto.getSpaceList = function getSpaceList() {
-        return _async_to_generator$8(function(params) {
+        return _async_to_generator$9(function(params) {
             var _this__options_token_deviceToken, _this__options_token, fmt, now, query, queryStr;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (params === void 0) params = {};
@@ -6845,8 +6842,8 @@ var Services = /*#__PURE__*/ function() {
                                     accessToken: this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video)
                                 }
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -6888,9 +6885,9 @@ var Services = /*#__PURE__*/ function() {
    * const res = await services.getAddress({ begin: '20260804000000', end: '20260804235959', playbackSpeed: 2 });
    * ```
    */ _proto.getAddress = function getAddress() {
-        return _async_to_generator$8(function(params) {
+        return _async_to_generator$9(function(params) {
             var _ref, _params_begin, _ref1, _params_end, _params_type, _params_expireTime, _params_mute, _ref2, _params_accessToken, _params_deviceSerial, _params_channelNo, _params_protocol, _params_code, _params_quality, _params_supportH265, urlInfo, searchParams, begin, end, type, expireTime, mute, body, formdata, response;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         if (params === void 0) params = {};
@@ -6983,8 +6980,8 @@ var Services = /*#__PURE__*/ function() {
    * @returns 接口原始返回 `{ meta, data: { cdnUrl } }`
    * @since 3.2.0
    */ _proto.getCDNLiveAddress = function getCDNLiveAddress(params) {
-        return _async_to_generator$8(function() {
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function() {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         return [
@@ -7008,8 +7005,8 @@ var Services = /*#__PURE__*/ function() {
    * @returns 接口原始返回 `{ meta, data: { cdnUrl } }`
    * @since 3.2.0
    */ _proto.getCDNRecordAddress = function getCDNRecordAddress(params) {
-        return _async_to_generator$8(function() {
-            return _ts_generator$8(this, function(_state) {
+        return _async_to_generator$9(function() {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         return [
@@ -7036,9 +7033,9 @@ var Services = /*#__PURE__*/ function() {
    * @returns 接口原始返回 `{ meta, data: { intrCode } }`，`intrCode` 可作为多语言 key 取中断原因文案
    * @since 3.2.0
    */ _proto.getStreamInterruptInfo = function getStreamInterruptInfo(streamId) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var formdata;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         formdata = new FormData();
@@ -7049,8 +7046,8 @@ var Services = /*#__PURE__*/ function() {
                                 body: formdata,
                                 headers: null
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -7080,9 +7077,9 @@ var Services = /*#__PURE__*/ function() {
     //  内部工具
     // ------------------------------------------------------------------------------------------------------------
     /** CDN 加速地址的公共请求：有效期固定为当天，播放协议固定为 2 */ _proto._getCDNAddress = function _getCDNAddress(path, params, body) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var today, formdata;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         today = DateTime.format(new Date(), 'yyyy-MM-dd');
@@ -7102,8 +7099,8 @@ var Services = /*#__PURE__*/ function() {
                             this.post(path, {
                                 body: formdata
                             }).then(function(response) {
-                                return _async_to_generator$8(function() {
-                                    return _ts_generator$8(this, function(_state) {
+                                return _async_to_generator$9(function() {
+                                    return _ts_generator$9(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -7143,9 +7140,9 @@ var Services = /*#__PURE__*/ function() {
    * 按时间查询录像片段（/api/lapp/video/by/time），自动翻页，已处理时区
    * @param recType 1-云存储，2-本地录像
    */ _proto._getVideoByTime = function _getVideoByTime(recType, params) {
-        return _async_to_generator$8(function() {
+        return _async_to_generator$9(function() {
             var _this, _this__options_token_deviceToken, _this__options_token, data, list, fetchPage;
-            return _ts_generator$8(this, function(_state) {
+            return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
                         _this = this;
@@ -7159,9 +7156,9 @@ var Services = /*#__PURE__*/ function() {
                         if (params.end) data.append('endTime', DateTime.toDate(params.end + '').getTime() + ''); // 毫秒
                         list = [];
                         fetchPage = function fetchPage1() {
-                            return _async_to_generator$8(function() {
+                            return _async_to_generator$9(function() {
                                 var response, res, _res_data, _res_data1, _res_data2, files;
-                                return _ts_generator$8(this, function(_state) {
+                                return _ts_generator$9(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             _state.trys.push([
@@ -8260,7 +8257,7 @@ function __zoom(theme, container, options) {
     }));
 }
 
-function asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -8271,16 +8268,16 @@ function asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$7(fn) {
+function _async_to_generator$8(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -8296,7 +8293,7 @@ function _extends$q() {
     };
     return _extends$q.apply(this, arguments);
 }
-function _ts_generator$7(thisArg, body) {
+function _ts_generator$8(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -8516,9 +8513,9 @@ function _filterLeftRightControls(btnList) {
  * @param data 主题数据或模板id(萤石开放平台轻应用32位模板字符串)或模板名称
  * @returns
  */ function getThemeData(theme, data) {
-    return _async_to_generator$7(function() {
+    return _async_to_generator$8(function() {
         var themeData, _theme_logger, template, e;
-        return _ts_generator$7(this, function(_state) {
+        return _ts_generator$8(this, function(_state) {
             switch(_state.label){
                 case 0:
                     themeData = data;
@@ -9481,7 +9478,7 @@ var RECORD_DEFAULT_OPTIONS = {
     return Record;
 }(Control);
 
-function asyncGeneratorStep$6(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -9492,16 +9489,16 @@ function asyncGeneratorStep$6(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$6(fn) {
+function _async_to_generator$7(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$6(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$6(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -9550,7 +9547,7 @@ function _set_prototype_of$j(o, p) {
     };
     return _set_prototype_of$j(o, p);
 }
-function _ts_generator$6(thisArg, body) {
+function _ts_generator$7(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -9713,8 +9710,8 @@ function _ts_generator$6(thisArg, body) {
         var _this = this, _superprop_get__onControlClick = function _superprop_get__onControlClick() {
             return Control.prototype._onControlClick;
         };
-        return _async_to_generator$6(function() {
-            return _ts_generator$6(this, function(_state) {
+        return _async_to_generator$7(function() {
+            return _ts_generator$7(this, function(_state) {
                 _superprop_get__onControlClick().call(_this, e);
                 this.active = !this.active;
                 this.emit(EVENTS.control.talkingChange, this.active);
@@ -9768,7 +9765,7 @@ function _ts_generator$6(thisArg, body) {
     'live'
 ];
 
-function asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$6(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -9779,16 +9776,16 @@ function asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$5(fn) {
+function _async_to_generator$6(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$6(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$6(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -9824,7 +9821,7 @@ function _set_prototype_of$i(o, p) {
     };
     return _set_prototype_of$i(o, p);
 }
-function _ts_generator$5(thisArg, body) {
+function _ts_generator$6(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -10149,9 +10146,9 @@ function _ts_generator$5(thisArg, body) {
         var _this = this, _superprop_get__onControlClick = function _superprop_get__onControlClick() {
             return Control.prototype._onControlClick;
         };
-        return _async_to_generator$5(function() {
+        return _async_to_generator$6(function() {
             var panel;
-            return _ts_generator$5(this, function(_state) {
+            return _ts_generator$6(this, function(_state) {
                 _superprop_get__onControlClick().call(_this, e);
                 panel = this._getPanel();
                 panel.open = !this.active;
@@ -10169,7 +10166,7 @@ function _ts_generator$5(thisArg, body) {
     'live'
 ];
 
-function asyncGeneratorStep$4(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -10180,16 +10177,16 @@ function asyncGeneratorStep$4(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$4(fn) {
+function _async_to_generator$5(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$4(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$4(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -10238,7 +10235,7 @@ function _set_prototype_of$h(o, p) {
     };
     return _set_prototype_of$h(o, p);
 }
-function _ts_generator$4(thisArg, body) {
+function _ts_generator$5(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -10579,9 +10576,9 @@ function _ts_generator$4(thisArg, body) {
         var _this = this, _superprop_get__onControlClick = function _superprop_get__onControlClick() {
             return Control.prototype._onControlClick;
         };
-        return _async_to_generator$4(function() {
+        return _async_to_generator$5(function() {
             var _this__options_onChange, _this__options, active;
-            return _ts_generator$4(this, function(_state) {
+            return _ts_generator$5(this, function(_state) {
                 _superprop_get__onControlClick().call(_this, e);
                 active = !this.active;
                 this._togglePanel(active);
@@ -13320,7 +13317,7 @@ function _array_like_to_array$1(arr, len) {
     for(var i = 0, arr2 = new Array(len); i < len; i++)arr2[i] = arr[i];
     return arr2;
 }
-function asyncGeneratorStep$3(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$4(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -13331,16 +13328,16 @@ function asyncGeneratorStep$3(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$3(fn) {
+function _async_to_generator$4(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$3(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$4(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$3(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$4(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -13374,7 +13371,7 @@ function _extends$2() {
     };
     return _extends$2.apply(this, arguments);
 }
-function _ts_generator$3(thisArg, body) {
+function _ts_generator$4(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -13603,9 +13600,9 @@ function _renderControls(theme, $container, btnList, props) {
     }
 }
 function _renderTheme(theme, data) {
-    return _async_to_generator$3(function() {
+    return _async_to_generator$4(function() {
         var _ref, _theme_posterControl, _filterThemeData_header, _filterThemeData_footer, _theme_urlInfo, _theme_playbackRange, _theme_playbackRange1, _theme_options_mobileExtendOptions_controls, _theme_options_mobileExtendOptions, themeData, filterThemeData, props, _$_filterLeftRightControls, leftBtns, rightBtns, _theme_controls, _theme_controls1, _$_filterLeftRightControls1, leftBtns1, rightBtns1, list, _needTimeLine, _hasPlaybackRange, _needDatePicker, hasPtz, _theme_options_mobileExtendOptions1, _theme_options_mobileExtendOptions2, _theme_options_mobileExtendOptions3, _theme_options_mobileExtendOptions4, _theme_controls2, _theme_options_mobileExtendOptions5, _theme_options_mobileExtendOptions_controls1, _theme_options_mobileExtendOptions6, _ref1, _filterThemeData_header1, _filterThemeData_footer1, _theme_options;
-        return _ts_generator$3(this, function(_state) {
+        return _ts_generator$4(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
@@ -14101,7 +14098,7 @@ var _renderRecType = function _renderRecType(theme, container, playType, props) 
     return values.includes(wanted);
 }
 
-function asyncGeneratorStep$2(gen, resolve, reject, _next, _throw, key, arg) {
+function asyncGeneratorStep$3(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -14112,16 +14109,16 @@ function asyncGeneratorStep$2(gen, resolve, reject, _next, _throw, key, arg) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$2(fn) {
+function _async_to_generator$3(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$2(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$3(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$2(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$3(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -14133,7 +14130,7 @@ function _instanceof(left, right) {
         return !!right[Symbol.hasInstance](left);
     } else return left instanceof right;
 }
-function _ts_generator$2(thisArg, body) {
+function _ts_generator$3(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -14263,9 +14260,9 @@ function _type_of(obj) {
  * @param request 实际调用 services 的函数
  * @param isSuccess 自定义成功判定，默认 {@link _isSuccess}（如取流地址以「非空字符串」为成功）
  */ function _request() {
-    return _async_to_generator$2(function(theme, name, path, i18nKey, request, isSuccess) {
+    return _async_to_generator$3(function(theme, name, path, i18nKey, request, isSuccess) {
         var _theme_logger, res, error, _theme_logger1;
-        return _ts_generator$2(this, function(_state) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (isSuccess === void 0) isSuccess = _isSuccess;
@@ -14336,9 +14333,9 @@ function _type_of(obj) {
  * @returns wss 取流地址；接口返回错误码时为接口原始结果，请求失败为空串；
  *   非 ezopen 地址、未初始化 services 或请求异常时为 undefined
  */ function _getEzopenUrlService(theme, url) {
-    return _async_to_generator$2(function() {
+    return _async_to_generator$3(function() {
         var useEcdh, _ref, streamUrl, capacity, wantedEcdh;
-        return _ts_generator$2(this, function(_state) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (!theme.isEzopen) return [
@@ -14350,8 +14347,8 @@ function _type_of(obj) {
                         4,
                         Promise.all([
                             _request(theme, 'getEzopenUrl', API.ezopen, 'GET_EZOPEN_URL', function(services) {
-                                return _async_to_generator$2(function() {
-                                    return _ts_generator$2(this, function(_state) {
+                                return _async_to_generator$3(function() {
+                                    return _ts_generator$3(this, function(_state) {
                                         switch(_state.label){
                                             case 0:
                                                 return [
@@ -14402,16 +14399,16 @@ function _type_of(obj) {
  * 获取设备能力集；能力集支持客户端自动清晰度时，同步刷新清晰度列表 https://open.ys7.com/help/678
  * @since 3.2.0
  */ function _getDeviceCapacityService(theme) {
-    return _async_to_generator$2(function() {
+    return _async_to_generator$3(function() {
         var res;
-        return _ts_generator$2(this, function(_state) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getDeviceCapacity', API.getDeviceCapacity, 'GET_CAPACITY', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14449,16 +14446,16 @@ function _type_of(obj) {
  * 获取设备信息，并同步到设备信息控件 https://open.ys7.com/help/672
  * @since 3.2.0
  */ function _getDeviceInfoService(theme) {
-    return _async_to_generator$2(function() {
+    return _async_to_generator$3(function() {
         var res, _theme_controls_deviceControl_update, _theme_controls_deviceControl, _theme_controls;
-        return _ts_generator$2(this, function(_state) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getDeviceInfo', API.getDeviceInfo, 'GET_DEVICE_INFO', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14492,16 +14489,16 @@ function _type_of(obj) {
  * 获取设备支持清晰度列表，并刷新清晰度列表
  * @since 3.2.0
  */ function _getDeviceSupportQualityService(theme) {
-    return _async_to_generator$2(function() {
+    return _async_to_generator$3(function() {
         var res;
-        return _ts_generator$2(this, function(_state) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getDeviceSupportQuality', API.getDeviceSupportQuality, 'GET_DEVICE_SUPPORT_QUALITY', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14543,9 +14540,9 @@ function _type_of(obj) {
  * @param api 接口名，同时是 services 的方法名
  * @param request 实际调用 services 的函数
  */ function _voiceRequest(theme, api, request) {
-    return _async_to_generator$2(function() {
+    return _async_to_generator$3(function() {
         var _theme_logger, res, result, _ref, _body_code, _body_meta, body, error, _theme_logger1;
-        return _ts_generator$2(this, function(_state) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (!theme.services) return [
@@ -14610,8 +14607,8 @@ function _type_of(obj) {
  * @returns `{ data, page }`；非 ezopen 地址、未初始化 services 或请求异常时为 undefined
  * @since 3.2.0
  */ function _queryVoiceListService() {
-    return _async_to_generator$2(function(theme, params) {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function(theme, params) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (params === void 0) params = {};
@@ -14622,8 +14619,8 @@ function _type_of(obj) {
                     return [
                         4,
                         _voiceRequest(theme, 'queryVoiceList', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14656,8 +14653,8 @@ function _type_of(obj) {
  * @returns 接口结果 `{ code, msg }`；非 ezopen 地址、未初始化 services 或请求异常时为 undefined
  * @since 3.2.0
  */ function _sendVoiceOnceService(theme, voiceFile, channelNo) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (!theme.isEzopen) return [
@@ -14667,8 +14664,8 @@ function _type_of(obj) {
                     return [
                         4,
                         _voiceRequest(theme, 'sendVoiceOnce', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14701,8 +14698,8 @@ function _type_of(obj) {
  * @returns 接口结果 `{ code, msg }`；非 ezopen 地址、未初始化 services 或请求异常时为 undefined
  * @since 3.2.0
  */ function _sendVoiceService(theme, fileUrl, channelNo) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (!theme.isEzopen) return [
@@ -14712,8 +14709,8 @@ function _type_of(obj) {
                     return [
                         4,
                         _voiceRequest(theme, 'sendVoice', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14745,15 +14742,15 @@ function _type_of(obj) {
  * @param command 镜像方向：0-上下, 1-左右, 2-中心
  * @since 3.2.0
  */ function _postDevicePtzMirrorService(theme, command) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'postDevicePtzMirror', API.ptzMirror, 'PTZ_MIRROR', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14788,17 +14785,17 @@ function _type_of(obj) {
  * @param spaceId 云录制空间的 spaceId，仅云录制需要
  * @since 3.2.0
  */ function _getRecordMonthService(theme, recType, month, spaceId) {
-    return _async_to_generator$2(function() {
+    return _async_to_generator$3(function() {
         var path;
-        return _ts_generator$2(this, function(_state) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     path = recType === -1 ? API.getCloudRecordMonth : API.getSdkCloudMonth;
                     return [
                         4,
                         _request(theme, 'getRecordMonth', path, 'GET_RECORD_MONTH', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14828,15 +14825,15 @@ function _type_of(obj) {
  * 获取 appKey（用于上报）
  * @since 3.2.0
  */ function _getAppKeyService(theme) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getAppKey', API.getAppKey, 'GET_APP_KEY', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14866,15 +14863,15 @@ function _type_of(obj) {
  * 获取设备的通道信息 https://open.ys7.com/help/1478
  * @since 3.2.0
  */ function _getDeviceListService(theme) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getDeviceList', API.getDeviceList, 'GET_DEVICE_LIST', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14907,15 +14904,15 @@ function _type_of(obj) {
  * @param prevVideoLevel 切换前清晰度，用于计算 adaptive 方向
  * @since 3.2.0
  */ function _setVideoLevelService(theme, videoLevel, clientLid, prevVideoLevel) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'setVideoLevel', API.setVideoLevel, 'SET_VIDEO_LEVEL', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14945,15 +14942,15 @@ function _type_of(obj) {
  * 查询设备云存储信息 https://open.ys7.com/help/1404
  * @since 3.2.0
  */ function _getCloudInfoService(theme) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getCloudInfo', API.getCloudInfo, 'GET_CLOUD_INFO', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -14984,15 +14981,15 @@ function _type_of(obj) {
  * @param fileName 截图文件名
  * @since 3.2.0
  */ function _getCloudUploadUrlService(theme, fileName) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getCloudUploadUrl', API.getCloudUploadUrl, 'GET_CLOUD_UPLOAD_URL', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15022,15 +15019,15 @@ function _type_of(obj) {
  * 获取取流备用地址
  * @since 3.2.0
  */ function _getStreamAddressListService(theme) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getStreamAddressList', API.getStreamAddressList, 'GET_STREAM_ADDRESS_LIST', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15060,15 +15057,15 @@ function _type_of(obj) {
  * 获取云录制回放片段 https://open.ys7.com/help/2043
  * @since 3.2.0
  */ function _getCloudRecordTimesService(theme, params) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getCloudRecordTimes', API.getCloudRecordTimes, 'GET_REC_TIMES', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15098,15 +15095,15 @@ function _type_of(obj) {
  * 获取云存储回放片段 https://open.ys7.com/help/1422
  * @since 3.2.0
  */ function _getCloudTimesService(theme, params) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getCloudTimes', API.getCloudTimes, 'GET_REC_TIMES', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15136,15 +15133,15 @@ function _type_of(obj) {
  * 获取本地回放片段 https://open.ys7.com/help/3922
  * @since 3.2.0
  */ function _getLocalRecTimesService(theme, params) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getLocalRecTimes', API.getLocalRecTimes, 'GET_REC_TIMES', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15174,16 +15171,16 @@ function _type_of(obj) {
  * 按设备获取告警消息列表（接口非 200 时 services 会抛错，这里按 httpError 事件处理） https://open.ys7.com/help/987
  * @since 3.2.0
  */ function _getAlarmListService() {
-    return _async_to_generator$2(function(theme, params) {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function(theme, params) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (params === void 0) params = {};
                     return [
                         4,
                         _request(theme, 'getAlarmList', API.getAlarmList, 'GET_ALARM_LIST', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15213,15 +15210,15 @@ function _type_of(obj) {
  * 即时云抓拍 https://open.ys7.com/help/5235
  * @since 3.2.0
  */ function _captureSaveService(theme, params) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'captureSave', API.captureSave, 'CAPTURE_SAVE', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15251,15 +15248,15 @@ function _type_of(obj) {
  * 创建抓图任务（批量 / 定时抓拍计划） https://open.ys7.com/help/1390
  * @since 3.2.0
  */ function _createCaptureTaskService(theme, params) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'createCaptureTask', API.createCaptureTask, 'CREATE_CAPTURE_TASK', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15289,16 +15286,16 @@ function _type_of(obj) {
  * 查询存储空间列表 https://open.ys7.com/help/5230
  * @since 3.2.0
  */ function _getSpaceListService() {
-    return _async_to_generator$2(function(theme, params) {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function(theme, params) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (params === void 0) params = {};
                     return [
                         4,
                         _request(theme, 'getSpaceList', API.getSpaceList, 'GET_SPACE_LIST', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15329,16 +15326,16 @@ function _type_of(obj) {
  * @param params 请求参数，见 {@link EzvizFetchAddressParams}
  * @since 3.2.0
  */ function _getAddressService() {
-    return _async_to_generator$2(function(theme, params) {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function(theme, params) {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (params === void 0) params = {};
                     return [
                         4,
                         _request(theme, 'getAddress', API.getAddress, 'GET_ADDRESS', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15369,15 +15366,15 @@ function _type_of(obj) {
  * @param params 请求参数，见 {@link EzvizFetchCDNAddressParams}
  * @since 3.2.0
  */ function _getCDNLiveAddressService(theme, params) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getCDNLiveAddress', API.getCDNLiveAddress, 'GET_CDN_ADDRESS', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15408,15 +15405,15 @@ function _type_of(obj) {
  * @param params 请求参数，见 {@link EzvizFetchCDNRecordAddressParams}
  * @since 3.2.0
  */ function _getCDNRecordAddressService(theme, params) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getCDNRecordAddress', API.getCDNRecordAddress, 'GET_CDN_ADDRESS', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15447,15 +15444,15 @@ function _type_of(obj) {
  * @param streamId 直播间流 ID（播放地址里的 `sid`）
  * @since 3.2.0
  */ function _getStreamInterruptInfoService(theme, streamId) {
-    return _async_to_generator$2(function() {
-        return _ts_generator$2(this, function(_state) {
+    return _async_to_generator$3(function() {
+        return _ts_generator$3(this, function(_state) {
             switch(_state.label){
                 case 0:
                     return [
                         4,
                         _request(theme, 'getStreamInterruptInfo', API.getStreamInterruptInfo, 'GET_STREAM_INTERRUPT_INFO', function(services) {
-                            return _async_to_generator$2(function() {
-                                return _ts_generator$2(this, function(_state) {
+                            return _async_to_generator$3(function() {
+                                return _ts_generator$3(this, function(_state) {
                                     switch(_state.label){
                                         case 0:
                                             return [
@@ -15495,7 +15492,7 @@ function _type_of(obj) {
  * 接口请求走 `theme.xxxService()`：请求结果统一派发 `EVENTS.http.*` 事件，请求异常时返回 undefined（不抛错）。
  *
  * @since 3.2.0
- */ function asyncGeneratorStep$1(gen, resolve, reject, _next, _throw, key, arg) {
+ */ function asyncGeneratorStep$2(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -15506,16 +15503,16 @@ function _type_of(obj) {
     if (info.done) resolve(value);
     else Promise.resolve(value).then(_next, _throw);
 }
-function _async_to_generator$1(fn) {
+function _async_to_generator$2(fn) {
     return function() {
         var self = this, args = arguments;
         return new Promise(function(resolve, reject) {
             var gen = fn.apply(self, args);
             function _next(value) {
-                asyncGeneratorStep$1(gen, resolve, reject, _next, _throw, "next", value);
+                asyncGeneratorStep$2(gen, resolve, reject, _next, _throw, "next", value);
             }
             function _throw(err) {
-                asyncGeneratorStep$1(gen, resolve, reject, _next, _throw, "throw", err);
+                asyncGeneratorStep$2(gen, resolve, reject, _next, _throw, "throw", err);
             }
             _next(undefined);
         });
@@ -15542,7 +15539,7 @@ function _object_without_properties_loose$1(source, excluded) {
     }
     return target;
 }
-function _ts_generator$1(thisArg, body) {
+function _ts_generator$2(thisArg, body) {
     var f, y, t, _ = {
         label: 0,
         sent: function() {
@@ -15674,9 +15671,9 @@ function isEmptySpaceId(spaceId) {
  * @param options 抓拍参数
  * @returns data 含图片链接 picUrl、文件节点 fileNodeId
  */ function _captureCamera() {
-    return _async_to_generator$1(function(theme, options) {
+    return _async_to_generator$2(function(theme, options) {
         var _options_quality, spaceId, _theme_logger_warn, _theme_logger, msg, res;
-        return _ts_generator$1(this, function(_state) {
+        return _ts_generator$2(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (options === void 0) options = {};
@@ -15715,9 +15712,9 @@ function isEmptySpaceId(spaceId) {
  * @param theme 主题实例
  * @param options 抓拍计划参数
  */ function _createCaptureTask(theme, options) {
-    return _async_to_generator$1(function() {
+    return _async_to_generator$2(function() {
         var spaceId, _theme_logger_warn, _theme_logger, msg, _theme_logger_warn1, _theme_logger1, msg1, _theme_logger_warn2, _theme_logger2, msg2, missing, _theme_logger_warn3, _theme_logger3, msg3, rest, res;
-        return _ts_generator$1(this, function(_state) {
+        return _ts_generator$2(this, function(_state) {
             switch(_state.label){
                 case 0:
                     spaceId = resolveSpaceId(theme, options);
@@ -15802,9 +15799,9 @@ function isEmptySpaceId(spaceId) {
  * @param options 查询参数
  * @returns data 含空间列表 result、翻页信息
  */ function _getSpaceList() {
-    return _async_to_generator$1(function(theme, options) {
+    return _async_to_generator$2(function(theme, options) {
         var res;
-        return _ts_generator$1(this, function(_state) {
+        return _ts_generator$2(this, function(_state) {
             switch(_state.label){
                 case 0:
                     if (options === void 0) options = {};
@@ -15825,6 +15822,280 @@ function isEmptySpaceId(spaceId) {
                                 hasNext: data.hasNext
                             };
                         })
+                    ];
+            }
+        });
+    }).apply(this, arguments);
+}
+
+function asyncGeneratorStep$1(gen, resolve, reject, _next, _throw, key, arg) {
+    try {
+        var info = gen[key](arg);
+        var value = info.value;
+    } catch (error) {
+        reject(error);
+        return;
+    }
+    if (info.done) resolve(value);
+    else Promise.resolve(value).then(_next, _throw);
+}
+function _async_to_generator$1(fn) {
+    return function() {
+        var self = this, args = arguments;
+        return new Promise(function(resolve, reject) {
+            var gen = fn.apply(self, args);
+            function _next(value) {
+                asyncGeneratorStep$1(gen, resolve, reject, _next, _throw, "next", value);
+            }
+            function _throw(err) {
+                asyncGeneratorStep$1(gen, resolve, reject, _next, _throw, "throw", err);
+            }
+            _next(undefined);
+        });
+    };
+}
+function _ts_generator$1(thisArg, body) {
+    var f, y, t, _ = {
+        label: 0,
+        sent: function() {
+            if (t[0] & 1) throw t[1];
+            return t[1];
+        },
+        trys: [],
+        ops: []
+    }, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype), d = Object.defineProperty;
+    return d(g, "next", {
+        value: verb(0)
+    }), d(g, "throw", {
+        value: verb(1)
+    }), d(g, "return", {
+        value: verb(2)
+    }), typeof Symbol === "function" && d(g, Symbol.iterator, {
+        value: function() {
+            return this;
+        }
+    }), g;
+    function verb(n) {
+        return function(v) {
+            return step([
+                n,
+                v
+            ]);
+        };
+    }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while(g && (g = 0, op[0] && (_ = 0)), _)try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [
+                op[0] & 2,
+                t.value
+            ];
+            switch(op[0]){
+                case 0:
+                case 1:
+                    t = op;
+                    break;
+                case 4:
+                    _.label++;
+                    return {
+                        value: op[1],
+                        done: false
+                    };
+                case 5:
+                    _.label++;
+                    y = op[1];
+                    op = [
+                        0
+                    ];
+                    continue;
+                case 7:
+                    op = _.ops.pop();
+                    _.trys.pop();
+                    continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) {
+                        _ = 0;
+                        continue;
+                    }
+                    if (op[0] === 3 && (!t || op[1] > t[0] && op[1] < t[3])) {
+                        _.label = op[1];
+                        break;
+                    }
+                    if (op[0] === 6 && _.label < t[1]) {
+                        _.label = t[1];
+                        t = op;
+                        break;
+                    }
+                    if (t && _.label < t[2]) {
+                        _.label = t[2];
+                        _.ops.push(op);
+                        break;
+                    }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop();
+                    continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) {
+            op = [
+                6,
+                e
+            ];
+            y = 0;
+        } finally{
+            f = t = 0;
+        }
+        if (op[0] & 5) throw op[1];
+        return {
+            value: op[0] ? op[1] : void 0,
+            done: true
+        };
+    }
+}
+/**
+ * 解析目标档位
+ *
+ * `'pp'`（性能优先）取列表首项、`'qp'`（画质优先）取列表末项，其余按 `level` 精确匹配。
+ * 不限定内置取值（`0`~`6` / `255`）—— 自定义清晰度列表里可能是任意值（含负数），
+ * 能否使用最终以「能否在列表里命中且带 `streamTypeIn`」为准。
+ */ function _resolveVideoLevelItem(list, videoLevel) {
+    // FIXME: 按列表顺序判断并不准确，仅作为约定（与 SDK 侧 `_applyVideoLevel` 保持一致）
+    if (videoLevel === 'pp') return list[0];
+    if (videoLevel === 'qp') return list[list.length - 1];
+    // `level` 可能是 number 也可能是 string，统一转字符串比较
+    return list.find(function(item) {
+        return item.level + '' === videoLevel;
+    });
+}
+/**
+ * 设置设备清晰度（主题侧统一实现）
+ *
+ * 由清晰度控件（`EVENTS.control.definitionChange`）和 SDK（`_changeVideoLevel`）共用：
+ * 把业务/控件传入的「档位」解析成设备列表里的真实档位，再下发 `setVideoLevel` 接口。
+ * **不负责重新取流** —— 直播/回放的无缝切档由服务端在同一条流上完成；
+ * 需要断流重连的路径由调用方（SDK `_changeVideoLevel`）自己处理。
+ *
+ * 支持的入参：
+ * - `0`~`6`：固定清晰度，按 `videoLevelList` 里的 `level` 精确匹配；
+ * - `255`：设备侧自适应清晰度，同样要求列表中存在 `level === '255'` 的项；
+ * - `pp` / `qp`：性能优先 / 画质优先，取列表首项 / 末项（约定，并非真实的性能、画质评估）；
+ * - `auto`：客户端自适应（客户端检测到卡顿时自行切档），仅当列表显式声明了 `level === 'auto'` 时可用；
+ * - 自定义列表里的任意取值（含负数），能命中即可。
+ *
+ * @param theme 主题实例
+ * @param videoLevel 目标档位，允许传 number（内部归一化成字符串后再比较）
+ * @param options 见 {@link SetVideoLevelOptions}
+ * @returns 见 {@link SetVideoLevelResult}
+ */ function _setVideoLevel() {
+    return _async_to_generator$1(function(theme, videoLevel, options) {
+        var _options_prevVideoLevel, _options_clientLid, _theme_currentVideoLevel, level, list, prevVideoLevel, clientLid, autoItem, videoLevelItem, setLevel, timer, timeout, result;
+        return _ts_generator$1(this, function(_state) {
+            switch(_state.label){
+                case 0:
+                    if (options === void 0) options = {};
+                    // 归一化成字符串：入参可能是 number（如 2）或 string（如 '2'、'pp'），
+                    // 下面统一按字符串比较，避免 number / string 混用时的隐式转换
+                    level = '' + videoLevel;
+                    list = theme.videoLevelList || [];
+                    // 必须在广播 currentVideoLevel（下面按新档位 emit）之前取到切换前档位
+                    prevVideoLevel = (_options_prevVideoLevel = options.prevVideoLevel) != null ? _options_prevVideoLevel : (_theme_currentVideoLevel = theme.currentVideoLevel) == null ? void 0 : _theme_currentVideoLevel.level;
+                    clientLid = (_options_clientLid = options.clientLid) != null ? _options_clientLid : theme._sessionId;
+                    // auto 只切客户端开关，不下发指令（与 SDK 侧 `_changeVideoLevel` / `_applyVideoLevel` 一致）；
+                    // 且要求列表里显式声明了 auto 档位 —— 不是所有设备都能做客户端自适应，没声明按「不存在」处理
+                    if (level === 'auto') {
+                        autoItem = list.find(function(item) {
+                            return item.level === 'auto';
+                        });
+                        if (autoItem) {
+                            theme.autoVideoLevel = true;
+                            // 第二个参数传切换前的档位：auto 本身没有具体 level，
+                            // 控件（Definition）据此渲染成「自动(当前档位名)」
+                            theme.emit == null ? void 0 : theme.emit.call(theme, Theme.EVENTS.currentVideoLevel, 'auto', prevVideoLevel);
+                            return [
+                                2,
+                                {
+                                    code: 1,
+                                    data: level
+                                }
+                            ];
+                        }
+                        theme.logger.warn("video level(" + level + ") does not exist!");
+                        return [
+                            2,
+                            {
+                                code: -2,
+                                data: level
+                            }
+                        ];
+                    }
+                    // 解析出真实档位；解析不到直接返回 -2
+                    videoLevelItem = _resolveVideoLevelItem(list, level);
+                    // `streamTypeIn` 为 1（主码流）/ 2（子码流）才说明命中了一个可用档位：
+                    // 未上报 `streamTypeIn` 的档位（服务端未同步清晰度信息时的兜底项）无法判断主子码流，按「不存在」处理
+                    if (!(videoLevelItem == null ? void 0 : videoLevelItem.streamTypeIn)) {
+                        theme.logger.warn("video level(" + level + ") does not exist!");
+                        return [
+                            2,
+                            {
+                                code: -2,
+                                data: level
+                            }
+                        ];
+                    }
+                    // 先广播再请求（乐观更新）：控件标签立即响应，不必等接口返回。
+                    // 请求失败也不回滚 —— 沿用「切档指令不参与成功判定」的既有行为；
+                    // 需要回滚的调用方（SDK 无缝切换）自己按 `response` 判定后再发一次 currentVideoLevel
+                    theme.emit == null ? void 0 : theme.emit.call(theme, Theme.EVENTS.currentVideoLevel, videoLevelItem, videoLevelItem.level);
+                    // setVideoLevelService 内部已统一派发 EVENTS.http.setVideoLevel；
+                    // 只有「services 未初始化」或「请求抛错」时才返回 undefined，
+                    // 接口返回业务错误码拿到的是响应对象：这里不做判定，随 `response` 一并交给调用方
+                    setLevel = theme.setVideoLevelService(videoLevelItem.level, clientLid, prevVideoLevel).then(function(result) {
+                        if (result === undefined) {
+                            var _theme_logger_warn, _theme_logger;
+                            (_theme_logger = theme.logger) == null ? void 0 : (_theme_logger_warn = _theme_logger.warn) == null ? void 0 : _theme_logger_warn.call(_theme_logger, 'setVideoLevelService failed', level);
+                            return {
+                                code: -1,
+                                data: level,
+                                item: videoLevelItem,
+                                response: undefined
+                            };
+                        }
+                        return {
+                            code: 0,
+                            data: level,
+                            item: videoLevelItem,
+                            response: result
+                        };
+                    });
+                    // 接口走 fetch，本身没有超时机制：请求悬挂时调用方（控件 / SDK）会一直等下去，这里兜 5s。
+                    // 注意超时只让本次调用返回 -1，不会取消底层请求
+                    timer = null;
+                    timeout = new Promise(function(resolve) {
+                        timer = setTimeout(function() {
+                            var _theme_logger_warn, _theme_logger;
+                            (_theme_logger = theme.logger) == null ? void 0 : (_theme_logger_warn = _theme_logger.warn) == null ? void 0 : _theme_logger_warn.call(_theme_logger, 'setVideoLevelService timeout ', level);
+                            resolve({
+                                code: -1,
+                                data: level,
+                                item: videoLevelItem,
+                                response: undefined
+                            });
+                        }, 5000);
+                    });
+                    return [
+                        4,
+                        Promise.race([
+                            setLevel,
+                            timeout
+                        ])
+                    ];
+                case 1:
+                    result = _state.sent();
+                    if (timer) clearTimeout(timer);
+                    return [
+                        2,
+                        result
                     ];
             }
         });
@@ -16119,7 +16390,7 @@ var THEME_DEFAULT_OPTIONS = {
    * @private
    */ _this._mobileExtend = null, /**  @since 0.0.1 @private */ _this._interactiveResult = null, /**  @since 0.0.1 @private */ _this._themeData = null, _this._fullscreen = null, _this.zoomUtil = null, /** 清除屏幕旋转 */ _this._cleanupOrientation = null, /**  resizeObserver 监听销毁 */ _this._cleanUpResizeObserver = null, /** 容器的宽 */ _this._width = 0, /** 容器的高 */ _this._height = 0, /** 当前容器的全屏状态  true: 全屏， false: 非全屏 */ _this._isCurrentFullscreen = false, /** 屏幕旋转角度 0 ｜ 90 ｜ 180 ｜ 270 */ _this._orientationAngle = 0, _this._url = '', /** 是否播放中 @private */ _this._playing = false, /** @private 加载中 */ _this._loading = false, /** 音量 */ _this._volume = 0, /** 静音 */ _this._muted = false, /** 正在兜底的原始 scope，非 null 表示处于兜底取值中（用于避免 customizeMissing 无限递归） */ _this._missingScope = null, /** 电子放大倍数 @private */ _this._zoom = 1, /** 放大中  true: 可缩放状态，false: 禁止缩放状态(不能缩放) @private */ _this._zooming = false, /** 录制中 @private */ _this._recording = false, /** 对讲中 @private */ _this._talking = false, /** 倍速 @private */ _this._speed = 1, /** 自定清晰度 @private */ _this._videoLevelAuto = false, /**
    * 当前清晰度
-   */ _this._currentVideoLevel = null, /** 回放片段列表 */ _this.recordList = [], /**
+   */ _this._currentVideoLevel = null, _this._sessionId = uuid(), /** 回放片段列表 */ _this.recordList = [], /**
    * 播放区间（片段分享），null 表示不约束。
    * 由 SDK 层在初始化时通过 props 下发，主题层据此决定日历/回放类型按钮
    * 是否渲染、片段进度条是否渲染。区间没有运行时变更入口。
@@ -17510,6 +17781,33 @@ var THEME_DEFAULT_OPTIONS = {
         }).call(this);
     };
     /**
+   * 设置设备清晰度（解析档位 + 下发指令，不负责重新取流）
+   *
+   * 由 `EVENTS.control.definitionChange`（清晰度控件）和 SDK 共用；
+   * 需要断流重连的场景由调用方拿到结果后自行处理。
+   *
+   * @param videoLevel 目标档位，`'auto'` 为客户端自适应，`'pp'` / `'qp'` 为性能 / 画质优先
+   * @param options 会话标识与切换前档位，见 {@link SetVideoLevelOptions}
+   * @since 3.2.1
+   */ _proto._setVideoLevel = function _setVideoLevel1(videoLevel, options) {
+        return _async_to_generator(function() {
+            return _ts_generator(this, function(_state) {
+                switch(_state.label){
+                    case 0:
+                        return [
+                            4,
+                            _setVideoLevel(this, videoLevel, options)
+                        ];
+                    case 1:
+                        return [
+                            2,
+                            _state.sent()
+                        ];
+                }
+            });
+        }).call(this);
+    };
+    /**
    * 设置设备视频质量（清晰度） https://open.ys7.com/help/2286
    * @param videoLevel 清晰度等级 0-流畅 1-均衡 2-高清 3-超清 4-极清 5-3K 6-4K
    * @param clientLid 直播取流会话标识（无缝切换用）
@@ -18568,6 +18866,6 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.1-beta.1';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.1-beta.2';
 
 export { CONTROL_INIT_EVENTS, Control, EVENTS, Fullscreen, Loading, Message, Play, Poster, Rec, Theme, Utils, Volume };
