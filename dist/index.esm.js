@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.1-beta.2
-* Copyright (c) 2026-12-09 19:47:19 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.1
+* Copyright (c) 2026-12-14 19:11:50 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 import EventEmitter from 'eventemitter3';
@@ -3646,10 +3646,10 @@ var en = {
                 iconId: 'zoom',
                 part: 'left'
             },
-            // {
-            //   iconId: 'definition',
-            //   part: 'right',
-            // },
+            {
+                iconId: 'definition',
+                part: 'right'
+            },
             {
                 iconId: 'fullscreen',
                 part: 'right'
@@ -3691,10 +3691,12 @@ var en = {
                 part: 'left'
             },
             {
+                // 需要设备能力集支持
                 iconId: 'streamType',
                 part: 'right'
             },
             {
+                // 暂时仅支持 萤石设备支持（）
                 iconId: 'speed',
                 part: 'right'
             },
@@ -3737,6 +3739,10 @@ var en = {
             {
                 iconId: 'zoom',
                 part: 'left'
+            },
+            {
+                iconId: 'definition',
+                part: 'right'
             },
             {
                 iconId: 'fullscreen',
@@ -5790,8 +5796,8 @@ var Services = /*#__PURE__*/ function() {
                         data.append('videoLevel', videoLevel + '');
                         // 9.0.22 (OPOOL-12269): 无缝清晰度切换 —— clientLid 非空时走 V2 命令，携带 adaptive + clientLid
                         // clientLid 为空走 V1 命令（旧路径），不含 adaptive / clientLid
-                        // 双目设备不支持, 自动清晰度选项，不支持跨码流切换
-                        if (clientLid && ((_this_deviceCapacity_this_getKeyName = this.deviceCapacity[this.getKeyName]) == null ? void 0 : _this_deviceCapacity_this_getKeyName.support_device_auto_video_level) === 1) {
+                        // 双目设备不支持, 自动清晰度选项，不支持跨码流切换, 标准流不支持
+                        if (clientLid && ((_this_deviceCapacity_this_getKeyName = this.deviceCapacity[this.getKeyName]) == null ? void 0 : _this_deviceCapacity_this_getKeyName.support_device_auto_video_level) === '1' && /^ezopen:\/\//i.test(this._url)) {
                             // adaptive 自适应调整方向 — -1 降档, 0 保持, 1 升档；无 prevVideoLevel 时以空串下发（兼容）
                             adaptive = prevVideoLevel != null ? +videoLevel > +prevVideoLevel ? '1' : +videoLevel < +prevVideoLevel ? '-1' : '0' : '';
                             data.append('adaptive', adaptive);
@@ -6054,7 +6060,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.1-beta.2'
+                                    sdkVersion: '3.2.2-beta.1'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$9(function() {
@@ -11559,8 +11565,7 @@ function __filter(list, locale) {
         return {
             name: name,
             level: item.level + '',
-            streamTypeIn: item.streamTypeIn,
-            type: item.type
+            streamTypeIn: item.streamTypeIn
         };
     });
 }
@@ -18866,6 +18871,6 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.1-beta.2';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.1';
 
 export { CONTROL_INIT_EVENTS, Control, EVENTS, Fullscreen, Loading, Message, Play, Poster, Rec, Theme, Utils, Volume };

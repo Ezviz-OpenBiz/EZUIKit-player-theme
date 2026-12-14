@@ -3948,15 +3948,14 @@ declare class Theme extends EventEmitter {
         readonly speedChange: "speedChange";
         readonly streamTypeChange: "streamTypeChange";
         readonly supportLocalRecordStreamType: "supportLocalRecordStreamType";
-        readonly recordingChange: "recordingChange"; /** 自定清晰度 @private */
+        readonly recordingChange: "recordingChange";
         readonly talkingChange: "talkingChange"; /**
          * 当前清晰度
          */
         readonly talkVolumeChange: "talkVolumeChange";
         readonly broadcastPanelChange: "broadcastPanelChange";
         readonly aichatChange: "aichatChange";
-        readonly aiMessageSent: "aiMessageSent";
-        /** 窗口尺寸变化时，设置窗口超出隐藏，防止出现滚动条 */
+        readonly aiMessageSent: "aiMessageSent"; /** 窗口尺寸变化时，设置窗口超出隐藏，防止出现滚动条 */
         readonly aiQuickAction: "aiQuickAction";
         readonly aiViewAll: "aiViewAll";
         readonly aiVideoPlay: "aiVideoPlay";
@@ -4102,8 +4101,7 @@ declare class Theme extends EventEmitter {
             readonly queryVoiceList: "queryVoiceList";
             readonly sendVoiceOnce: "sendVoiceOnce";
             readonly sendVoice: "sendVoice";
-            readonly postDevicePtzMirror: "postDevicePtzMirror";
-            /**
+            readonly postDevicePtzMirror: "postDevicePtzMirror"; /**
              * 加载中
              * ```ts
              * theme.loading // boolean
@@ -4121,8 +4119,7 @@ declare class Theme extends EventEmitter {
             readonly getLocalRecTimes: "getLocalRecTimes";
             readonly getAlarmList: "getAlarmList";
             readonly captureSave: "captureSave";
-            readonly createCaptureTask: "createCaptureTask";
-            /**
+            readonly createCaptureTask: "createCaptureTask"; /**
              * 音量值
              */
             readonly getSpaceList: "getSpaceList";
@@ -4284,8 +4281,7 @@ declare class Theme extends EventEmitter {
             SPEED: string;
             SPEED_RATE: string;
             SPEED_CANCEL: string;
-            GET_SPEED: string;
-            /**
+            GET_SPEED: string; /**
              * 语言包缺 key 时的兜底文案 key
              *
              * 语言包 key 与常量名统一为 `UNKNOWN_ISSUE`。
@@ -4341,35 +4337,34 @@ declare class Theme extends EventEmitter {
             BTN_EXIT_FULLSCREEN: string;
             BTN_HD: string;
             BTN_SPEED: string;
+            /** 事件名称 @since 0.0.1 */
             BTN_STREAM_TYPE: string;
             STREAM_TYPE_MAIN: string;
             STREAM_TYPE_SUB: string;
             STREAM_SWITCH_ERROR: string;
             STREAM_SWITCH_NOT_SUPPORT: string;
-            BTN_CLOUDREC: string; /** 播放器配置项 */
+            BTN_CLOUDREC: string;
             BTN_CLOUDRECORD: string;
             BTN_REC: string;
             BTN_CALENDAR: string;
             BTN_TIME: string;
             BTN_MORE: string;
             DEVICE_NAME: string;
-            DEVICE_ID: string; /** 多语言对象 https://www.npmjs.com/package/@ezuikit/utils-i18n  @since 0.0.1 */
+            DEVICE_ID: string;
             CAPTURE_SUCCESS: string;
             CAPTURE_FAILED: string;
             START_RECORD_SUCCESS: string;
-            START_RECORD_FAILED: string; /** 所有控件列表, 所有控件名称规则（`${iconId}Control`）， 如音量控件 this.controls["volumeControl"]  @since 0.0.1 */
+            START_RECORD_FAILED: string;
             STOP_RECORD_SUCCESS: string;
             STOP_RECORD_FAILED: string;
             RECORD_TIPS: string;
             RECORDS: string;
-            OPEN_SOUND: string;
-            /** 内容控件 @since 0.0.1 */
+            OPEN_SOUND: string; /** 内容控件 @since 0.0.1 */
             CLOSE_SOUND: string;
-            SOUND_OPENED: string;
+            SOUND_OPENED: string; /** 加载控件 @since 0.0.1  @private */
             ZOOM: string;
             START_ZOOM: string;
-            CLOSE_ZOOM: string;
-            /** 暂停控件 @since 0.0.1 @private */
+            CLOSE_ZOOM: string; /** 暂停控件 @since 0.0.1 @private */
             ZOOM_ADD: string;
             ZOOM_SUB: string;
             ZOOM_ADD_MAX: string;
@@ -4378,7 +4373,11 @@ declare class Theme extends EventEmitter {
             ZOOM_LIMIT_MIN: string;
             ZOOM_NOT_ENABLED: string;
             '3D_ZOOM': string;
-            '3D_ZOOM_DISABLE': string;
+            '3D_ZOOM_DISABLE': string; /**
+             * 更多控件（header more）
+             * @since 0.0.1
+             * @private
+             */
             '3D_ZOOM_FAILED': string;
             START_3D_ZOOM: string;
             CLOSE_3D_ZOOM: string;
@@ -4392,6 +4391,10 @@ declare class Theme extends EventEmitter {
             GET_WEB_FULLSCREEN_STATUS: string;
             WEB_FULLSCREEN: string;
             WEB_FULLSCREEN_EXIT: string;
+            /**
+             * 移动端扩展容器, 扩展的控件渲染在指定容器以外， 仅只用端适用， 为了可以放置大的控件和方便开发接入
+             * @private
+             */
             DESTROY: string;
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
@@ -4416,7 +4419,7 @@ declare class Theme extends EventEmitter {
             SET_VIDEO_LEVEL_SUCCESS: string;
             SET_VIDEO_LEVEL_FAILED: string;
             GET_CLOUD_INFO_SUCCESS: string;
-            GET_CLOUD_INFO_FAILED: string;
+            GET_CLOUD_INFO_FAILED: string; /** @private 加载中 */
             GET_CLOUD_UPLOAD_URL_SUCCESS: string;
             GET_CLOUD_UPLOAD_URL_FAILED: string; /** 静音 */
             GET_STREAM_ADDRESS_LIST_SUCCESS: string;
@@ -4425,7 +4428,7 @@ declare class Theme extends EventEmitter {
             GET_REC_TIMES_FAILED: string;
             GET_ALARM_LIST_SUCCESS: string;
             GET_ALARM_LIST_FAILED: string;
-            CAPTURE_SAVE_SUCCESS: string;
+            CAPTURE_SAVE_SUCCESS: string; /** 录制中 @private */
             CAPTURE_SAVE_FAILED: string;
             CREATE_CAPTURE_TASK_SUCCESS: string;
             CREATE_CAPTURE_TASK_FAILED: string;
@@ -4438,7 +4441,7 @@ declare class Theme extends EventEmitter {
             GET_STREAM_INTERRUPT_INFO_SUCCESS: string;
             GET_STREAM_INTERRUPT_INFO_FAILED: string;
             GET_PTZ_STATUS: string;
-            GET_PTZ_STATUS_FAILED: string; /** 窗口尺寸变化时，设置窗口超出隐藏，防止出现滚动条 */
+            GET_PTZ_STATUS_FAILED: string;
             MOBILE_HIDE_PTZ: string;
             OPTION_PTZ_FAILED: string;
             MOBILE_PTZ_TIPS: string;
@@ -4551,11 +4554,11 @@ declare class Theme extends EventEmitter {
             396109: string;
             396110: string;
             396501: string;
-            396502: string;
+            396502: string; /** 多语言对象 https://www.npmjs.com/package/@ezuikit/utils-i18n  @since 0.0.1 */
             396503: string;
             396504: string;
             396505: string;
-            396506: string; /** 加载控件 @since 0.0.1  @private */
+            396506: string;
             396508: string;
             396509: string;
             396510: string;
@@ -4563,6 +4566,7 @@ declare class Theme extends EventEmitter {
             396512: string;
             396513: string;
             396514: string;
+            /** 头部控件 @since 0.0.1 @private */
             396515: string;
             396516: string;
             396517: string;
@@ -4577,14 +4581,16 @@ declare class Theme extends EventEmitter {
             397004: string;
             397005: string;
             397006: string;
-            397007: string;
-            /** 音量 */
-            399000: string; /** 正在兜底的原始 scope，非 null 表示处于兜底取值中（用于避免 customizeMissing 无限递归） */
+            397007: string; /** 音量 */
+            399000: string;
             399001: string;
             399002: string;
             399016: string;
             399048: string;
             399049: string;
+            /**
+             * 当前清晰度
+             */
             399030: string;
             3810001: string;
             3810002: string;
@@ -4606,6 +4612,7 @@ declare class Theme extends EventEmitter {
             3860009: string;
             3860020: string;
             BTN_RETRY: string;
+            /** 销毁标识  @readonly */
             BTN_RELOAD: string;
             LOADING: string;
             TIME_FORMAT_ERROR: string;
@@ -4731,9 +4738,10 @@ declare class Theme extends EventEmitter {
             FULLSCREEN: string;
             FULLSCREEN_EXIT: string;
             GET_WEB_FULLSCREEN_STATUS: string;
-            WEB_FULLSCREEN: string;
+            WEB_FULLSCREEN: string; /** 萤石直播 */
             WEB_FULLSCREEN_EXIT: string;
             DESTROY: string;
+            /** 萤石本地存储 */
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
             GET_DEVICE_INFO_SUCCESS: string; /** 萤石云录制 */
@@ -4747,7 +4755,15 @@ declare class Theme extends EventEmitter {
             SEND_VOICE_SUCCESS: string;
             SEND_VOICE_FAILED: string;
             PTZ_MIRROR_SUCCESS: string;
-            PTZ_MIRROR_FAILED: string;
+            PTZ_MIRROR_FAILED: string; /**
+             * 视频分辨率 宽
+             *
+             * @version 3.1.2
+             *
+             * ```ts
+             * theme.videoWidth // number
+             * ```
+             */
             GET_RECORD_MONTH_SUCCESS: string;
             GET_RECORD_MONTH_FAILED: string;
             GET_APP_KEY_SUCCESS: string;
