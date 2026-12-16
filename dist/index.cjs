@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.1
-* Copyright (c) 2026-12-14 19:11:50 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.2
+* Copyright (c) 2026-12-16 14:54:03 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 'use strict';
@@ -6062,7 +6062,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.2-beta.1'
+                                    sdkVersion: '3.2.2-beta.2'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$9(function() {
@@ -18827,11 +18827,8 @@ var THEME_DEFAULT_OPTIONS = {
    * 设备支持的清晰度列表, 如果外部传入默认使用传入的值， 不支持动态设置清晰度列表
    * @since 3.2.0
    */ function get() {
-                var _this_options_definitionOptions, _this_options_videoLevelList, _this_services, _this, _this_services1;
-                if (((_this_options_definitionOptions = this.options.definitionOptions) == null ? void 0 : _this_options_definitionOptions.list.length) > 0 || ((_this_options_videoLevelList = this.options.videoLevelList) == null ? void 0 : _this_options_videoLevelList.length) > 0) {
-                    var _this_options_definitionOptions1;
-                    return ((_this_options_definitionOptions1 = this.options.definitionOptions) == null ? void 0 : _this_options_definitionOptions1.list) || this.options.videoLevelList;
-                }
+                var _this_services, _this, _this_services1;
+                // 自定义的也已经存储在 services 中了
                 return ((_this = ((_this_services1 = this.services) == null ? void 0 : _this_services1.videoLevelList) || {}) == null ? void 0 : _this[(_this_services = this.services) == null ? void 0 : _this_services.getKeyName]) || [];
             }
         },
@@ -18873,7 +18870,7 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.1';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.2';
 
 exports.CONTROL_INIT_EVENTS = CONTROL_INIT_EVENTS;
 exports.Control = Control;
