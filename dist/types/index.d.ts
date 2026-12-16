@@ -3020,9 +3020,14 @@ interface EzvizAppKeyData {
 }
 interface EzvizVideoLevel {
     name: string;
+    /** 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 255 | auto, (7 和 255暂时不支持 ) */
     level: number | 'auto';
+    /** 主子码流 */
     streamTypeIn: 1 | 2;
-    type?: string;
+    /**
+     * compatible: 代表当前设备不支持清晰度列表
+     */
+    type?: 'compatible' | string;
     /** 标准流可以扩展 url 等数据 */
     url?: string;
     [key: string]: any;
@@ -3945,21 +3950,30 @@ declare class Theme extends EventEmitter {
         readonly recTypeChange: "recTypeChange";
         readonly playTypeChange: "playTypeChange";
         readonly definitionChange: "definitionChange";
-        readonly speedChange: "speedChange";
+        readonly speedChange: "speedChange"; /** 电子放大倍数 @private */
         readonly streamTypeChange: "streamTypeChange";
         readonly supportLocalRecordStreamType: "supportLocalRecordStreamType";
-        readonly recordingChange: "recordingChange";
-        readonly talkingChange: "talkingChange"; /**
+        readonly recordingChange: "recordingChange"; /**
          * 当前清晰度
          */
+        readonly talkingChange: "talkingChange";
         readonly talkVolumeChange: "talkVolumeChange";
+        /** 回放片段列表 */
         readonly broadcastPanelChange: "broadcastPanelChange";
         readonly aichatChange: "aichatChange";
-        readonly aiMessageSent: "aiMessageSent"; /** 窗口尺寸变化时，设置窗口超出隐藏，防止出现滚动条 */
+        readonly aiMessageSent: "aiMessageSent";
         readonly aiQuickAction: "aiQuickAction";
         readonly aiViewAll: "aiViewAll";
+        /**
+         * 录像回放的月份列表 @private
+         */
         readonly aiVideoPlay: "aiVideoPlay";
         readonly aiUpgradeService: "aiUpgradeService";
+        /**
+         * 首帧同步 Live/RecDropdown 激活态的监听器引用。
+         * 每次 `_renderTheme` 重新绑定前需先移除旧引用，避免 changeTheme 累积监听。
+         * @private
+         */
         readonly aiChatError: "aiChatError";
         readonly liveChange: "liveChange";
         readonly recDropdownChange: "recDropdownChange";
@@ -4023,7 +4037,9 @@ declare class Theme extends EventEmitter {
             readonly aichatMessageSent: "Control.aichatMessageSent";
             readonly aichatQuickAction: "Control.aichatQuickAction";
             readonly aichatViewAll: "Control.aichatViewAll";
-            readonly aichatVideoPlay: "Control.aichatVideoPlay";
+            readonly aichatVideoPlay: "Control.aichatVideoPlay"; /**
+             * url 信息 播放地址信息
+             */
             readonly aichatUpgradeService: "Control.aichatUpgradeService";
             readonly aichatError: "Control.aichatError";
             readonly liveChange: "Control.liveChange";
@@ -4055,6 +4071,13 @@ declare class Theme extends EventEmitter {
             readonly beforeMountControls: "Control.beforeMountControls";
             readonly mountedControls: "Control.mountedControls";
             readonly beforeUnmountControls: "Control.beforeUnmountControls";
+            /**
+             * 播放状态
+             * ```ts
+             * // 事件监听
+             * theme.on(Theme.EVENTS.play, (playing: boolean) => {})
+             * ```
+             */
             readonly unmountedControls: "Control.unmountedControls";
             readonly posterDestroy: "Control.posterDestroy";
             readonly loadingDestroy: "Control.loadingDestroy";
@@ -4100,13 +4123,13 @@ declare class Theme extends EventEmitter {
             readonly getEzopenUrl: "getEzopenUrl";
             readonly queryVoiceList: "queryVoiceList";
             readonly sendVoiceOnce: "sendVoiceOnce";
-            readonly sendVoice: "sendVoice";
-            readonly postDevicePtzMirror: "postDevicePtzMirror"; /**
+            readonly sendVoice: "sendVoice"; /**
              * 加载中
              * ```ts
              * theme.loading // boolean
              * ```
              */
+            readonly postDevicePtzMirror: "postDevicePtzMirror";
             readonly getRecordMonth: "getRecordMonth";
             readonly getAppKey: "getAppKey";
             readonly getDeviceList: "getDeviceList";
@@ -4119,9 +4142,7 @@ declare class Theme extends EventEmitter {
             readonly getLocalRecTimes: "getLocalRecTimes";
             readonly getAlarmList: "getAlarmList";
             readonly captureSave: "captureSave";
-            readonly createCaptureTask: "createCaptureTask"; /**
-             * 音量值
-             */
+            readonly createCaptureTask: "createCaptureTask";
             readonly getSpaceList: "getSpaceList";
             readonly getAddress: "getAddress";
             readonly getCDNLiveAddress: "getCDNLiveAddress";

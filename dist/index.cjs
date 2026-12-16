@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.2
-* Copyright (c) 2026-12-16 14:54:03 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.3
+* Copyright (c) 2026-12-16 21:27:57 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 'use strict';
@@ -41,11 +41,13 @@ function _extends$D() {
  */ var VIDEO_LEVEL = [
     {
         videoLevel: 1,
-        streamTypeIn: 2
+        streamTypeIn: 2,
+        type: 'compatible'
     },
     {
         videoLevel: 2,
-        streamTypeIn: 1
+        streamTypeIn: 1,
+        type: 'compatible'
     }
 ];
 /** 清晰度 */ var VIDEO_LEVEL_NAME = {
@@ -6062,7 +6064,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.2-beta.2'
+                                    sdkVersion: '3.2.2-beta.3'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$9(function() {
@@ -15991,12 +15993,12 @@ function _ts_generator$1(thisArg, body) {
  * - 自定义列表里的任意取值（含负数），能命中即可。
  *
  * @param theme 主题实例
- * @param videoLevel 目标档位，允许传 number（内部归一化成字符串后再比较）
+ * @param videoLevel 目标档位，允许传 number（内部归一化成字符串后再比较） [0, 6]  pp qp
  * @param options 见 {@link SetVideoLevelOptions}
  * @returns 见 {@link SetVideoLevelResult}
  */ function _setVideoLevel() {
     return _async_to_generator$1(function(theme, videoLevel, options) {
-        var _options_prevVideoLevel, _options_clientLid, _theme_currentVideoLevel, level, list, prevVideoLevel, clientLid, autoItem, videoLevelItem, setLevel, timer, timeout, result;
+        var _options_prevVideoLevel, _options_clientLid, _theme_currentVideoLevel, level, list, videoLevelItem, prevVideoLevel, clientLid, autoItem, setLevel, timer, timeout, result;
         return _ts_generator$1(this, function(_state) {
             switch(_state.label){
                 case 0:
@@ -16005,6 +16007,28 @@ function _ts_generator$1(thisArg, body) {
                     // 下面统一按字符串比较，避免 number / string 混用时的隐式转换
                     level = '' + videoLevel;
                     list = theme.videoLevelList || [];
+                    // 解析出真实档位；解析不到直接返回 -2
+                    videoLevelItem = _resolveVideoLevelItem(list, level);
+                    if (!videoLevelItem) {
+                        theme.logger.warn("video level(" + level + ") does not exist!");
+                        return [
+                            2,
+                            {
+                                code: -2,
+                                data: level
+                            }
+                        ];
+                    }
+                    if ((videoLevelItem == null ? void 0 : videoLevelItem.type) === 'compatible' || videoLevelItem.level < 0) {
+                        theme.emit == null ? void 0 : theme.emit.call(theme, Theme.EVENTS.currentVideoLevel, videoLevelItem, videoLevel);
+                        return [
+                            2,
+                            {
+                                code: 1,
+                                data: level
+                            }
+                        ];
+                    }
                     // 必须在广播 currentVideoLevel（下面按新档位 emit）之前取到切换前档位
                     prevVideoLevel = (_options_prevVideoLevel = options.prevVideoLevel) != null ? _options_prevVideoLevel : (_theme_currentVideoLevel = theme.currentVideoLevel) == null ? void 0 : _theme_currentVideoLevel.level;
                     clientLid = (_options_clientLid = options.clientLid) != null ? _options_clientLid : theme._sessionId;
@@ -16036,8 +16060,6 @@ function _ts_generator$1(thisArg, body) {
                             }
                         ];
                     }
-                    // 解析出真实档位；解析不到直接返回 -2
-                    videoLevelItem = _resolveVideoLevelItem(list, level);
                     // `streamTypeIn` 为 1（主码流）/ 2（子码流）才说明命中了一个可用档位：
                     // 未上报 `streamTypeIn` 的档位（服务端未同步清晰度信息时的兜底项）无法判断主子码流，按「不存在」处理
                     if (!(videoLevelItem == null ? void 0 : videoLevelItem.streamTypeIn)) {
@@ -18870,7 +18892,7 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.2';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.3';
 
 exports.CONTROL_INIT_EVENTS = CONTROL_INIT_EVENTS;
 exports.Control = Control;

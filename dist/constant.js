@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.2
-* Copyright (c) 2026-12-16 14:54:03 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.3
+* Copyright (c) 2026-12-16 21:27:57 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 function _extends() {
@@ -23,11 +23,13 @@ function _extends() {
  */ var VIDEO_LEVEL = [
     {
         videoLevel: 1,
-        streamTypeIn: 2
+        streamTypeIn: 2,
+        type: 'compatible'
     },
     {
         videoLevel: 2,
-        streamTypeIn: 1
+        streamTypeIn: 1,
+        type: 'compatible'
     }
 ];
 /** 清晰度 */ var VIDEO_LEVEL_NAME = {
