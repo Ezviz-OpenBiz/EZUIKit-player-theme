@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.5
-* Copyright (c) 2026-12-17 11:56:30 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.6
+* Copyright (c) 2026-12-17 13:37:29 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 'use strict';
@@ -3039,6 +3039,7 @@ var zh = {
     STOP_SUCCESS: '停止成功',
     CHANGE_PLAYURL_SUCCESS: '切换播放地址成功',
     CHANGE_PLAYURL_FAILED: '切换播放地址失败',
+    URL_NOT_EXIST: '播放地址不存在',
     GET_OSD_TIME: '获取OSD时间',
     GET_OSD_TIME_FAILED: '获取OSD时间失败',
     SET_POSTER: '设置播放器封面',
@@ -3426,6 +3427,7 @@ var en = {
     STOP_SUCCESS: 'Stop successfully',
     CHANGE_PLAYURL_SUCCESS: 'Switch the playback address successfully',
     CHANGE_PLAYURL_FAILED: 'Switch the playback address failed',
+    URL_NOT_EXIST: 'The playback address does not exist',
     GET_OSD_TIME: 'Get OSD time',
     GET_OSD_TIME_FAILED: 'Failed to get OSD time',
     SET_POSTER: 'Set the player cover',
@@ -5463,7 +5465,8 @@ var Services = /*#__PURE__*/ function() {
                                     result.push({
                                         name: VIDEO_LEVEL_NAME[item.videoLevel],
                                         level: item.videoLevel,
-                                        streamTypeIn: item.streamTypeIn
+                                        streamTypeIn: item.streamTypeIn,
+                                        type: item.type
                                     });
                                 });
                                 _this.videoLevelList[_this.getKeyName] = result;
@@ -6064,7 +6067,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.2-beta.5'
+                                    sdkVersion: '3.2.2-beta.6'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$9(function() {
@@ -18892,7 +18895,7 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.5';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.6';
 /** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 exports.CONTROL_INIT_EVENTS = CONTROL_INIT_EVENTS;

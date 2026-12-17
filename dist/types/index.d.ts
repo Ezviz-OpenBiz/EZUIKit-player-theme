@@ -4279,6 +4279,7 @@ declare class Theme extends EventEmitter {
             STOP_SUCCESS: string;
             CHANGE_PLAYURL_SUCCESS: string;
             CHANGE_PLAYURL_FAILED: string;
+            URL_NOT_EXIST: string;
             GET_OSD_TIME: string;
             GET_OSD_TIME_FAILED: string;
             SET_POSTER: string;
@@ -4334,7 +4335,7 @@ declare class Theme extends EventEmitter {
             BTN_PTZ: string;
             BTN_GLOBAL_FULLSCREEN: string;
             BTN_EXIT_GLOBAL_FULLSCREEN: string;
-            BTN_FULLSCREEN: string;
+            BTN_FULLSCREEN: string; /** 所有私有流的模板 @since 0.0.1 */
             BTN_EXIT_FULLSCREEN: string;
             BTN_HD: string;
             BTN_SPEED: string;
@@ -4346,6 +4347,7 @@ declare class Theme extends EventEmitter {
             BTN_CLOUDREC: string;
             BTN_CLOUDRECORD: string;
             BTN_REC: string;
+            /** 播放器配置项 */
             BTN_CALENDAR: string;
             BTN_TIME: string;
             BTN_MORE: string;
@@ -4373,10 +4375,7 @@ declare class Theme extends EventEmitter {
             ZOOM_LIMIT_MIN: string;
             ZOOM_NOT_ENABLED: string;
             '3D_ZOOM': string;
-            '3D_ZOOM_DISABLE': string; /**
-             * @since 0.0.1
-             * @private
-             */
+            '3D_ZOOM_DISABLE': string;
             '3D_ZOOM_FAILED': string;
             START_3D_ZOOM: string;
             CLOSE_3D_ZOOM: string;
@@ -4385,19 +4384,18 @@ declare class Theme extends EventEmitter {
             '3D_ZOOM_NOT_ACTIVED': string;
             '3D_ZOOM_CLOSED': string;
             CHANGE_ZOOM_TYPE: string;
-            FULLSCREEN: string; /** 头部控件 @since 0.0.1 @private */
+            FULLSCREEN: string;
             FULLSCREEN_EXIT: string;
             GET_WEB_FULLSCREEN_STATUS: string;
             WEB_FULLSCREEN: string;
             WEB_FULLSCREEN_EXIT: string;
-            /** 回放底部时间轴 @since 0.0.1 @private */
             DESTROY: string;
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
             GET_DEVICE_INFO_SUCCESS: string;
             GET_DEVICE_INFO_FAILED: string;
             GET_DEVICE_SUPPORT_QUALITY_SUCCESS: string;
-            GET_DEVICE_SUPPORT_QUALITY_FAILED: string;
+            GET_DEVICE_SUPPORT_QUALITY_FAILED: string; /**  @since 0.0.1 @private */
             GET_EZOPEN_URL_SUCCESS: string;
             GET_EZOPEN_URL_FAILED: string;
             QUERY_VOICE_LIST_SUCCESS: string;
@@ -4408,10 +4406,10 @@ declare class Theme extends EventEmitter {
             PTZ_MIRROR_FAILED: string;
             GET_RECORD_MONTH_SUCCESS: string;
             GET_RECORD_MONTH_FAILED: string;
-            GET_APP_KEY_SUCCESS: string;
+            GET_APP_KEY_SUCCESS: string; /** 容器的宽 */
             GET_APP_KEY_FAILED: string;
             GET_DEVICE_LIST_SUCCESS: string;
-            GET_DEVICE_LIST_FAILED: string; /** 当前容器的全屏状态  true: 全屏， false: 非全屏 */
+            GET_DEVICE_LIST_FAILED: string;
             SET_VIDEO_LEVEL_SUCCESS: string;
             SET_VIDEO_LEVEL_FAILED: string;
             GET_CLOUD_INFO_SUCCESS: string;
@@ -4425,10 +4423,8 @@ declare class Theme extends EventEmitter {
             GET_ALARM_LIST_SUCCESS: string;
             GET_ALARM_LIST_FAILED: string;
             CAPTURE_SAVE_SUCCESS: string;
-            /** 放大中  true: 可缩放状态，false: 禁止缩放状态(不能缩放) @private */
             CAPTURE_SAVE_FAILED: string;
             CREATE_CAPTURE_TASK_SUCCESS: string;
-            /** 录制中 @private */
             CREATE_CAPTURE_TASK_FAILED: string;
             GET_SPACE_LIST_SUCCESS: string;
             GET_SPACE_LIST_FAILED: string;
@@ -4444,17 +4440,26 @@ declare class Theme extends EventEmitter {
             OPTION_PTZ_FAILED: string;
             MOBILE_PTZ_TIPS: string;
             PTZ_FAST: string;
-            PTZ_MID: string;
-            PTZ_SLOW: string;
-            PTZ_SPEED: string;
             /**
              * 录像回放的月份列表 @private
              */
+            PTZ_MID: string;
+            PTZ_SLOW: string;
+            /**
+             * 录像回放的月份列表 @private
+             */
+            PTZ_SPEED: string;
             DEVICE_ZOOM: string;
             DEVICE_FOCUS: string;
             NOT_SUPPORT_DEVICE_ZOOM: string;
+            /**
+             * 录像回放的月份列表 @private
+             */
             NOT_SUPPORT_FOCUS: string;
             MIRROR: string;
+            /**
+             * 录像回放的月份列表 @private
+             */
             MIRROR_TYPE_ERROR: string;
             CHANGE_FEC_TYPE: string;
             DEVICE_NOT_SUPPORT: string;
@@ -4629,6 +4634,7 @@ declare class Theme extends EventEmitter {
             STOP_SUCCESS: string;
             CHANGE_PLAYURL_SUCCESS: string;
             CHANGE_PLAYURL_FAILED: string;
+            URL_NOT_EXIST: string;
             GET_OSD_TIME: string;
             GET_OSD_TIME_FAILED: string;
             SET_POSTER: string;
@@ -4740,7 +4746,6 @@ declare class Theme extends EventEmitter {
             WEB_FULLSCREEN: string;
             WEB_FULLSCREEN_EXIT: string;
             DESTROY: string;
-            /** 萤石直播 */
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
             GET_DEVICE_INFO_SUCCESS: string;
@@ -4764,13 +4769,6 @@ declare class Theme extends EventEmitter {
             SET_VIDEO_LEVEL_SUCCESS: string;
             SET_VIDEO_LEVEL_FAILED: string;
             GET_CLOUD_INFO_SUCCESS: string;
-            /**
-             * 播放状态
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.play, (playing: boolean) => {})
-             * ```
-             */
             GET_CLOUD_INFO_FAILED: string;
             GET_CLOUD_UPLOAD_URL_SUCCESS: string;
             GET_CLOUD_UPLOAD_URL_FAILED: string;
@@ -4796,13 +4794,7 @@ declare class Theme extends EventEmitter {
             GET_PTZ_STATUS_FAILED: string;
             MOBILE_HIDE_PTZ: string;
             OPTION_PTZ_FAILED: string;
-            MOBILE_PTZ_TIPS: string; /**
-             * 音量值
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.volumechange, (volume: number, muted: boolean) => {})
-             * ```
-             */
+            MOBILE_PTZ_TIPS: string;
             PTZ_FAST: string;
             PTZ_MID: string;
             PTZ_SLOW: string;
