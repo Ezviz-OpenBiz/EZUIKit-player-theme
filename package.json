@@ -1,6 +1,6 @@
 {
   "name": "@ezuikit/player-theme",
-  "version": "3.2.2-beta.6",
+  "version": "3.2.2-beta.8",
   "description": "player theme",
   "title": "theme",
   "main": "dist/index.cjs",

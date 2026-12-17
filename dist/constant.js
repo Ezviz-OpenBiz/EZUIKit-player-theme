@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.6
-* Copyright (c) 2026-12-17 13:37:29 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.8
+* Copyright (c) 2026-12-17 14:03:43 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 function _extends() {
@@ -22,14 +22,16 @@ function _extends() {
  * 能力集没有报备的都默认使用主码流，防止没有子码流
  */ var VIDEO_LEVEL = [
     {
-        videoLevel: 1,
+        level: 1,
         streamTypeIn: 2,
-        type: 'compatible'
+        type: 'compatible',
+        name: 'VIDEO_LEVEL_STANDARD'
     },
     {
-        videoLevel: 2,
+        level: 2,
         streamTypeIn: 1,
-        type: 'compatible'
+        type: 'compatible',
+        name: 'VIDEO_LEVEL_HEIGH'
     }
 ];
 /** 清晰度 */ var VIDEO_LEVEL_NAME = {

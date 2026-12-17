@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.6
-* Copyright (c) 2026-12-17 13:37:29 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.8
+* Copyright (c) 2026-12-17 14:03:43 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 (function (global, factory) {
@@ -383,14 +383,16 @@
 	 * 能力集没有报备的都默认使用主码流，防止没有子码流
 	 */ var VIDEO_LEVEL = [
 	    {
-	        videoLevel: 1,
+	        level: 1,
 	        streamTypeIn: 2,
-	        type: 'compatible'
+	        type: 'compatible',
+	        name: 'VIDEO_LEVEL_STANDARD'
 	    },
 	    {
-	        videoLevel: 2,
+	        level: 2,
 	        streamTypeIn: 1,
-	        type: 'compatible'
+	        type: 'compatible',
+	        name: 'VIDEO_LEVEL_HEIGH'
 	    }
 	];
 	/** 清晰度 */ var VIDEO_LEVEL_NAME = {
@@ -6924,13 +6926,18 @@
 	                                    });
 	                                })();
 	                            }).then(function(res) {
-	                                var tmpList = res.meta && res.meta.code === 200 && res.data && res.data.length > 0 ? res.data : VIDEO_LEVEL; // 没值默认未上报能力集, 设置默认值
+	                                var tmpList = (res.meta && res.meta.code === 200 && res.data && res.data.length > 0 ? res.data : VIDEO_LEVEL).map(function(item) {
+	                                    var _item_videoLevel;
+	                                    return _extends$A({}, item, {
+	                                        level: (_item_videoLevel = item.videoLevel) != null ? _item_videoLevel : item.level
+	                                    });
+	                                }); // 没值默认未上报能力集, 设置默认值
 	                                tmpList.forEach(function(item) {
 	                                    // js sdk 仅支持 [0-6], 如果有新的值需要重新开发补充， 更高的清晰度设置需要 服务端支持才可以
-	                                    if (item.videoLevel > 6 || item.videoLevel < 0) return;
+	                                    if (item.level > 6 || item.level < 0) return;
 	                                    result.push({
-	                                        name: VIDEO_LEVEL_NAME[item.videoLevel],
-	                                        level: item.videoLevel,
+	                                        name: VIDEO_LEVEL_NAME[item.level],
+	                                        level: item.level,
 	                                        streamTypeIn: item.streamTypeIn
 	                                    });
 	                                });
@@ -6947,12 +6954,9 @@
 	                            }).catch(function() {
 	                                // 兼容接口失败的情况
 	                                VIDEO_LEVEL.forEach(function(item) {
-	                                    result.push({
-	                                        name: VIDEO_LEVEL_NAME[item.videoLevel],
-	                                        level: item.videoLevel,
-	                                        streamTypeIn: item.streamTypeIn,
-	                                        type: item.type
-	                                    });
+	                                    result.push(_extends$A({}, item, {
+	                                        name: VIDEO_LEVEL_NAME[item.level]
+	                                    }));
 	                                });
 	                                _this.videoLevelList[_this.getKeyName] = result;
 	                                return result;
@@ -7552,7 +7556,7 @@
 	                            this.post(API.ezopen, {
 	                                body: formData,
 	                                headers: {
-	                                    sdkVersion: '3.2.2-beta.6'
+	                                    sdkVersion: '3.2.2-beta.8'
 	                                }
 	                            }).then(function(response) {
 	                                return _async_to_generator$d(function() {
@@ -20927,7 +20931,7 @@
 	    zh: zh,
 	    en: en
 	};
-	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.6';
+	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.8';
 	/** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 	// 不要动这里的代码， 这个出口是为了编译成 umd 规范的文件
