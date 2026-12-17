@@ -1,10 +1,10 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.8
-* Copyright (c) 2026-12-17 14:03:43 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.9
+* Copyright (c) 2026-12-17 19:40:07 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 import EventEmitter from 'eventemitter3';
-import { escapeHtml, isMobile, DateTime, isEzvizUrl, parseEzopenUrl, isRealMobile, isEzvizLiveUrl, isEzvizPlaybackUrl } from '@ezuikit/utils-tools';
+import { escapeHtml, isMobile, DateTime, isEzvizUrl, parseEzopenUrl, isHttp, isRealMobile, isEzvizLiveUrl, isEzvizPlaybackUrl } from '@ezuikit/utils-tools';
 import Picker from '@skax/picker';
 import delegate from '@skax/delegate';
 import deepmerge from 'deepmerge';
@@ -5439,7 +5439,14 @@ var Services = /*#__PURE__*/ function() {
                                     });
                                 })();
                             }).then(function(res) {
-                                var tmpList = (res.meta && res.meta.code === 200 && res.data && res.data.length > 0 ? res.data : VIDEO_LEVEL).map(function(item) {
+                                if (isEzvizUrl(_this._options.url) && isHttp(_this._options.url)) {
+                                    var _res_meta;
+                                    if (+(res == null ? void 0 : (_res_meta = res.meta) == null ? void 0 : _res_meta.code) !== 200) {
+                                        _this.videoLevelList[_this.getKeyName] = [];
+                                        return [];
+                                    }
+                                }
+                                var tmpList = (res.meta && +res.meta.code === 200 && res.data && res.data.length > 0 ? res.data : VIDEO_LEVEL).map(function(item) {
                                     var _item_videoLevel;
                                     return _extends$t({}, item, {
                                         level: (_item_videoLevel = item.videoLevel) != null ? _item_videoLevel : item.level
@@ -5447,12 +5454,10 @@ var Services = /*#__PURE__*/ function() {
                                 }); // 没值默认未上报能力集, 设置默认值
                                 tmpList.forEach(function(item) {
                                     // js sdk 仅支持 [0-6], 如果有新的值需要重新开发补充， 更高的清晰度设置需要 服务端支持才可以
-                                    if (item.level > 6 || item.level < 0) return;
-                                    result.push({
-                                        name: VIDEO_LEVEL_NAME[item.level],
-                                        level: item.level,
-                                        streamTypeIn: item.streamTypeIn
-                                    });
+                                    if (+item.level > 6 || +item.level < 0) return;
+                                    result.push(_extends$t({}, item, {
+                                        name: VIDEO_LEVEL_NAME[item.level]
+                                    }));
                                 });
                                 var list = result.sort(function(a, b) {
                                     return a.level > b.level ? 1 : -1;
@@ -5465,6 +5470,10 @@ var Services = /*#__PURE__*/ function() {
                                 _this.videoLevelList[_this.getKeyName] = list;
                                 return list;
                             }).catch(function() {
+                                if (isEzvizUrl(_this._options.url) && isHttp(_this._options.url)) {
+                                    _this.videoLevelList[_this.getKeyName] = [];
+                                    return [];
+                                }
                                 // 兼容接口失败的情况
                                 VIDEO_LEVEL.forEach(function(item) {
                                     result.push(_extends$t({}, item, {
@@ -6069,7 +6078,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.2-beta.8'
+                                    sdkVersion: '3.2.2-beta.9'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$9(function() {
@@ -6901,7 +6910,7 @@ var Services = /*#__PURE__*/ function() {
    * ```
    */ _proto.getAddress = function getAddress() {
         return _async_to_generator$9(function(params) {
-            var _ref, _params_begin, _ref1, _params_end, _params_type, _params_expireTime, _params_mute, _ref2, _params_accessToken, _params_deviceSerial, _params_channelNo, _params_protocol, _params_code, _params_quality, _params_supportH265, urlInfo, searchParams, begin, end, type, expireTime, mute, body, formdata, response;
+            var _ref, _params_begin, _ref1, _params_end, _params_type, _params_expireTime, _params_mute, _ref2, _params_accessToken, _params_deviceSerial, _params_channelNo, _params_protocol, _params_code, _params_quality, _params_supportH265, _this__options_token_deviceToken, _this__options_token, urlInfo, searchParams, begin, end, type, expireTime, mute, body, formdata, response;
             return _ts_generator$9(this, function(_state) {
                 switch(_state.label){
                     case 0:
@@ -6924,7 +6933,7 @@ var Services = /*#__PURE__*/ function() {
                             '1'
                         ].includes(searchParams.mute || '') ? searchParams.mute : undefined;
                         body = {
-                            accessToken: (_ref2 = (_params_accessToken = params.accessToken) != null ? _params_accessToken : this._options.accessToken) != null ? _ref2 : '',
+                            accessToken: (_ref2 = (_params_accessToken = params.accessToken) != null ? _params_accessToken : this._options.accessToken) != null ? _ref2 : (_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video,
                             deviceSerial: (_params_deviceSerial = params.deviceSerial) != null ? _params_deviceSerial : urlInfo.deviceSerial,
                             channelNo: (_params_channelNo = params.channelNo) != null ? _params_channelNo : urlInfo.channelNo || 1,
                             type: type,
@@ -18897,7 +18906,7 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.8';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.9';
 /** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 export { CONTROL_INIT_EVENTS, Control, EVENTS, Fullscreen, Loading, Message, Play, Poster, Rec, Theme, Utils, Volume };

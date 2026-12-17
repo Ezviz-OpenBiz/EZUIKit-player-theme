@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.8
-* Copyright (c) 2026-12-17 14:03:43 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.9
+* Copyright (c) 2026-12-17 19:40:07 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 (function (global, factory) {
@@ -6926,7 +6926,14 @@
 	                                    });
 	                                })();
 	                            }).then(function(res) {
-	                                var tmpList = (res.meta && res.meta.code === 200 && res.data && res.data.length > 0 ? res.data : VIDEO_LEVEL).map(function(item) {
+	                                if (distExports$4.isEzvizUrl(_this._options.url) && distExports$4.isHttp(_this._options.url)) {
+	                                    var _res_meta;
+	                                    if (+(res == null ? void 0 : (_res_meta = res.meta) == null ? void 0 : _res_meta.code) !== 200) {
+	                                        _this.videoLevelList[_this.getKeyName] = [];
+	                                        return [];
+	                                    }
+	                                }
+	                                var tmpList = (res.meta && +res.meta.code === 200 && res.data && res.data.length > 0 ? res.data : VIDEO_LEVEL).map(function(item) {
 	                                    var _item_videoLevel;
 	                                    return _extends$A({}, item, {
 	                                        level: (_item_videoLevel = item.videoLevel) != null ? _item_videoLevel : item.level
@@ -6934,12 +6941,10 @@
 	                                }); // 没值默认未上报能力集, 设置默认值
 	                                tmpList.forEach(function(item) {
 	                                    // js sdk 仅支持 [0-6], 如果有新的值需要重新开发补充， 更高的清晰度设置需要 服务端支持才可以
-	                                    if (item.level > 6 || item.level < 0) return;
-	                                    result.push({
-	                                        name: VIDEO_LEVEL_NAME[item.level],
-	                                        level: item.level,
-	                                        streamTypeIn: item.streamTypeIn
-	                                    });
+	                                    if (+item.level > 6 || +item.level < 0) return;
+	                                    result.push(_extends$A({}, item, {
+	                                        name: VIDEO_LEVEL_NAME[item.level]
+	                                    }));
 	                                });
 	                                var list = result.sort(function(a, b) {
 	                                    return a.level > b.level ? 1 : -1;
@@ -6952,6 +6957,10 @@
 	                                _this.videoLevelList[_this.getKeyName] = list;
 	                                return list;
 	                            }).catch(function() {
+	                                if (distExports$4.isEzvizUrl(_this._options.url) && distExports$4.isHttp(_this._options.url)) {
+	                                    _this.videoLevelList[_this.getKeyName] = [];
+	                                    return [];
+	                                }
 	                                // 兼容接口失败的情况
 	                                VIDEO_LEVEL.forEach(function(item) {
 	                                    result.push(_extends$A({}, item, {
@@ -7556,7 +7565,7 @@
 	                            this.post(API.ezopen, {
 	                                body: formData,
 	                                headers: {
-	                                    sdkVersion: '3.2.2-beta.8'
+	                                    sdkVersion: '3.2.2-beta.9'
 	                                }
 	                            }).then(function(response) {
 	                                return _async_to_generator$d(function() {
@@ -8388,7 +8397,7 @@
 	   * ```
 	   */ _proto.getAddress = function getAddress() {
 	        return _async_to_generator$d(function(params) {
-	            var _ref, _params_begin, _ref1, _params_end, _params_type, _params_expireTime, _params_mute, _ref2, _params_accessToken, _params_deviceSerial, _params_channelNo, _params_protocol, _params_code, _params_quality, _params_supportH265, urlInfo, searchParams, begin, end, type, expireTime, mute, body, formdata, response;
+	            var _ref, _params_begin, _ref1, _params_end, _params_type, _params_expireTime, _params_mute, _ref2, _params_accessToken, _params_deviceSerial, _params_channelNo, _params_protocol, _params_code, _params_quality, _params_supportH265, _this__options_token_deviceToken, _this__options_token, urlInfo, searchParams, begin, end, type, expireTime, mute, body, formdata, response;
 	            return _ts_generator$d(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
@@ -8411,7 +8420,7 @@
 	                            '1'
 	                        ].includes(searchParams.mute || '') ? searchParams.mute : undefined;
 	                        body = {
-	                            accessToken: (_ref2 = (_params_accessToken = params.accessToken) != null ? _params_accessToken : this._options.accessToken) != null ? _ref2 : '',
+	                            accessToken: (_ref2 = (_params_accessToken = params.accessToken) != null ? _params_accessToken : this._options.accessToken) != null ? _ref2 : (_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video,
 	                            deviceSerial: (_params_deviceSerial = params.deviceSerial) != null ? _params_deviceSerial : urlInfo.deviceSerial,
 	                            channelNo: (_params_channelNo = params.channelNo) != null ? _params_channelNo : urlInfo.channelNo || 1,
 	                            type: type,
@@ -20931,7 +20940,7 @@
 	    zh: zh,
 	    en: en
 	};
-	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.8';
+	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.9';
 	/** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 	// 不要动这里的代码， 这个出口是为了编译成 umd 规范的文件
