@@ -3944,36 +3944,28 @@ declare class Theme extends EventEmitter {
         readonly exitFullscreen: "exitFullscreen";
         readonly fullscreenChange: "fullscreenChange";
         readonly resize: "resize";
-        readonly orientationChange: "orientationChange";
+        readonly orientationChange: "orientationChange"; /** 当前容器的全屏状态  true: 全屏， false: 非全屏 */
         readonly audioCodecUnsupported: "audioCodecUnsupported";
         readonly changeTheme: "changeTheme";
         readonly recTypeChange: "recTypeChange";
         readonly playTypeChange: "playTypeChange";
-        readonly definitionChange: "definitionChange";
-        readonly speedChange: "speedChange"; /** 电子放大倍数 @private */
+        readonly definitionChange: "definitionChange"; /** 正在兜底的原始 scope，非 null 表示处于兜底取值中（用于避免 customizeMissing 无限递归） */
+        readonly speedChange: "speedChange";
         readonly streamTypeChange: "streamTypeChange";
         readonly supportLocalRecordStreamType: "supportLocalRecordStreamType";
-        readonly recordingChange: "recordingChange"; /**
-         * 当前清晰度
-         */
+        readonly recordingChange: "recordingChange";
         readonly talkingChange: "talkingChange";
         readonly talkVolumeChange: "talkVolumeChange";
-        /** 回放片段列表 */
         readonly broadcastPanelChange: "broadcastPanelChange";
         readonly aichatChange: "aichatChange";
         readonly aiMessageSent: "aiMessageSent";
         readonly aiQuickAction: "aiQuickAction";
-        readonly aiViewAll: "aiViewAll";
         /**
          * 录像回放的月份列表 @private
          */
+        readonly aiViewAll: "aiViewAll";
         readonly aiVideoPlay: "aiVideoPlay";
         readonly aiUpgradeService: "aiUpgradeService";
-        /**
-         * 首帧同步 Live/RecDropdown 激活态的监听器引用。
-         * 每次 `_renderTheme` 重新绑定前需先移除旧引用，避免 changeTheme 累积监听。
-         * @private
-         */
         readonly aiChatError: "aiChatError";
         readonly liveChange: "liveChange";
         readonly recDropdownChange: "recDropdownChange";
@@ -4037,9 +4029,7 @@ declare class Theme extends EventEmitter {
             readonly aichatMessageSent: "Control.aichatMessageSent";
             readonly aichatQuickAction: "Control.aichatQuickAction";
             readonly aichatViewAll: "Control.aichatViewAll";
-            readonly aichatVideoPlay: "Control.aichatVideoPlay"; /**
-             * url 信息 播放地址信息
-             */
+            readonly aichatVideoPlay: "Control.aichatVideoPlay";
             readonly aichatUpgradeService: "Control.aichatUpgradeService";
             readonly aichatError: "Control.aichatError";
             readonly liveChange: "Control.liveChange";
@@ -4063,21 +4053,28 @@ declare class Theme extends EventEmitter {
             readonly datePanelYearChange: "Control.datePanelYearChange";
             readonly dateDestroy: "Control.dateDestroy";
             readonly timePanelOpenChange: "Control.timePanelOpenChange";
+            /**
+             * 容器的高(单位 px)
+             * ```ts
+             * theme.height // number
+             * ```
+             */
             readonly timeChange: "Control.timeChange";
             readonly timeLineChange: "Control.timeLineChange";
             readonly timeLinePanelOpenChange: "Control.timeLinePanelOpenChange";
             readonly timeLineDestroy: "Control.timeLineDestroy";
-            readonly unsupportedPlayType: "Control.unsupportedPlayType";
+            readonly unsupportedPlayType: "Control.unsupportedPlayType"; /**
+             * 视频分辨率 宽
+             *
+             * @version 3.1.2
+             *
+             * ```ts
+             * theme.videoWidth // number
+             * ```
+             */
             readonly beforeMountControls: "Control.beforeMountControls";
             readonly mountedControls: "Control.mountedControls";
             readonly beforeUnmountControls: "Control.beforeUnmountControls";
-            /**
-             * 播放状态
-             * ```ts
-             * // 事件监听
-             * theme.on(Theme.EVENTS.play, (playing: boolean) => {})
-             * ```
-             */
             readonly unmountedControls: "Control.unmountedControls";
             readonly posterDestroy: "Control.posterDestroy";
             readonly loadingDestroy: "Control.loadingDestroy";
@@ -4107,7 +4104,7 @@ declare class Theme extends EventEmitter {
             readonly dateControlInit: "Control.dateControlInit";
             readonly timeControlInit: "Control.timeControlInit";
             readonly timeLineControlInit: "Control.timeLineControlInit";
-            readonly segmentProgressControlInit: "Control.segmentProgressControlInit";
+            readonly segmentProgressControlInit: "Control.segmentProgressControlInit"; /** 多语言对象 https://www.npmjs.com/package/@ezuikit/utils-i18n  @since 0.0.1 */
         };
         readonly theme: {
             readonly beforeDestroy: "Theme.beforeDestroy";
@@ -4123,12 +4120,7 @@ declare class Theme extends EventEmitter {
             readonly getEzopenUrl: "getEzopenUrl";
             readonly queryVoiceList: "queryVoiceList";
             readonly sendVoiceOnce: "sendVoiceOnce";
-            readonly sendVoice: "sendVoice"; /**
-             * 加载中
-             * ```ts
-             * theme.loading // boolean
-             * ```
-             */
+            readonly sendVoice: "sendVoice";
             readonly postDevicePtzMirror: "postDevicePtzMirror";
             readonly getRecordMonth: "getRecordMonth";
             readonly getAppKey: "getAppKey";
@@ -4302,11 +4294,7 @@ declare class Theme extends EventEmitter {
             SPEED: string;
             SPEED_RATE: string;
             SPEED_CANCEL: string;
-            GET_SPEED: string; /**
-             * 语言包缺 key 时的兜底文案 key
-             *
-             * 语言包 key 与常量名统一为 `UNKNOWN_ISSUE`。
-             */
+            GET_SPEED: string;
             MAX_SPEED_LIMIT: string;
             MIN_SPEED_LIMIT: string;
             SPEED_SWITCH_ERROR: string;
@@ -4358,7 +4346,6 @@ declare class Theme extends EventEmitter {
             BTN_EXIT_FULLSCREEN: string;
             BTN_HD: string;
             BTN_SPEED: string;
-            /** 事件名称 @since 0.0.1 */
             BTN_STREAM_TYPE: string;
             STREAM_TYPE_MAIN: string;
             STREAM_TYPE_SUB: string;
@@ -4380,12 +4367,12 @@ declare class Theme extends EventEmitter {
             STOP_RECORD_FAILED: string;
             RECORD_TIPS: string;
             RECORDS: string;
-            OPEN_SOUND: string; /** 内容控件 @since 0.0.1 */
+            OPEN_SOUND: string;
             CLOSE_SOUND: string;
-            SOUND_OPENED: string; /** 加载控件 @since 0.0.1  @private */
+            SOUND_OPENED: string;
             ZOOM: string;
             START_ZOOM: string;
-            CLOSE_ZOOM: string; /** 暂停控件 @since 0.0.1 @private */
+            CLOSE_ZOOM: string;
             ZOOM_ADD: string;
             ZOOM_SUB: string;
             ZOOM_ADD_MAX: string;
@@ -4395,7 +4382,6 @@ declare class Theme extends EventEmitter {
             ZOOM_NOT_ENABLED: string;
             '3D_ZOOM': string;
             '3D_ZOOM_DISABLE': string; /**
-             * 更多控件（header more）
              * @since 0.0.1
              * @private
              */
@@ -4412,16 +4398,12 @@ declare class Theme extends EventEmitter {
             GET_WEB_FULLSCREEN_STATUS: string;
             WEB_FULLSCREEN: string;
             WEB_FULLSCREEN_EXIT: string;
-            /**
-             * 移动端扩展容器, 扩展的控件渲染在指定容器以外， 仅只用端适用， 为了可以放置大的控件和方便开发接入
-             * @private
-             */
             DESTROY: string;
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
-            GET_DEVICE_INFO_SUCCESS: string; /**  @since 0.0.1 @private */
+            GET_DEVICE_INFO_SUCCESS: string;
             GET_DEVICE_INFO_FAILED: string;
-            GET_DEVICE_SUPPORT_QUALITY_SUCCESS: string; /**  @since 0.0.1 @private */
+            GET_DEVICE_SUPPORT_QUALITY_SUCCESS: string;
             GET_DEVICE_SUPPORT_QUALITY_FAILED: string;
             GET_EZOPEN_URL_SUCCESS: string;
             GET_EZOPEN_URL_FAILED: string;
@@ -4440,16 +4422,16 @@ declare class Theme extends EventEmitter {
             SET_VIDEO_LEVEL_SUCCESS: string;
             SET_VIDEO_LEVEL_FAILED: string;
             GET_CLOUD_INFO_SUCCESS: string;
-            GET_CLOUD_INFO_FAILED: string; /** @private 加载中 */
+            GET_CLOUD_INFO_FAILED: string;
             GET_CLOUD_UPLOAD_URL_SUCCESS: string;
-            GET_CLOUD_UPLOAD_URL_FAILED: string; /** 静音 */
+            GET_CLOUD_UPLOAD_URL_FAILED: string;
             GET_STREAM_ADDRESS_LIST_SUCCESS: string;
             GET_STREAM_ADDRESS_LIST_FAILED: string;
             GET_REC_TIMES_SUCCESS: string;
             GET_REC_TIMES_FAILED: string;
             GET_ALARM_LIST_SUCCESS: string;
             GET_ALARM_LIST_FAILED: string;
-            CAPTURE_SAVE_SUCCESS: string; /** 录制中 @private */
+            CAPTURE_SAVE_SUCCESS: string;
             CAPTURE_SAVE_FAILED: string;
             CREATE_CAPTURE_TASK_SUCCESS: string;
             CREATE_CAPTURE_TASK_FAILED: string;
@@ -4466,13 +4448,16 @@ declare class Theme extends EventEmitter {
             MOBILE_HIDE_PTZ: string;
             OPTION_PTZ_FAILED: string;
             MOBILE_PTZ_TIPS: string;
-            /**
-             * 录像回放的月份列表 @private
-             */
             PTZ_FAST: string;
             PTZ_MID: string;
             PTZ_SLOW: string;
+            /**
+             * 录像回放的月份列表 @private
+             */
             PTZ_SPEED: string;
+            /**
+             * 录像回放的月份列表 @private
+             */
             DEVICE_ZOOM: string;
             DEVICE_FOCUS: string;
             NOT_SUPPORT_DEVICE_ZOOM: string;
@@ -4575,8 +4560,8 @@ declare class Theme extends EventEmitter {
             396109: string;
             396110: string;
             396501: string;
-            396502: string; /** 多语言对象 https://www.npmjs.com/package/@ezuikit/utils-i18n  @since 0.0.1 */
-            396503: string;
+            396502: string;
+            396503: string; /** 多语言对象 https://www.npmjs.com/package/@ezuikit/utils-i18n  @since 0.0.1 */
             396504: string;
             396505: string;
             396506: string;
@@ -4587,7 +4572,6 @@ declare class Theme extends EventEmitter {
             396512: string;
             396513: string;
             396514: string;
-            /** 头部控件 @since 0.0.1 @private */
             396515: string;
             396516: string;
             396517: string;
@@ -4602,30 +4586,27 @@ declare class Theme extends EventEmitter {
             397004: string;
             397005: string;
             397006: string;
-            397007: string; /** 音量 */
-            399000: string;
-            399001: string;
+            397007: string;
+            399000: string; /** 音量 */
+            399001: string; /** 静音 */
             399002: string;
             399016: string;
             399048: string;
             399049: string;
-            /**
-             * 当前清晰度
-             */
             399030: string;
             3810001: string;
             3810002: string;
             3810005: string;
             3820002: string;
             3820006: string;
-            3820007: string;
+            3820007: string; /** 窗口尺寸变化时，设置窗口超出隐藏，防止出现滚动条 */
             3820008: string;
             3820014: string;
             3820032: string;
             3849999: string;
             3860000: string;
             3860001: string;
-            3860002: string;
+            3860002: string; /** 清理 header/footer 动画 定时器 @private */
             3860003: string;
             3860004: string;
             3860005: string;
@@ -4633,7 +4614,6 @@ declare class Theme extends EventEmitter {
             3860009: string;
             3860020: string;
             BTN_RETRY: string;
-            /** 销毁标识  @readonly */
             BTN_RELOAD: string;
             LOADING: string;
             TIME_FORMAT_ERROR: string;
@@ -4759,13 +4739,13 @@ declare class Theme extends EventEmitter {
             FULLSCREEN: string;
             FULLSCREEN_EXIT: string;
             GET_WEB_FULLSCREEN_STATUS: string;
-            WEB_FULLSCREEN: string; /** 萤石直播 */
+            WEB_FULLSCREEN: string;
             WEB_FULLSCREEN_EXIT: string;
             DESTROY: string;
-            /** 萤石本地存储 */
+            /** 萤石直播 */
             GET_CAPACITY_SUCCESS: string;
             GET_CAPACITY_FAILED: string;
-            GET_DEVICE_INFO_SUCCESS: string; /** 萤石云录制 */
+            GET_DEVICE_INFO_SUCCESS: string;
             GET_DEVICE_INFO_FAILED: string;
             GET_DEVICE_SUPPORT_QUALITY_SUCCESS: string;
             GET_DEVICE_SUPPORT_QUALITY_FAILED: string;
@@ -4776,15 +4756,7 @@ declare class Theme extends EventEmitter {
             SEND_VOICE_SUCCESS: string;
             SEND_VOICE_FAILED: string;
             PTZ_MIRROR_SUCCESS: string;
-            PTZ_MIRROR_FAILED: string; /**
-             * 视频分辨率 宽
-             *
-             * @version 3.1.2
-             *
-             * ```ts
-             * theme.videoWidth // number
-             * ```
-             */
+            PTZ_MIRROR_FAILED: string;
             GET_RECORD_MONTH_SUCCESS: string;
             GET_RECORD_MONTH_FAILED: string;
             GET_APP_KEY_SUCCESS: string;
@@ -4819,7 +4791,13 @@ declare class Theme extends EventEmitter {
             GET_PTZ_STATUS_FAILED: string;
             MOBILE_HIDE_PTZ: string;
             OPTION_PTZ_FAILED: string;
-            MOBILE_PTZ_TIPS: string;
+            MOBILE_PTZ_TIPS: string; /**
+             * 音量值
+             * ```ts
+             * // 事件监听
+             * theme.on(Theme.EVENTS.volumechange, (volume: number, muted: boolean) => {})
+             * ```
+             */
             PTZ_FAST: string;
             PTZ_MID: string;
             PTZ_SLOW: string;
@@ -4855,6 +4833,17 @@ declare class Theme extends EventEmitter {
     };
     /** 版本号 @since 0.0.1 */
     static THEME_VERSION: string;
+    /** 清晰度 */
+    static VIDEO_LEVEL_NAME: {
+        auto: string;
+        0: string;
+        1: string;
+        2: string;
+        3: string;
+        4: string;
+        5: string;
+        6: string;
+    };
     /** 播放器配置项 */
     options: ThemeOptions;
     /** 主题挂载节点 */
