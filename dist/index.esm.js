@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.4
-* Copyright (c) 2026-12-17 11:24:50 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.5
+* Copyright (c) 2026-12-17 11:56:30 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 import EventEmitter from 'eventemitter3';
@@ -6062,7 +6062,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.2-beta.4'
+                                    sdkVersion: '3.2.2-beta.5'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$9(function() {
@@ -18890,7 +18890,7 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.4';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.5';
 /** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 export { CONTROL_INIT_EVENTS, Control, EVENTS, Fullscreen, Loading, Message, Play, Poster, Rec, Theme, Utils, Volume };
