@@ -3623,6 +3623,7 @@ declare class Services {
      * @description 获取播放地址接口（私有协议 ezopen 换 wss 取流地址）
      * @returns {string | Object} wss 取流地址；接口返回错误码时原样返回接口结果，请求失败返回空串
      * FIXME: 服务端接口有问题  预览 和 本地回放、 云存储 、云录制 同等条件下返回不一样， 海外和国内也是
+     *
      */
     getEzopenUrl(url?: string): Promise<string | EzvizApiResponse>;
     /**

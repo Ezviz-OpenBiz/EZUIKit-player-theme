@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.10
-* Copyright (c) 2026-12-18 10:02:03 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.2.2-beta.11
+* Copyright (c) 2026-12-22 13:29:39 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 (function (global, factory) {
@@ -7164,7 +7164,7 @@
 	   * @returns 接口原始返回 `{ meta, data: { appKey } }`；请求失败时为空串
 	   */ _proto.getAppKey = function getAppKey() {
 	        return _async_to_generator$d(function() {
-	            var _this__options_token_deviceToken, _this__options_token;
+	            var _this__options_baseURL, _this__options, _this__options_token_deviceToken, _this__options_token;
 	            return _ts_generator$d(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
@@ -7193,6 +7193,32 @@
 	                            _state.sent()
 	                        ];
 	                    case 2:
+	                        if (!((_this__options = this._options) == null ? void 0 : (_this__options_baseURL = _this__options.baseURL) == null ? void 0 : _this__options_baseURL.includes('.ezvizlife.com'))) return [
+	                            3,
+	                            4
+	                        ];
+	                        return [
+	                            4,
+	                            new Promise(function(resolve) {
+	                                resolve({
+	                                    meta: {
+	                                        code: 200,
+	                                        message: 'success',
+	                                        moreInfo: {}
+	                                    },
+	                                    data: {
+	                                        appKey: 'ezuikit-overseas'
+	                                    }
+	                                });
+	                            })
+	                        ];
+	                    case 3:
+	                        // 海外没有 API.getAppKey 接口
+	                        return [
+	                            2,
+	                            _state.sent()
+	                        ];
+	                    case 4:
 	                        return [
 	                            4,
 	                            this.get(API.getAppKey + "?checkToken=" + (this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video)) + "&sn=" + this.urlInfo.deviceSerial + "&cno=" + this.urlInfo.channelNo, {
@@ -7218,7 +7244,7 @@
 	                                return '';
 	                            })
 	                        ];
-	                    case 3:
+	                    case 5:
 	                        // prettier-ignore
 	                        return [
 	                            2,
@@ -7539,6 +7565,7 @@
 	   * @description 获取播放地址接口（私有协议 ezopen 换 wss 取流地址）
 	   * @returns {string | Object} wss 取流地址；接口返回错误码时原样返回接口结果，请求失败返回空串
 	   * FIXME: 服务端接口有问题  预览 和 本地回放、 云存储 、云录制 同等条件下返回不一样， 海外和国内也是
+	   *
 	   */ _proto.getEzopenUrl = function getEzopenUrl(url) {
 	        return _async_to_generator$d(function() {
 	            var _this, _window_navigator, _window, _this__options, _this__options_token_deviceToken, _this__options_token, formData;
@@ -7565,7 +7592,7 @@
 	                            this.post(API.ezopen, {
 	                                body: formData,
 	                                headers: {
-	                                    sdkVersion: '3.2.2-beta.10'
+	                                    sdkVersion: '3.2.2-beta.11'
 	                                }
 	                            }).then(function(response) {
 	                                return _async_to_generator$d(function() {
@@ -7587,27 +7614,53 @@
 	                            }).then(function(res) {
 	                                // eslint-disable-next-line eqeqeq
 	                                if (+(res == null ? void 0 : res.code) === 200 || res.retcode == 0) {
-	                                    var _this__options_token_streamToken, _this__options_token, _this__options, _this__options_token_streamToken1, _this__options_token1, _this__options1, _res_ext;
-	                                    var baseUrl = '';
+	                                    var _this__options, _res_ext;
+	                                    /**
+	         * 海外响应结果
+	         * {
+	         *    code: "200"，
+	         *    data: {
+	         *        token: "dv.cc6ehfkp1leilpnkbnhzlcjm47mhen5ebbi8zv60-99u80uu5ah-0......",
+	         *        url:  "wss://vtmld.ezvizlife.com:20006/live?dev={序列号}&chn=1&stream=2"
+	         *    },
+	         *    msg: "Operation succeeded"
+	         * }
+	         *
+	         */ /**
+	         * 国内响应结果
+	         * {
+	         *    code: "200"，
+	         *    data: "wss://jdxzjsdecoder.ys7.com:20006/live?dev={序列号}&chn=1&stream=1",
+	         *    ext: { token: "dv.cc6ehfkp1leilpnkbnhzlcjm47mhen5ebbi8zv60-99u80uu5ah-0......" }
+	         *    msg: "Operation succeeded"
+	         * }
+	         *
+	         */ var baseUrl = '';
 	                                    var token = '';
 	                                    // 云录制场景判定:url 含 .cloud 且 busType=7(对齐 ezopen.js 中云录制识别规则)
-	                                    var isCloudRecord = _this._url.includes('.cloud') && _this._url.includes('busType=7');
+	                                    var isCloudRecord = _this._url.includes('.cloud') && _this._url.includes('.rec') && _this._url.includes('busType=7');
 	                                    // 小权限 token 选择:
 	                                    //   云录制取流 → streamToken.rec(回放取流token)
 	                                    //   其他场景(直播/本地回放/云存储)→ 维持原 streamToken[live|rec] 路径
-	                                    var streamToken = isCloudRecord ? (_this__options = _this._options) == null ? void 0 : (_this__options_token = _this__options.token) == null ? void 0 : (_this__options_token_streamToken = _this__options_token.streamToken) == null ? void 0 : _this__options_token_streamToken.rec : (_this__options1 = _this._options) == null ? void 0 : (_this__options_token1 = _this__options1.token) == null ? void 0 : (_this__options_token_streamToken1 = _this__options_token1.streamToken) == null ? void 0 : _this__options_token_streamToken1[res.data.indexOf('live') > -1 || res.data.indexOf('cloud') > -1 ? 'live' : 'rec'];
+	                                    var streamToken = '';
+	                                    if (((_this__options = _this._options) == null ? void 0 : _this__options.token) && (res == null ? void 0 : res.data) && typeof res.data === 'string') {
+	                                        var _ref, _ref1;
+	                                        var _this__options_token_streamToken, _this__options_token, _this__options1, _this__options_token_streamToken1, _this__options_token1, _this__options2;
+	                                        // 海外的 data 是一个对象
+	                                        streamToken = isCloudRecord ? (_ref = (_this__options1 = _this._options) == null ? void 0 : (_this__options_token = _this__options1.token) == null ? void 0 : (_this__options_token_streamToken = _this__options_token.streamToken) == null ? void 0 : _this__options_token_streamToken.rec) != null ? _ref : '' : (_ref1 = (_this__options2 = _this._options) == null ? void 0 : (_this__options_token1 = _this__options2.token) == null ? void 0 : (_this__options_token_streamToken1 = _this__options_token1.streamToken) == null ? void 0 : _this__options_token_streamToken1[res.data.indexOf('live') > -1 || res.data.indexOf('cloud') > -1 ? 'live' : 'rec']) != null ? _ref1 : '';
+	                                    }
 	                                    // 若使用accessToken，则用接口返回的取流token取流，否则使用小权限token取流
 	                                    if ((_res_ext = res.ext) == null ? void 0 : _res_ext.token) {
 	                                        baseUrl += res.data;
 	                                        token = _this._options.accessToken ? res.ext.token : streamToken;
 	                                    } else if (res.data) {
-	                                        // 海外接口返回值，
 	                                        if (typeof res.data === 'string' && streamToken) {
 	                                            // 小权限token取流
 	                                            baseUrl += res.data;
 	                                            token = streamToken;
 	                                        } else {
 	                                            var _res_data;
+	                                            // 海外接口返回值，
 	                                            baseUrl += ((_res_data = res.data) == null ? void 0 : _res_data.url) || '';
 	                                            token = _this._options.accessToken ? res.data.token : streamToken;
 	                                        }
@@ -20940,7 +20993,7 @@
 	    zh: zh,
 	    en: en
 	};
-	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.10';
+	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.11';
 	/** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 	// 不要动这里的代码， 这个出口是为了编译成 umd 规范的文件
