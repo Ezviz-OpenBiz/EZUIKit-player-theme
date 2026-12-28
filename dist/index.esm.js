@@ -1,10 +1,10 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.12
-* Copyright (c) 2026-12-23 09:38:53 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.3.0-beta.1
+* Copyright (c) 2026-12-28 09:47:07 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 import EventEmitter from 'eventemitter3';
-import { escapeHtml, isMobile, DateTime, isEzvizUrl, parseEzopenUrl, isHttp, isRealMobile, isEzvizLiveUrl, isEzvizPlaybackUrl } from '@ezuikit/utils-tools';
+import { escapeHtml, isMobile, DateTime, isEzvizUrl, parseEzopenUrl, isHttp, isRealMobile, isEzvizPlaybackUrl, isEzvizLiveUrl } from '@ezuikit/utils-tools';
 import Picker from '@skax/picker';
 import delegate from '@skax/delegate';
 import deepmerge from 'deepmerge';
@@ -20,15 +20,15 @@ import { DatePicker, TimePicker } from '@ezuikit/control-date-picker';
 import { MobileTimeLine, TimeLine } from '@ezuikit/control-time-line';
 import SegmentProgress from '@ezuikit/control-segment-progress';
 
-function _extends$D() {
-    _extends$D = Object.assign || function assign(target) {
+function _extends$E() {
+    _extends$E = Object.assign || function assign(target) {
         for(var i = 1; i < arguments.length; i++){
             var source = arguments[i];
             for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
         }
         return target;
     };
-    return _extends$D.apply(this, arguments);
+    return _extends$E.apply(this, arguments);
 }
 /**
  * 播放器的类名前缀
@@ -278,7 +278,7 @@ var EVENTS = {
     /** 播放区间播放结束（SDK 层 playbackRange 特性） */ playbackEnd: 'playbackEnd',
     /**
    * 控件相关
-   */ control: _extends$D({}, CONTROL_INIT_EVENTS, {
+   */ control: _extends$E({}, CONTROL_INIT_EVENTS, {
         /** 点击播放播放／暂停按钮 */ play: 'Control.play',
         /** 播放控件销毁 */ playDestroy: 'Control.playDestroy',
         /** 截图 */ capturePicture: 'Control.capturePicture',
@@ -423,6 +423,16 @@ function _create_class$b(Constructor, protoProps, staticProps) {
     if (protoProps) _defineProperties$b(Constructor.prototype, protoProps);
     return Constructor;
 }
+function _extends$D() {
+    _extends$D = Object.assign || function assign(target) {
+        for(var i = 1; i < arguments.length; i++){
+            var source = arguments[i];
+            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
+        }
+        return target;
+    };
+    return _extends$D.apply(this, arguments);
+}
 function _inherits$A(subClass, superClass) {
     if (typeof superClass !== "function" && superClass !== null) {
         throw new TypeError("Super expression must either be null or a function");
@@ -442,6 +452,10 @@ function _set_prototype_of$A(o, p) {
         return o;
     };
     return _set_prototype_of$A(o, p);
+}
+function _type_of$d(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 }
 /**
  * 控件基类
@@ -606,6 +620,26 @@ function _set_prototype_of$A(o, p) {
    */ _proto._onControlClick = function _onControlClick(e) {
         // 这是一个空函数， 子类可以实现重新改方法
         this.__options.onClick == null ? void 0 : this.__options.onClick.call(this.__options, e);
+    };
+    /**
+   * 更新控件配置
+   *
+   * 播放地址、鉴权信息等运行期配置变化后，主题会遍历所有控件调用本方法。
+   * 需要响应配置变化的控件在子类中覆盖实现；默认将传入的普通对象增量合并到内部配置，
+   * 数组等非对象参数（例如 `Select.updateOptions(list)`）由子类自行处理。
+   * @param options 控件配置增量
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$d(options)) !== 'object' || Array.isArray(options)) return;
+        var next = _extends$D({}, this.__options, options);
+        if (options.props && _type_of$d(options.props) === 'object') {
+            next.props = _extends$D({}, this.__options.props || {}, options.props);
+        } else if (options.urlInfo !== undefined) {
+            var props = _extends$D({}, this.__options.props || {}, {
+                urlInfo: options.urlInfo
+            });
+            next.props = props;
+        }
+        this.__options = next;
     };
     /**
    * 判断某个播放类型是否被本控件支持
@@ -2786,6 +2820,10 @@ function _set_prototype_of$t(o, p) {
     };
     return _set_prototype_of$t(o, p);
 }
+function _type_of$c(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 /**
  * 回放类型切换（本地回放(sdk 卡)， 云存储回放， 云录制回放）控件
  * @category Control
@@ -2815,6 +2853,21 @@ function _set_prototype_of$t(o, p) {
         (_this__delegation = this._delegation) == null ? void 0 : _this__delegation.destroy();
         this._delegation = null;
         Control.prototype.destroy.call(this);
+    };
+    /**
+   * 更新控件配置：播放类型变化后同步当前回放类型的高亮
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        var _options_playType;
+        var _options_props;
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$c(options)) !== 'object') return;
+        Control.prototype.updateOptions.call(this, options);
+        this._options = _extends$w({}, this._options, options);
+        var playType = (_options_playType = options.playType) != null ? _options_playType : (_options_props = options.props) == null ? void 0 : _options_props.playType;
+        if (playType === 'rec' || playType === 'cloudRec' || playType === 'cloudRecord') {
+            this.recType = playType;
+            this._activeIcon(playType);
+        }
     };
     /**
    * 添加回放类型图标
@@ -6105,7 +6158,7 @@ var Services = /*#__PURE__*/ function() {
                             this.post(API.ezopen, {
                                 body: formData,
                                 headers: {
-                                    sdkVersion: '3.2.2-beta.12'
+                                    sdkVersion: '3.3.0-beta.1'
                                 }
                             }).then(function(response) {
                                 return _async_to_generator$9(function() {
@@ -7596,9 +7649,11 @@ var Services = /*#__PURE__*/ function() {
     // 全屏
     // =======================================================
     theme == null ? void 0 : theme.on(EVENTS.fullscreenChange, function(info) {
-        var // 语音广播面板按全屏状态调整挂载节点与弹出方向
-        _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls;
+        var // 语音广播 / AI 对话框 / 录像列表面板按全屏状态调整挂载节点与弹出方向
+        _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls, _theme_controls_aiChatControl_emit, _theme_controls_aiChatControl, _theme_controls1, _theme_controls_recListControl_emit, _theme_controls_recListControl, _theme_controls2;
         (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl = _theme_controls.broadcastControl) == null ? void 0 : (_theme_controls_broadcastControl_emit = _theme_controls_broadcastControl.emit) == null ? void 0 : _theme_controls_broadcastControl_emit.call(_theme_controls_broadcastControl, EVENTS.fullscreenChange, info);
+        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_aiChatControl = _theme_controls1.aiChatControl) == null ? void 0 : (_theme_controls_aiChatControl_emit = _theme_controls_aiChatControl.emit) == null ? void 0 : _theme_controls_aiChatControl_emit.call(_theme_controls_aiChatControl, EVENTS.fullscreenChange, info);
+        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls2.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS.fullscreenChange, info);
         if (theme.zoomUtil) {
             if ([
                 0,
@@ -7614,8 +7669,10 @@ var Services = /*#__PURE__*/ function() {
         }
     });
     theme == null ? void 0 : theme.on(EVENTS.orientationChange, function(angle) {
-        var _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls;
+        var _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls, _theme_controls_aiChatControl_emit, _theme_controls_aiChatControl, _theme_controls1, _theme_controls_recListControl_emit, _theme_controls_recListControl, _theme_controls2;
         (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl = _theme_controls.broadcastControl) == null ? void 0 : (_theme_controls_broadcastControl_emit = _theme_controls_broadcastControl.emit) == null ? void 0 : _theme_controls_broadcastControl_emit.call(_theme_controls_broadcastControl, EVENTS.orientationChange, angle);
+        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_aiChatControl = _theme_controls1.aiChatControl) == null ? void 0 : (_theme_controls_aiChatControl_emit = _theme_controls_aiChatControl.emit) == null ? void 0 : _theme_controls_aiChatControl_emit.call(_theme_controls_aiChatControl, EVENTS.orientationChange, angle);
+        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls2.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS.orientationChange, angle);
         if (theme.zoomUtil) {
             if ([
                 0,
@@ -9239,6 +9296,10 @@ function _set_prototype_of$l(o, p) {
     };
     return _set_prototype_of$l(o, p);
 }
+function _type_of$b(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 /**
  * 云台控件
  * @category Control
@@ -9304,13 +9365,28 @@ function _set_prototype_of$l(o, p) {
         }));
     };
     _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$b(options)) !== 'object') return;
+        Control.prototype.updateOptions.call(this, options);
+        this._options = _extends$l({}, this._options, options);
+        // 只把底层云台认识的服务配置透传下去，避免把 urlInfo / props 等主题字段写进面板配置
+        var next = {};
+        [
+            'accessToken',
+            'channelNo',
+            'deviceSerial',
+            'token',
+            'env'
+        ].forEach(function(key) {
+            if (key in options) next[key] = options[key];
+        });
         if (this._ptzControl) {
-            this._ptzControl.updateOptions(options);
+            this._ptzControl.updateOptions(next);
         }
         if (this._ptzControl1) {
             // 修复：此前误写成 this._ptzControl，移动端扩展区域的云台拿不到新凭据，
             // 换 accessToken 或切设备后移动端云台会继续用旧值请求
-            this._ptzControl1.updateOptions(options);
+            this._ptzControl1.updateOptions(next);
         }
     };
     _proto._onSpeedChange = function _onSpeedChange(speed) {
@@ -9997,8 +10073,12 @@ function _ts_generator$6(thisArg, body) {
         };
     }
 }
-/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT = '60%';
-/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH = '50%';
+function _type_of$a(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
+/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT$2 = '60%';
+/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH$2 = '50%';
 /**
  * 沿原型链找到 Drawer 的 `updateOptions`（第一个不是 Broadcast 自身的实现），按布局重建面板 DOM。
  * Drawer 重建后保持开合状态，内容节点原样挂回，不影响面板内的语音列表与录音状态。
@@ -10072,6 +10152,35 @@ function _ts_generator$6(thisArg, body) {
     }
     var _proto = Broadcast.prototype;
     /**
+   * 更新控件配置：播放地址 / 鉴权变化后更新面板的设备与鉴权信息
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$a(options)) !== 'object') return;
+        Control.prototype.updateOptions.call(this, options);
+        this._options = _extends$i({}, this._options, options);
+        if (options.sdkType !== undefined) {
+            if (options.sdkType === 'base') {
+                this.$container.style.removeProperty('display');
+            } else {
+                this.$container.style.display = 'none';
+            }
+        }
+        if (!this._panel) return;
+        var panelPatch = {};
+        [
+            'accessToken',
+            'token',
+            'channelNo',
+            'deviceSerial',
+            'env'
+        ].forEach(function(key) {
+            if (key in options) panelPatch[key] = options[key];
+        });
+        if (Object.keys(panelPatch).length) {
+            this._panel.updateOptions(panelPatch);
+        }
+    };
+    /**
    * 按当前端与全屏状态计算面板布局
    */ _proto._resolveLayout = function _resolveLayout() {
         var rootContainer = this._options.rootContainer || document.body;
@@ -10082,12 +10191,12 @@ function _ts_generator$6(thisArg, body) {
         if (this._isCurrentFullscreen) return {
             container: rootContainer,
             placement: 'right',
-            width: MOBILE_FULLSCREEN_PANEL_WIDTH
+            width: MOBILE_FULLSCREEN_PANEL_WIDTH$2
         };
         return {
             container: document.body,
             placement: 'bottom',
-            height: MOBILE_PANEL_HEIGHT
+            height: MOBILE_PANEL_HEIGHT$2
         };
     };
     /**
@@ -10411,7 +10520,15 @@ function _ts_generator$5(thisArg, body) {
         };
     }
 }
+function _type_of$9(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 /** 面板未拿到 `env.domain` 时的默认开放平台地址，与主题 services 默认值保持一致 */ var DEFAULT_BASE_URL = 'https://open.ys7.com';
+/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT$1 = '60%';
+/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH$1 = '50%';
+/** 面板默认尺寸，与 `@ezuikit/control-aichat` 保持一致 */ var DEFAULT_PANEL_WIDTH$1 = 375;
+var DEFAULT_PANEL_HEIGHT$1 = 512;
 /**
  * 面板自身的事件 → 控件事件
  *
@@ -10449,7 +10566,6 @@ function _ts_generator$5(thisArg, body) {
  * 主题已接管的 `container` / `language` / `isMobile` / 鉴权字段仍允许覆盖（与 SDK 旧行为一致），
  * 因此一并列出。
  */ var PANEL_OPTION_KEYS = [
-    'container',
     'language',
     'isMobile',
     'deviceSerial',
@@ -10459,8 +10575,7 @@ function _ts_generator$5(thisArg, body) {
     'initialMessages',
     'suggestedQueries',
     'isAICloudEnabled',
-    'onUpgradeService',
-    'embed'
+    'onUpgradeService'
 ];
 /**
  * AI 对话框控件
@@ -10479,11 +10594,12 @@ function _ts_generator$5(thisArg, body) {
     _inherits$h(AIChat, Control);
     function AIChat(options) {
         var _this;
+        var _options_props;
         _this = Control.call(this, _extends$h({}, options, {
             tagName: 'span',
             controlType: 'button',
             classNameSuffix: 'aichat'
-        })) || this, /** AI 对话面板，首次打开时才创建 */ _this._panel = null, /** SDK 下发的面板配置，创建时合并，创建后直接同步给面板 */ _this._panelOptions = {}, /** 开合由控件自身驱动期间不回派事件，避免事件回环 */ _this._syncing = false;
+        })) || this, /** AI 对话面板，首次打开时才创建 */ _this._panel = null, /** SDK 下发的面板配置，创建时合并，创建后直接同步给面板 */ _this._panelOptions = {}, /** 开合由控件自身驱动期间不回派事件，避免事件回环 */ _this._syncing = false, /** 播放器窗口是否全屏（移动端为模拟全屏，窗口旋转横屏） */ _this._isCurrentFullscreen = false, /** 面板当前应用的布局，用来判断全屏 / 旋转后是否需要重建 */ _this._layout = null;
         _this._options = options;
         _this._render();
         // 外部（SDK）同步面板状态：打开 / 关闭面板，不再向外派发
@@ -10492,6 +10608,16 @@ function _ts_generator$5(thisArg, body) {
             _this._togglePanel(active);
             _this.active = active;
             _this._render();
+        });
+        // 移动端全屏或旋转：重置面板的挂载节点和位置
+        // 移动端非全屏挂 body、底部弹出；全屏挂播放器窗口、右侧弹出（PC 始终挂播放器窗口、右侧弹出）
+        _this._isCurrentFullscreen = !!((_options_props = options.props) == null ? void 0 : _options_props.isCurrentFullscreen);
+        _this.on(EVENTS.fullscreenChange, function(info) {
+            _this._isCurrentFullscreen = !!(info == null ? void 0 : info.isCurrentFullscreen);
+            _this._syncPanelLayout();
+        });
+        _this.on(EVENTS.orientationChange, function() {
+            return _this._syncPanelLayout();
         });
         _this._updateVisible();
         return _this;
@@ -10523,12 +10649,30 @@ function _ts_generator$5(thisArg, body) {
         (_this__panel = this._panel) == null ? void 0 : (_this__panel_updateOptions = _this__panel.updateOptions) == null ? void 0 : _this__panel_updateOptions.call(_this__panel, options);
     };
     /**
-   * 更新控件配置：播放地址变化后重新判断按钮显示条件
+   * 更新控件配置：播放地址 / 鉴权信息变化后重新判断按钮显示条件，
+   * 并在面板已创建时同步设备与鉴权配置
    * @param options 控件配置增量
    */ _proto.updateOptions = function updateOptions(options) {
         if (options === void 0) options = {};
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$9(options)) !== 'object') return;
         this._options = _extends$h({}, this._options, options);
+        Control.prototype.updateOptions.call(this, options);
         this._updateVisible();
+        this._syncPanelServiceOptions(options);
+    };
+    /**
+   * 把运行期变化的设备 / 鉴权配置同步给已创建的面板
+   */ _proto._syncPanelServiceOptions = function _syncPanelServiceOptions(options) {
+        var _source_env;
+        var panel = this._panel;
+        if (!panel) return;
+        var patch = {};
+        var source = options;
+        if ('accessToken' in source) patch.accessToken = source.accessToken;
+        if ('deviceSerial' in source) patch.deviceSerial = source.deviceSerial;
+        if ('channelNo' in source) patch.channelNo = source.channelNo;
+        if ('env' in source) patch.baseURL = ((_source_env = source.env) == null ? void 0 : _source_env.domain) || DEFAULT_BASE_URL;
+        if (Object.keys(patch).length) panel.updateOptions == null ? void 0 : panel.updateOptions.call(panel, patch);
     };
     /**
    * 面板是否需要显示：云存储回放（不含云录制）+ 基线 SDK
@@ -10554,12 +10698,80 @@ function _ts_generator$5(thisArg, body) {
         }, {});
     };
     /**
+   * 按当前端与全屏状态计算面板布局
+   *
+   * 与 Broadcast 保持一致：
+   * - PC：挂播放器窗口，右侧弹出
+   * - 移动端非全屏：挂 body，底部弹出，高度 60%
+   * - 移动端全屏：挂播放器窗口（已横屏），右侧弹出，宽度 50%
+   */ _proto._resolveLayout = function _resolveLayout() {
+        var rootContainer = this._options.rootContainer || document.body;
+        if (!Utils.isMobile) return {
+            container: rootContainer,
+            placement: 'right',
+            width: DEFAULT_PANEL_WIDTH$1,
+            height: DEFAULT_PANEL_HEIGHT$1
+        };
+        if (this._isCurrentFullscreen) return {
+            container: rootContainer,
+            placement: 'right',
+            width: MOBILE_FULLSCREEN_PANEL_WIDTH$1,
+            height: DEFAULT_PANEL_HEIGHT$1
+        };
+        return {
+            container: document.body,
+            placement: 'bottom',
+            width: DEFAULT_PANEL_WIDTH$1,
+            height: MOBILE_PANEL_HEIGHT$1
+        };
+    };
+    /**
+   * 全屏 / 旋转后同步面板布局：挂载节点交给 Drawer 的 `getContainer`（每次打开时解析），
+   * 方向 / 尺寸通过面板的 `updateOptions` 重建 DOM；打开中先关再开，开合不向外派发
+   */ _proto._syncPanelLayout = function _syncPanelLayout() {
+        var panel = this._panel;
+        if (!panel) return; // 面板首次打开时才创建，创建时会按当前布局应用
+        var layout = this._resolveLayout();
+        var prev = this._layout;
+        if (prev && prev.container === layout.container && prev.placement === layout.placement && prev.width === layout.width && prev.height === layout.height) return;
+        var wasOpen = panel.isOpen;
+        this._syncing = true;
+        try {
+            if (wasOpen) panel.close();
+            this._applyLayout(panel, layout);
+            if (wasOpen) panel.open();
+        } finally{
+            this._syncing = false;
+        }
+    };
+    /**
+   * 应用布局（不处理开合）
+   */ _proto._applyLayout = function _applyLayout(panel, layout) {
+        var _this = this;
+        var drawer = panel._drawer;
+        if (drawer) {
+            drawer.options.getContainer = function() {
+                return _this._resolveLayout().container;
+            };
+        }
+        var changed = {};
+        if (panel.options.drawerPlacement !== layout.placement) changed.drawerPlacement = layout.placement;
+        if (panel.options.drawerWidth !== layout.width) changed.drawerWidth = layout.width;
+        if (panel.options.drawerHeight !== layout.height) changed.drawerHeight = layout.height;
+        if (Object.keys(changed).length) panel.updateOptions(changed);
+        this._layout = layout;
+    };
+    /**
    * 组装面板配置：主题默认值 → `aiChatOptions` 覆盖 → SDK 下发（优先级最高）
-   */ _proto._buildPanelOptions = function _buildPanelOptions() {
+   */ _proto._buildPanelOptions = function _buildPanelOptions(layout) {
+        if (layout === void 0) layout = this._resolveLayout();
         var _options_env;
         var options = this._options;
         var defaults = {
-            container: options.rootContainer || document.body,
+            container: layout.container,
+            drawerPlacement: layout.placement,
+            drawerWidth: layout.width,
+            drawerHeight: layout.height,
             language: options.language === 'en' ? 'en' : 'zh',
             isMobile: Utils.isMobile,
             deviceSerial: options.deviceSerial,
@@ -10570,7 +10782,12 @@ function _ts_generator$5(thisArg, body) {
         };
         return _extends$h({}, defaults, this._pickPanelOptions(), this._panelOptions, {
             // 面板回调签名是 `() => void`，SDK 传入的是 `(data) => void`，运行时兼容
-            onUpgradeService: this._panelOptions.onUpgradeService
+            onUpgradeService: this._panelOptions.onUpgradeService,
+            // 位置与尺寸由主题按端 / 全屏状态统一管理，与 Broadcast 保持一致
+            container: layout.container,
+            drawerPlacement: layout.placement,
+            drawerWidth: layout.width,
+            drawerHeight: layout.height
         });
     };
     /**
@@ -10578,20 +10795,23 @@ function _ts_generator$5(thisArg, body) {
    */ _proto._getPanel = function _getPanel() {
         var _this = this;
         if (this._panel) return this._panel;
-        var panel = new AIChatPanel(this._buildPanelOptions());
+        var layout = this._resolveLayout();
+        var panel = new AIChatPanel(this._buildPanelOptions(layout));
         this._panel = panel;
+        // 初始挂载节点按当前布局；之后每次打开由 getContainer 解析（全屏 / 旋转后会变）
+        this._applyLayout(panel, layout);
         PANEL_FORWARD_EVENTS.forEach(function(param) {
             var from = param[0], to = param[1];
-            panel.eventEmitter.on(from, function(data) {
+            panel.on(from, function(data) {
                 return _this.emit(to, data);
             });
         });
         // 面板内部开合（关闭按钮 / 业务调用面板方法）→ 同步按钮状态；
         // 控件自身驱动的开合处于 `_syncing` 中，不再向外派发
-        panel.eventEmitter.on('open', function() {
+        panel.on('open', function() {
             return _this._setActive(true);
         });
-        panel.eventEmitter.on('close', function() {
+        panel.on('close', function() {
             return _this._setActive(false);
         });
         return panel;
@@ -10720,6 +10940,10 @@ function _set_prototype_of$g(o, p) {
     };
     return _set_prototype_of$g(o, p);
 }
+function _type_of$8(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 /**
  * 直播按钮控件
  *
@@ -10753,6 +10977,20 @@ function _set_prototype_of$g(o, p) {
    */ _proto._syncActiveByUrlInfo = function _syncActiveByUrlInfo(urlInfo) {
         var shouldBeActive = !!(urlInfo && urlInfo.type === 'live');
         this.active = shouldBeActive;
+    };
+    /**
+   * 更新控件配置：播放地址变化后重新同步激活状态
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        var _options_urlInfo;
+        var _options_props;
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$8(options)) !== 'object') return;
+        Control.prototype.updateOptions.call(this, options);
+        this._options = _extends$g({}, this._options, options);
+        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : (_options_props = options.props) == null ? void 0 : _options_props.urlInfo;
+        if (urlInfo !== undefined) {
+            this._syncActiveByUrlInfo(urlInfo);
+        }
     };
     _proto._render = function _render() {
         var _this_locale;
@@ -10811,6 +11049,10 @@ function _set_prototype_of$f(o, p) {
     };
     return _set_prototype_of$f(o, p);
 }
+function _type_of$7(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 /** 判定「贴近边缘」的安全距离（CSS px），弹窗右边缘与播放器右侧的间距小于它就换对齐方式 */ var REC_DROPDOWN_EDGE_GAP = 10;
 /**
  * 回放下拉控件
@@ -10864,8 +11106,33 @@ function _set_prototype_of$f(o, p) {
             this._activeOption(this._recType);
             this._syncRootClass(this._recType);
         } else {
+            var // 非回放地址时清除旧的高亮，避免切换到直播后仍残留上次回放类型的选中态
+            _this__picker_$body, _this__picker;
             this.active = false;
             this._syncRootClass('');
+            (_this__picker = this._picker) == null ? void 0 : (_this__picker_$body = _this__picker.$body) == null ? void 0 : _this__picker_$body.querySelectorAll("." + PREFIX_CLASS + "-rec-dropdown-item").forEach(function(item) {
+                item.classList.remove("" + PREFIX_CLASS + "-active");
+            });
+        }
+    };
+    /**
+   * 更新控件配置：播放地址变化后重新同步激活状态与当前回放类型
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        var _options_urlInfo, _options_playType;
+        var _options_props, _options_props1;
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$7(options)) !== 'object') return;
+        Control.prototype.updateOptions.call(this, options);
+        this._options = Object.assign({}, this._options, options);
+        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : (_options_props = options.props) == null ? void 0 : _options_props.urlInfo;
+        if (urlInfo !== undefined) {
+            this._syncActiveByUrlInfo(urlInfo);
+            return;
+        }
+        var playType = (_options_playType = options.playType) != null ? _options_playType : (_options_props1 = options.props) == null ? void 0 : _options_props1.playType;
+        if (playType) {
+            this._recType = playType;
+            this._activeOption(this._recType);
         }
     };
     /**
@@ -11041,6 +11308,14 @@ function _set_prototype_of$e(o, p) {
     };
     return _set_prototype_of$e(o, p);
 }
+function _type_of$6(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
+/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT = '60%';
+/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH = '50%';
+/** 面板默认尺寸，与 `@ezuikit/control-rec-list-modal` 保持一致 */ var DEFAULT_PANEL_WIDTH = 260;
+var DEFAULT_PANEL_HEIGHT = 490;
 /**
  * 录像列表按钮控件
  *
@@ -11051,20 +11326,28 @@ function _set_prototype_of$e(o, p) {
     _inherits$e(RecList, Control);
     function RecList(options) {
         var _this;
-        var _this__options_props, _this__options, _this_locale;
+        var _this__options_props, _this__options, _options_props, _this_locale;
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
         _this = Control.call(this, _extends$e({}, options, {
             tagName: 'span',
             controlType: 'button',
             classNameSuffix: 'rec-list'
-        })) || this, _this._panelOpen = false, _this.records = [];
+        })) || this, _this._panelOpen = false, _this.records = [], /** 布局同步（关 / 开面板）期间不向外派发事件、不回调业务 onClose */ _this._syncing = false, /** 播放器窗口是否全屏（移动端为模拟全屏，窗口旋转横屏） */ _this._isCurrentFullscreen = false;
         _this._options = options;
         _this.records = ((_this__options = _this._options) == null ? void 0 : (_this__options_props = _this__options.props) == null ? void 0 : _this__options_props.recordList) || [];
         _this._render();
-        _this._modal = new RecListModal(_this._options.rootContainer, _extends$e({
+        _this._isCurrentFullscreen = !!((_options_props = options.props) == null ? void 0 : _options_props.isCurrentFullscreen);
+        _this._layout = _this._resolveLayout();
+        _this._modal = new RecListModal(_this._layout.container, _extends$e({
             showMask: false,
             title: (_this_locale = _this.locale) == null ? void 0 : _this_locale.BTN_REC_LIST_TITLE
         }, options, {
+            placement: _this._layout.placement,
+            width: _this._layout.width,
+            height: _this._layout.height,
+            getContainer: function getContainer() {
+                return _this._resolveLayout().container;
+            },
             showEventFilter: false,
             showCardTypeIcon: false,
             sections: [],
@@ -11073,12 +11356,22 @@ function _set_prototype_of$e(o, p) {
             },
             onClose: function onClose() {
                 var _this__options_onClose, _this__options;
+                if (_this._syncing) return;
                 _this._panelOpen = false;
                 _this.active = false;
                 _this.emit(EVENTS.control.recListChange, false);
                 (_this__options = _this._options) == null ? void 0 : (_this__options_onClose = _this__options.onClose) == null ? void 0 : _this__options_onClose.call(_this__options);
             }
         }));
+        // 移动端全屏或旋转：重置面板的挂载节点和位置
+        // 移动端非全屏挂 body、底部弹出；全屏挂播放器窗口、右侧弹出（PC 始终挂播放器窗口、右侧弹出）
+        _this.on(EVENTS.fullscreenChange, function(info) {
+            _this._isCurrentFullscreen = !!(info == null ? void 0 : info.isCurrentFullscreen);
+            _this._syncPanelLayout();
+        });
+        _this.on(EVENTS.orientationChange, function() {
+            return _this._syncPanelLayout();
+        });
         _this.on(EVENTS.setAllDayRecTimes, function(records) {
             var _this__options_props_urlInfo, _this__options_props, _this__options, // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
             _this__modal;
@@ -11105,16 +11398,11 @@ function _set_prototype_of$e(o, p) {
         });
         _this.on('TimeLine.onSectionIconClick', function(result) {
             var // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-            _this__modal, // this._modal?.showEventFilter(false);
-            // this._options.rootContainer
-            _this__modal1, _this__modal2;
+            _this__modal;
             var list = _this.records.slice(result.index || 0, result.index + result.count);
-            var $rootContainer = _this._options.rootContainer;
-            var width = $rootContainer.clientWidth;
-            var rect = $rootContainer.getBoundingClientRect();
             (_this__modal = _this._modal) == null ? void 0 : _this__modal.setSections(list);
-            (_this__modal1 = _this._modal) == null ? void 0 : _this__modal1.open();
-            (_this__modal2 = _this._modal) == null ? void 0 : _this__modal2.setPosition(width + rect.x, rect.y);
+            // this._modal?.showEventFilter(false);
+            if (_this._modal) _this._modal.open = true;
         });
         _this.on(EVENTS.recListChange, function(open) {
             _this._panelOpen = open;
@@ -11123,6 +11411,86 @@ function _set_prototype_of$e(o, p) {
         return _this;
     }
     var _proto = RecList.prototype;
+    /**
+   * 更新控件配置：播放地址变化后更新 `props.urlInfo`（后续片段封面拼接新的 decodekey）
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        var _options_props;
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$6(options)) !== 'object') return;
+        Control.prototype.updateOptions.call(this, options);
+        var next = _extends$e({}, this._options, options);
+        if (options.props) {
+            next.props = _extends$e({}, this._options.props || {}, options.props);
+        }
+        if (options.urlInfo !== undefined && !((_options_props = options.props) == null ? void 0 : _options_props.urlInfo)) {
+            var props = _extends$e({}, next.props || {}, {
+                urlInfo: options.urlInfo
+            });
+            next.props = props;
+        }
+        this._options = next;
+    };
+    /**
+   * 按当前端与全屏状态计算面板布局
+   *
+   * 与 Broadcast 保持一致：
+   * - PC：挂播放器窗口，右侧弹出
+   * - 移动端非全屏：挂 body，底部弹出，高度 60%
+   * - 移动端全屏：挂播放器窗口（已横屏），右侧弹出，宽度 50%
+   */ _proto._resolveLayout = function _resolveLayout() {
+        var rootContainer = this._options.rootContainer || document.body;
+        if (!Utils.isMobile) return {
+            container: rootContainer,
+            placement: 'right',
+            width: DEFAULT_PANEL_WIDTH,
+            height: DEFAULT_PANEL_HEIGHT
+        };
+        if (this._isCurrentFullscreen) return {
+            container: rootContainer,
+            placement: 'right',
+            width: MOBILE_FULLSCREEN_PANEL_WIDTH,
+            height: DEFAULT_PANEL_HEIGHT
+        };
+        return {
+            container: document.body,
+            placement: 'bottom',
+            width: DEFAULT_PANEL_WIDTH,
+            height: MOBILE_PANEL_HEIGHT
+        };
+    };
+    /**
+   * 全屏 / 旋转后同步面板布局：挂载节点交给 Drawer 的 `getContainer`（每次打开时解析），
+   * 方向 / 尺寸通过 `updateOptions` 重建 DOM；打开中先关再开，开合不向外派发
+   */ _proto._syncPanelLayout = function _syncPanelLayout() {
+        var modal = this._modal;
+        if (!modal) return;
+        var layout = this._resolveLayout();
+        var prev = this._layout;
+        if (prev && prev.container === layout.container && prev.placement === layout.placement && prev.width === layout.width && prev.height === layout.height) return;
+        var wasOpen = modal.open;
+        this._syncing = true;
+        try {
+            if (wasOpen) modal.open = false;
+            this._applyLayout(modal, layout);
+            if (wasOpen) modal.open = true;
+        } finally{
+            this._syncing = false;
+        }
+    };
+    /**
+   * 应用布局（不处理开合）
+   */ _proto._applyLayout = function _applyLayout(modal, layout) {
+        var _this = this;
+        modal.options.getContainer = function() {
+            return _this._resolveLayout().container;
+        };
+        var changed = {};
+        if (modal.options.placement !== layout.placement) changed.placement = layout.placement;
+        if (modal.options.width !== layout.width) changed.width = layout.width;
+        if (modal.options.height !== layout.height) changed.height = layout.height;
+        if (Object.keys(changed).length) modal.updateOptions(changed);
+        this._layout = layout;
+    };
     _proto._render = function _render() {
         var _this_locale;
         this.$container.innerHTML = IconComponents.recList({
@@ -11149,18 +11517,12 @@ function _set_prototype_of$e(o, p) {
         this.active = this._panelOpen;
         if (this.active) {
             var // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-            _this__modal, // this._modal?.showEventFilter(this._options.showEventFilter ?? true);
-            // this._options.rootContainer
-            _this__modal1, _this__modal2;
-            var $rootContainer = this._options.rootContainer;
-            var width = $rootContainer.clientWidth;
-            var rect = $rootContainer.getBoundingClientRect();
+            _this__modal;
             (_this__modal = this._modal) == null ? void 0 : _this__modal.setSections(this.records);
-            (_this__modal1 = this._modal) == null ? void 0 : _this__modal1.open();
-            (_this__modal2 = this._modal) == null ? void 0 : _this__modal2.setPosition(width + rect.x, rect.y);
+            // this._modal?.showEventFilter(this._options.showEventFilter ?? true);
+            if (this._modal) this._modal.open = true;
         } else {
-            var _this__modal3;
-            (_this__modal3 = this._modal) == null ? void 0 : _this__modal3.close();
+            if (this._modal) this._modal.open = false;
         }
         this.emit(EVENTS.control.recListChange, this._panelOpen);
     };
@@ -11299,6 +11661,10 @@ function _set_prototype_of$c(o, p) {
     };
     return _set_prototype_of$c(o, p);
 }
+function _type_of$5(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 var SELECT_DEFAULT_OPTIONS = {
     fieldNames: {
         label: 'label',
@@ -11420,11 +11786,20 @@ var SELECT_DEFAULT_OPTIONS = {
     }
     var _proto = Select.prototype;
     /**
-   * 更新选项列表
-   * @param list - 选项列表
-   */ _proto.updateOptions = function updateOptions(list) {
+   * 更新选项列表或控件配置
+   * @param options - 选项列表；传入普通对象时按控件配置增量合并（主题运行期遍历更新时会传入）
+   */ _proto.updateOptions = function updateOptions(options) {
         var _this = this;
-        if (list === void 0) list = [];
+        if (options === void 0) options = [];
+        if (!Array.isArray(options)) {
+            if (options && (typeof options === "undefined" ? "undefined" : _type_of$5(options)) === 'object') {
+                var next = _extends$c({}, this._options, options);
+                this._options = next;
+                Control.prototype.updateOptions.call(this, options);
+            }
+            return;
+        }
+        var list = options;
         if ((list == null ? void 0 : list.length) > 0 && this._picker) {
             var _ref, _ref1;
             var _this__options_fieldNames, _this__options_fieldNames1, _this_locale, _this__picker;
@@ -11602,7 +11977,7 @@ function _set_prototype_of$b(o, p) {
     };
     return _set_prototype_of$b(o, p);
 }
-function _type_of$1(obj) {
+function _type_of$4(obj) {
     "@swc/helpers - typeof";
     return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 }
@@ -11701,7 +12076,7 @@ function __filter(list, locale) {
             Select.prototype.updateOptions.call(_assert_this_initialized$2(_this), __filter(list || [], _this.locale));
         });
         _this.on(EVENTS.currentVideoLevel, function(item, realLevel) {
-            var l = (typeof item === "undefined" ? "undefined" : _type_of$1(item)) === 'object' ? item.level : item;
+            var l = (typeof item === "undefined" ? "undefined" : _type_of$4(item)) === 'object' ? item.level : item;
             _this._level = realLevel + '';
             if (l === 'auto') {
                 var _options_locales_options_language;
@@ -11768,6 +12143,10 @@ function _set_prototype_of$a(o, p) {
     };
     return _set_prototype_of$a(o, p);
 }
+function _type_of$3(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 // 支持的倍速列表, 需要是 2 的指数，不能小于 0.5， 最大 16 倍
 var SUPPORT_SPEED = [
     0.5,
@@ -11833,18 +12212,42 @@ var SPEED_DEFAULT_OPTIONS = {
             cloudRec: options.cloudRec,
             cloudRecord: options.cloudRecord
         };
-        var url = options.props.url;
-        _this._updateSpeedList(options.props.playType, url);
+        _this._speedUrl = options.props.url;
+        _this._speedPlayType = options.props.playType;
+        _this._updateSpeedList(_this._speedPlayType, _this._speedUrl);
         _this.on(EVENTS.speedChange, function(speed) {
             if (_this.value !== speed + '') _this.value = speed + '';
         });
         _this.on(EVENTS.control.recTypeChange, function(type) {
             // 切换回放类型后当前倍速可能不在新列表里，需要回落到列表内的档位
-            _this._updateSpeedList(type, url, true);
+            _this._speedPlayType = type;
+            _this._updateSpeedList(type, _this._speedUrl, true);
         });
         return _this;
     }
     var _proto = Speed.prototype;
+    /**
+   * 更新控件配置：播放地址 / 回放类型变化后重算倍速列表
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = [];
+        var _options_url, _options_playType;
+        if (Array.isArray(options)) {
+            Select.prototype.updateOptions.call(this, options);
+            return;
+        }
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$3(options)) !== 'object') return;
+        Select.prototype.updateOptions.call(this, options);
+        var props = options.props || {};
+        var nextUrl = (_options_url = options.url) != null ? _options_url : props.url;
+        var nextPlayType = (_options_playType = options.playType) != null ? _options_playType : props.playType;
+        var urlChanged = nextUrl !== undefined && nextUrl !== this._speedUrl;
+        var playTypeChanged = nextPlayType !== undefined && nextPlayType !== this._speedPlayType;
+        if (nextUrl !== undefined) this._speedUrl = nextUrl;
+        if (nextPlayType !== undefined) this._speedPlayType = nextPlayType;
+        if (urlChanged || playTypeChanged) {
+            this._updateSpeedList(this._speedPlayType, this._speedUrl, true);
+        }
+    };
     /**
    * 按回放类型重算倍速列表
    * @param type 回放类型
@@ -11963,6 +12366,10 @@ function _set_prototype_of$9(o, p) {
     };
     return _set_prototype_of$9(o, p);
 }
+function _type_of$2(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 /** 默认的码流顺序 */ var DEFAULT_STREAM_TYPES = [
     {
         streamTypeIn: 1
@@ -12075,6 +12482,33 @@ function isStreamTypeIn(value) {
             this.value = streamTypeIn + '';
         }
         this._updateVisible();
+    };
+    /**
+   * 更新控件配置：播放地址变化后同步显隐与当前码流
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = [];
+        var _options_urlInfo, _ref, _options_playType;
+        if (Array.isArray(options)) {
+            Select.prototype.updateOptions.call(this, options);
+            return;
+        }
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$2(options)) !== 'object') return;
+        Select.prototype.updateOptions.call(this, options);
+        var props = options.props || {};
+        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : props.urlInfo;
+        var streamTypeIn = +((_ref = urlInfo == null ? void 0 : urlInfo.streamTypeIn) != null ? _ref : 0);
+        var validStreamTypeIn = isStreamTypeIn(streamTypeIn) ? streamTypeIn : undefined;
+        if (typeof props.supportLocalRecordStreamType === 'boolean') {
+            this.setSupported(props.supportLocalRecordStreamType, validStreamTypeIn);
+        } else if (validStreamTypeIn !== undefined && this.list.some(function(item) {
+            return item.value + '' === validStreamTypeIn + '';
+        }) && this.value !== validStreamTypeIn + '') {
+            this.value = validStreamTypeIn + '';
+        }
+        var playType = (_options_playType = options.playType) != null ? _options_playType : props.playType;
+        if (playType !== undefined) {
+            this.syncByRecType(playType);
+        }
     };
     /**
    * 按回放类型更新显隐：只有本地回放（`rec`）才有主、子码流，直播、云存储、云录制下隐藏。
@@ -12925,6 +13359,10 @@ function _set_prototype_of$4(o, p) {
     };
     return _set_prototype_of$4(o, p);
 }
+function _type_of$1(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
 /**
  * 展示设备序列号控件
  * @category Control
@@ -12951,6 +13389,22 @@ function _set_prototype_of$4(o, p) {
         var urlInfo = (_this___options_props = this.__options.props) == null ? void 0 : _this___options_props.urlInfo;
         $span.textContent = this._splicingString(this.__options.deviceName, urlInfo == null ? void 0 : urlInfo.deviceSerial);
         this.$container.replaceChildren($span);
+    };
+    /**
+   * 更新控件配置：播放地址变化后按新的 deviceSerial 重新渲染
+   */ _proto.updateOptions = function updateOptions(options) {
+        if (options === void 0) options = {};
+        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$1(options)) !== 'object') return;
+        Control.prototype.updateOptions.call(this, options);
+        if (options.urlInfo !== undefined && !options.props) {
+            var props = _extends$4({}, this.__options.props || {}, {
+                urlInfo: options.urlInfo
+            });
+            this.__options.props = props;
+        }
+        if (options.props || options.urlInfo !== undefined || options.deviceName !== undefined) {
+            this._render();
+        }
     };
     /**
    * 更新设备序列号
@@ -13584,7 +14038,35 @@ var AUTH_KEY = [
     theme.emit(EVENTS.control.unsupportedPlayType, iconId, playType, supported);
 }
 /**
- * 渲染控件
+ * 构建传给控件的播放器状态快照
+ *
+ * `_renderTheme` 创建控件时使用；运行期配置变化（`_updateControlsOptions`）也会重新生成一份，
+ * 让 `props` 相关的控件拿到最新的 `url` / `urlInfo` / `playType` 等状态。
+ */ function _getThemeProps(theme, overrides) {
+    if (overrides === void 0) overrides = {};
+    var props = THEME_PROPS.reduce(function(acc, cur) {
+        if (cur === 'url') {
+            acc[cur] = theme.url || theme.options.url || '';
+        } else {
+            acc[cur] = theme[cur];
+        }
+        return acc;
+    }, {});
+    // 由于 resize 改变有延时（节流）， 第一次渲染时， 宽度高度可能为 0， 需要手动设置一下
+    if (props.width === 0) {
+        var _ref;
+        var _theme_$container;
+        props.width = Math.floor((_ref = (_theme_$container = theme.$container) == null ? void 0 : _theme_$container.clientWidth) != null ? _ref : 0);
+    }
+    if (props.height === 0) {
+        var _ref1;
+        var _theme_$container1;
+        props.height = Math.floor((_ref1 = (_theme_$container1 = theme.$container) == null ? void 0 : _theme_$container1.clientHeight) != null ? _ref1 : 0);
+    }
+    return _extends$2({}, props, overrides);
+}
+/**
+ * 渲染主题
  * @param $container - 控件渲染节点
  * @param btnList - 控件按钮列表
  */ // prettier-ignore
@@ -13745,21 +14227,7 @@ function _renderTheme(theme, data) {
                         theme.setPoster(filterThemeData.poster);
                     }
                     if (!theme._playing) (_theme_posterControl = theme.posterControl) == null ? void 0 : _theme_posterControl.show();
-                    props = THEME_PROPS.reduce(function(acc, cur) {
-                        if (cur === 'url') {
-                            acc[cur] = theme.options.url;
-                        } else {
-                            acc[cur] = theme[cur];
-                        }
-                        return acc;
-                    }, {});
-                    // 由于 resize 改变有延时（节流）， 第一次渲染时， 宽度高度可能为 0， 需要手动设置一下
-                    if (props.width === 0) {
-                        props.width = Math.floor(theme.$container.clientWidth);
-                    }
-                    if (props.height === 0) {
-                        props.height = Math.floor(theme.$container.clientHeight);
-                    }
+                    props = _getThemeProps(theme);
                     if (filterThemeData.header) {
                         theme._header = new Header({
                             getPopupContainer: function getPopupContainer() {
@@ -16587,6 +17055,26 @@ var THEME_DEFAULT_OPTIONS = {
     }
     var _proto = Theme.prototype;
     /**
+   * 根据播放地址解析当前播放类型
+   */ _proto._resolvePlayType = function _resolvePlayType(url) {
+        var target = url || '';
+        var urlInfo = target ? parseEzopenUrl(target) : {};
+        if (isEzvizPlaybackUrl(target)) {
+            var _urlInfo_searchParams;
+            if ((urlInfo == null ? void 0 : urlInfo.recType) === 'cloud' && (urlInfo == null ? void 0 : (_urlInfo_searchParams = urlInfo.searchParams) == null ? void 0 : _urlInfo_searchParams.busType) === '7') {
+                // 标准流不支持云录制
+                return 'cloudRecord';
+            } else if ((urlInfo == null ? void 0 : urlInfo.recType) === 'cloud') {
+                return 'cloudRec';
+            } else {
+                return 'rec';
+            }
+        } else if (isEzvizLiveUrl(target)) {
+            return 'live';
+        }
+        return '';
+    };
+    /**
    * 重新调整播放器窗口大小
    *
    * Adjust the player window size
@@ -17480,10 +17968,16 @@ var THEME_DEFAULT_OPTIONS = {
    * @since 3.2.0
    */ _proto.setSpaceId = function setSpaceId(spaceId) {
         var _this_urlInfo_searchParams;
+        var prevUrl = this._url;
         if (this.urlInfo.recType === 'cloud' && ((_this_urlInfo_searchParams = this.urlInfo.searchParams) == null ? void 0 : _this_urlInfo_searchParams.busType) === '7') {
             this._url = this._url.replace(/spaceId=\d+/, "spaceId=" + spaceId);
         }
         this.options.spaceId = spaceId;
+        if (this._url !== prevUrl) {
+            this._updateControlsOptions({
+                url: this._url
+            });
+        }
     };
     /**
    * @deprecated 请使用 {@link setSpaceId}，此别名仅作兼容保留
@@ -18263,6 +18757,47 @@ var THEME_DEFAULT_OPTIONS = {
     _proto._updateServicesOptions = function _updateServicesOptions(options) {
         var _this_services_updateOptions, _this_services;
         (_this_services = this.services) == null ? void 0 : (_this_services_updateOptions = _this_services.updateOptions) == null ? void 0 : _this_services_updateOptions.call(_this_services, options);
+        this._updateControlsOptions(options);
+    };
+    /**
+   * 遍历所有控件并更新配置
+   *
+   * 播放地址、鉴权信息等运行期配置变化后调用：把 `options` 与当前由播放地址派生的
+   * `url` / `urlInfo` / `playType` / `deviceSerial` / `channelNo` 以及最新的 `props` 快照
+   * 组装成增量配置，逐个分发给控件（控件按需覆盖 `updateOptions`）。
+   * @param options 发生变化的配置项（`ServicesOptions` 的字段或控件配置增量）
+   */ _proto._updateControlsOptions = function _updateControlsOptions(options) {
+        if (options === void 0) options = {};
+        var _options_url, _options_urlInfo, _options_playType;
+        var controls = this.controls || {};
+        var url = (_options_url = options.url) != null ? _options_url : this.url;
+        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : url === this.url ? this.urlInfo : url ? parseEzopenUrl(url) : {};
+        var playType = (_options_playType = options.playType) != null ? _options_playType : url === this.url ? this.playType : this._resolvePlayType(url);
+        var parsedInfo = urlInfo;
+        var props = _getThemeProps(this, {
+            url: url,
+            urlInfo: urlInfo,
+            playType: playType
+        });
+        var patch = _extends({}, options, {
+            url: url,
+            urlInfo: urlInfo,
+            playType: playType,
+            deviceSerial: parsedInfo == null ? void 0 : parsedInfo.deviceSerial,
+            channelNo: parsedInfo == null ? void 0 : parsedInfo.channelNo,
+            props: props,
+            sdkType: this.options.sdkType
+        });
+        if (patch.env === undefined && this.options.env !== undefined) {
+            patch.env = this.options.env;
+        }
+        Object.values(controls).forEach(function(control) {
+            if (!control) return;
+            var updateOptions = control.updateOptions;
+            if (typeof updateOptions === 'function') {
+                updateOptions.call(control, _extends({}, patch));
+            }
+        });
     };
     _create_class(Theme, [
         {
@@ -18290,10 +18825,10 @@ var THEME_DEFAULT_OPTIONS = {
                             url = urlObj1.toString();
                         }
                     }
+                    this._url = url;
                     this._updateServicesOptions({
                         url: url
                     });
-                    this._url = url;
                 }
             }
         },
@@ -18334,20 +18869,7 @@ var THEME_DEFAULT_OPTIONS = {
    * theme.playType // 'cloudRec'
    * ```
    */ function get() {
-                if (this.isEzvizPlaybackUrl(this._url)) {
-                    var _this_urlInfo, _this_urlInfo_searchParams, _this_urlInfo1, _this_urlInfo2;
-                    if (((_this_urlInfo = this.urlInfo) == null ? void 0 : _this_urlInfo.recType) === 'cloud' && ((_this_urlInfo1 = this.urlInfo) == null ? void 0 : (_this_urlInfo_searchParams = _this_urlInfo1.searchParams) == null ? void 0 : _this_urlInfo_searchParams.busType) === '7') {
-                        // 标准流不支持云录制
-                        return 'cloudRecord';
-                    } else if (((_this_urlInfo2 = this.urlInfo) == null ? void 0 : _this_urlInfo2.recType) === 'cloud') {
-                        return 'cloudRec';
-                    } else {
-                        return 'rec';
-                    }
-                } else if (this.isEzvizLiveUrl(this._url)) {
-                    return 'live';
-                }
-                return '';
+                return this._resolvePlayType(this._url);
             }
         },
         {
@@ -18959,7 +19481,7 @@ var THEME_DEFAULT_OPTIONS = {
     zh: zh,
     en: en
 };
-/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.12';
+/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.3.0-beta.1';
 /** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 export { CONTROL_INIT_EVENTS, Control, EVENTS, Fullscreen, Loading, Message, Play, Poster, Rec, Theme, Utils, Volume };

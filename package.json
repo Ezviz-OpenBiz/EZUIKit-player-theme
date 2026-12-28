@@ -1,6 +1,6 @@
 {
   "name": "@ezuikit/player-theme",
-  "version": "3.2.2-beta.12",
+  "version": "3.3.0-beta.1",
   "description": "player theme",
   "title": "theme",
   "main": "dist/index.cjs",
@@ -36,10 +36,10 @@
   "dependencies": {
     "@ezuikit/control-date-picker": "2.1.2-beta.1",
     "@ezuikit/control-ptz": "2.0.0-beta.4",
-    "@ezuikit/control-rec-list-modal": "0.0.2",
+    "@ezuikit/control-rec-list-modal": "1.0.0-beta.1",
     "@ezuikit/control-segment-progress": "0.0.1",
     "@ezuikit/control-time-line": "2.1.0",
-    "@ezuikit/control-aichat": "0.1.1-beta.1",
+    "@ezuikit/control-aichat": "1.0.0-beta.1",
     "@ezuikit/control-broadcast": "1.0.0-beta.5",
     "@ezuikit/control-zoom": "1.0.0-beta.4",
     "@ezuikit/utils-i18n": "^2.0.1",

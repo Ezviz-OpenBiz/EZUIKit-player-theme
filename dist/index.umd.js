@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.2.2-beta.12
-* Copyright (c) 2026-12-23 09:38:53 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.3.0-beta.1
+* Copyright (c) 2026-12-28 09:47:07 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 (function (global, factory) {
@@ -363,17 +363,17 @@
 	}
 
 	var eventemitter3Exports = requireEventemitter3();
-	var EventEmitter$1 = /*@__PURE__*/getDefaultExportFromCjs(eventemitter3Exports);
+	var EventEmitter = /*@__PURE__*/getDefaultExportFromCjs(eventemitter3Exports);
 
-	function _extends$K() {
-	    _extends$K = Object.assign || function assign(target) {
+	function _extends$M() {
+	    _extends$M = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$K.apply(this, arguments);
+	    return _extends$M.apply(this, arguments);
 	}
 	/**
 	 * 播放器的类名前缀
@@ -561,7 +561,7 @@
 	 * ```
 	 *
 	 */ // 事件命名不要超过两层
-	var EVENTS$3 = {
+	var EVENTS$1 = {
 	    loading: 'loading',
 	    /** 播放 */ play: 'play',
 	    /** 截图 */ capturePicture: 'capturePicture',
@@ -623,7 +623,7 @@
 	    /** 播放区间播放结束（SDK 层 playbackRange 特性） */ playbackEnd: 'playbackEnd',
 	    /**
 	   * 控件相关
-	   */ control: _extends$K({}, CONTROL_INIT_EVENTS, {
+	   */ control: _extends$M({}, CONTROL_INIT_EVENTS, {
 	        /** 点击播放播放／暂停按钮 */ play: 'Control.play',
 	        /** 播放控件销毁 */ playDestroy: 'Control.playDestroy',
 	        /** 截图 */ capturePicture: 'Control.capturePicture',
@@ -768,7 +768,17 @@
 	    if (protoProps) _defineProperties$b(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _inherits$B(subClass, superClass) {
+	function _extends$L() {
+	    _extends$L = Object.assign || function assign(target) {
+	        for(var i = 1; i < arguments.length; i++){
+	            var source = arguments[i];
+	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
+	        }
+	        return target;
+	    };
+	    return _extends$L.apply(this, arguments);
+	}
+	function _inherits$C(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -779,14 +789,18 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$G(subClass, superClass);
+	    if (superClass) _set_prototype_of$I(subClass, superClass);
 	}
-	function _set_prototype_of$G(o, p) {
-	    _set_prototype_of$G = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$I(o, p) {
+	    _set_prototype_of$I = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$G(o, p);
+	    return _set_prototype_of$I(o, p);
+	}
+	function _type_of$g(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 	}
 	/**
 	 * 控件基类
@@ -800,7 +814,7 @@
 	 * const myControl = new MyControl({})
 	 * ```
 	 */ var Control = /*#__PURE__*/ function(EventEmitter) {
-	    _inherits$B(Control, EventEmitter);
+	    _inherits$C(Control, EventEmitter);
 	    function Control(options) {
 	        var _this;
 	        var _this___options;
@@ -953,6 +967,26 @@
 	        this.__options.onClick == null ? void 0 : this.__options.onClick.call(this.__options, e);
 	    };
 	    /**
+	   * 更新控件配置
+	   *
+	   * 播放地址、鉴权信息等运行期配置变化后，主题会遍历所有控件调用本方法。
+	   * 需要响应配置变化的控件在子类中覆盖实现；默认将传入的普通对象增量合并到内部配置，
+	   * 数组等非对象参数（例如 `Select.updateOptions(list)`）由子类自行处理。
+	   * @param options 控件配置增量
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$g(options)) !== 'object' || Array.isArray(options)) return;
+	        var next = _extends$L({}, this.__options, options);
+	        if (options.props && _type_of$g(options.props) === 'object') {
+	            next.props = _extends$L({}, this.__options.props || {}, options.props);
+	        } else if (options.urlInfo !== undefined) {
+	            var props = _extends$L({}, this.__options.props || {}, {
+	                urlInfo: options.urlInfo
+	            });
+	            next.props = props;
+	        }
+	        this.__options = next;
+	    };
+	    /**
 	   * 判断某个播放类型是否被本控件支持
 	   *
 	   * @param playType 播放类型；传空串（无法从地址判定）时一律返回 `true`，避免误报
@@ -993,7 +1027,7 @@
 	        }
 	    ]);
 	    return Control;
-	}(EventEmitter$1);
+	}(EventEmitter);
 	/**
 	   * 该控件支持的播放类型，默认全支持
 	   *
@@ -1033,17 +1067,17 @@
 
 	var distExports$4 = requireDist$4();
 
-	function _extends$J() {
-	    _extends$J = Object.assign || function assign(target) {
+	function _extends$K() {
+	    _extends$K = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$J.apply(this, arguments);
+	    return _extends$K.apply(this, arguments);
 	}
-	function _inherits$A(subClass, superClass) {
+	function _inherits$B(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -1054,25 +1088,25 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$F(subClass, superClass);
+	    if (superClass) _set_prototype_of$H(subClass, superClass);
 	}
-	function _set_prototype_of$F(o, p) {
-	    _set_prototype_of$F = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$H(o, p) {
+	    _set_prototype_of$H = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$F(o, p);
+	    return _set_prototype_of$H(o, p);
 	}
 	var LOADING_DEFAULT_OPTIONS = {};
 	/**
 	 * 加载动画控件
 	 * @category Control
 	 */ var Loading = /*#__PURE__*/ function(Control) {
-	    _inherits$A(Loading, Control);
+	    _inherits$B(Loading, Control);
 	    function Loading(options) {
 	        if (options === void 0) options = {};
 	        var _this;
-	        _this = Control.call(this, Object.assign({}, LOADING_DEFAULT_OPTIONS, _extends$J({}, options, {
+	        _this = Control.call(this, Object.assign({}, LOADING_DEFAULT_OPTIONS, _extends$K({}, options, {
 	            tagName: 'div',
 	            controlType: 'block',
 	            classNameSuffix: 'loading'
@@ -1112,17 +1146,17 @@
 	    return Loading;
 	}(Control);
 
-	function _extends$I() {
-	    _extends$I = Object.assign || function assign(target) {
+	function _extends$J() {
+	    _extends$J = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$I.apply(this, arguments);
+	    return _extends$J.apply(this, arguments);
 	}
-	function _inherits$z(subClass, superClass) {
+	function _inherits$A(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -1133,14 +1167,14 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$E(subClass, superClass);
+	    if (superClass) _set_prototype_of$G(subClass, superClass);
 	}
-	function _set_prototype_of$E(o, p) {
-	    _set_prototype_of$E = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$G(o, p) {
+	    _set_prototype_of$G = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$E(o, p);
+	    return _set_prototype_of$G(o, p);
 	}
 	// 不放在服务器上 是因为有可能http加载失败
 	// prettier-ignore
@@ -1152,11 +1186,11 @@
 	 * 封面控件
 	 * @category Control
 	 */ var Poster = /*#__PURE__*/ function(Control) {
-	    _inherits$z(Poster, Control);
+	    _inherits$A(Poster, Control);
 	    function Poster(options) {
 	        if (options === void 0) options = {};
 	        var _this;
-	        _this = Control.call(this, Object.assign({}, POSTER_OPTIONS, _extends$I({}, options, {
+	        _this = Control.call(this, Object.assign({}, POSTER_OPTIONS, _extends$J({}, options, {
 	            tagName: 'div',
 	            controlType: 'block',
 	            classNameSuffix: 'poster'
@@ -1457,17 +1491,17 @@
 	    }
 	};
 
-	function _extends$H() {
-	    _extends$H = Object.assign || function assign(target) {
+	function _extends$I() {
+	    _extends$I = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$H.apply(this, arguments);
+	    return _extends$I.apply(this, arguments);
 	}
-	function _inherits$y(subClass, superClass) {
+	function _inherits$z(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -1478,25 +1512,25 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$D(subClass, superClass);
+	    if (superClass) _set_prototype_of$F(subClass, superClass);
 	}
-	function _set_prototype_of$D(o, p) {
-	    _set_prototype_of$D = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$F(o, p) {
+	    _set_prototype_of$F = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$D(o, p);
+	    return _set_prototype_of$F(o, p);
 	}
 	var MESSAGE_DEFAULT_OPTIONS = {};
 	/**
 	 * 消息控件
 	 * @category Control
 	 */ var Message$1 = /*#__PURE__*/ function(Control) {
-	    _inherits$y(Message, Control);
+	    _inherits$z(Message, Control);
 	    function Message(options) {
 	        if (options === void 0) options = {};
 	        var _this;
-	        _this = Control.call(this, Object.assign({}, MESSAGE_DEFAULT_OPTIONS, _extends$H({}, options, {
+	        _this = Control.call(this, Object.assign({}, MESSAGE_DEFAULT_OPTIONS, _extends$I({}, options, {
 	            tagName: 'div',
 	            controlType: 'block'
 	        }))) || this, _this._$toast = null;
@@ -1654,17 +1688,17 @@
 	    if (protoProps) _defineProperties$a(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _extends$G() {
-	    _extends$G = Object.assign || function assign(target) {
+	function _extends$H() {
+	    _extends$H = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$G.apply(this, arguments);
+	    return _extends$H.apply(this, arguments);
 	}
-	function _inherits$x(subClass, superClass) {
+	function _inherits$y(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -1675,30 +1709,30 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$C(subClass, superClass);
+	    if (superClass) _set_prototype_of$E(subClass, superClass);
 	}
-	function _set_prototype_of$C(o, p) {
-	    _set_prototype_of$C = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$E(o, p) {
+	    _set_prototype_of$E = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$C(o, p);
+	    return _set_prototype_of$E(o, p);
 	}
 	/**
 	 * 播放/暂停控件
 	 * @category Control
 	 */ var Play = /*#__PURE__*/ function(Control) {
-	    _inherits$x(Play, Control);
+	    _inherits$y(Play, Control);
 	    function Play(options) {
 	        var _this;
-	        _this = Control.call(this, _extends$G({}, options, {
+	        _this = Control.call(this, _extends$H({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'play'
 	        })) || this, _this._playing = false;
 	        _this._options = options;
 	        _this._playing = !!options.props.playing;
-	        _this.on(EVENTS$3.play, function(playing) {
+	        _this.on(EVENTS$1.play, function(playing) {
 	            if (_this._playing !== playing) {
 	                _this._playing = playing;
 	                _this._render();
@@ -1712,7 +1746,7 @@
 	   * 点击 Control 会触发
 	   */ _proto._onControlClick = function _onControlClick(e) {
 	        this._playing = !this._playing;
-	        this.emit(EVENTS$3.control.play, this._playing);
+	        this.emit(EVENTS$1.control.play, this._playing);
 	        this._options.onClick == null ? void 0 : this._options.onClick.call(this._options, e, this._playing);
 	        this._render();
 	    };
@@ -3187,17 +3221,17 @@
 	    if (protoProps) _defineProperties$8(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _extends$F() {
-	    _extends$F = Object.assign || function assign(target) {
+	function _extends$G() {
+	    _extends$G = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$F.apply(this, arguments);
+	    return _extends$G.apply(this, arguments);
 	}
-	function _inherits$w(subClass, superClass) {
+	function _inherits$x(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -3208,14 +3242,14 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$B(subClass, superClass);
+	    if (superClass) _set_prototype_of$D(subClass, superClass);
 	}
-	function _set_prototype_of$B(o, p) {
-	    _set_prototype_of$B = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$D(o, p) {
+	    _set_prototype_of$D = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$B(o, p);
+	    return _set_prototype_of$D(o, p);
 	}
 	var VOLUME_DEFAULT_OPTIONS = {
 	    volume: 0.8,
@@ -3229,12 +3263,12 @@
 	 * 音量调节控件
 	 * @category Control
 	 */ var Volume = /*#__PURE__*/ function(Control) {
-	    _inherits$w(Volume, Control);
+	    _inherits$x(Volume, Control);
 	    function Volume(options) {
 	        if (options === void 0) options = {};
 	        var _this;
 	        var _this__options_props, _this__options_props1, _this__options_props2, _this__options_props3;
-	        _this = Control.call(this, _extends$F({}, options, {
+	        _this = Control.call(this, _extends$G({}, options, {
 	            tagName: 'span',
 	            classNameSuffix: 'volume',
 	            controlType: 'button'
@@ -3266,7 +3300,7 @@
 	                onOpenChange: function onOpenChange(open) {
 	                    _this._options.onOpenChange == null ? void 0 : _this._options.onOpenChange.call(_this._options, open, _this._muted ? _this._lastVolume : _this.volume, _this._muted);
 	                    // prettier-ignore
-	                    _this.emit(EVENTS$3.control.volumePanelOpenChange, open, _this._lastVolume, _this._muted);
+	                    _this.emit(EVENTS$1.control.volumePanelOpenChange, open, _this._lastVolume, _this._muted);
 	                }
 	            });
 	            _this._progress = new Progress({
@@ -3290,12 +3324,12 @@
 	        }
 	        _this._updateUI();
 	        _this._addEventListener();
-	        _this.on(EVENTS$3.audioCodecUnsupported, function(flag) {
+	        _this.on(EVENTS$1.audioCodecUnsupported, function(flag) {
 	            // console.warn('audio codec unsupported', flag);
 	            flag = flag != null ? flag : true;
 	            _this.disabled = flag;
 	        });
-	        _this.on(EVENTS$3.volumechange, function(volume, muted) {
+	        _this.on(EVENTS$1.volumechange, function(volume, muted) {
 	            // 接收
 	            if (_this._muted !== muted) _this.muted = muted;
 	            if (_this._lastVolume !== volume) _this.volume = volume;
@@ -3398,7 +3432,7 @@
 	                    }
 	                    this._muted = muted;
 	                    this._options.onChange == null ? void 0 : this._options.onChange.call(this._options, this.volume, muted);
-	                    this.emit(EVENTS$3.control.volumechange, this.volume, muted);
+	                    this.emit(EVENTS$1.control.volumechange, this.volume, muted);
 	                }
 	                this._updateUI();
 	            }
@@ -3421,7 +3455,7 @@
 	                            this._progress.value = this._muted ? 0 : _volume;
 	                        }
 	                        this._options.onChange == null ? void 0 : this._options.onChange.call(this._options, _volume, this._muted);
-	                        this.emit(EVENTS$3.control.volumechange, _volume, this._muted);
+	                        this.emit(EVENTS$1.control.volumechange, _volume, this._muted);
 	                    }
 	                    this._updateUI();
 	                }
@@ -3652,7 +3686,7 @@
 	var screenfullExports = requireScreenfull();
 	var screenfull = /*@__PURE__*/getDefaultExportFromCjs(screenfullExports);
 
-	function asyncGeneratorStep$e(gen, resolve, reject, _next, _throw, key, arg) {
+	function asyncGeneratorStep$f(gen, resolve, reject, _next, _throw, key, arg) {
 	    try {
 	        var info = gen[key](arg);
 	        var value = info.value;
@@ -3663,22 +3697,22 @@
 	    if (info.done) resolve(value);
 	    else Promise.resolve(value).then(_next, _throw);
 	}
-	function _async_to_generator$e(fn) {
+	function _async_to_generator$f(fn) {
 	    return function() {
 	        var self = this, args = arguments;
 	        return new Promise(function(resolve, reject) {
 	            var gen = fn.apply(self, args);
 	            function _next(value) {
-	                asyncGeneratorStep$e(gen, resolve, reject, _next, _throw, "next", value);
+	                asyncGeneratorStep$f(gen, resolve, reject, _next, _throw, "next", value);
 	            }
 	            function _throw(err) {
-	                asyncGeneratorStep$e(gen, resolve, reject, _next, _throw, "throw", err);
+	                asyncGeneratorStep$f(gen, resolve, reject, _next, _throw, "throw", err);
 	            }
 	            _next(undefined);
 	        });
 	    };
 	}
-	function _ts_generator$e(thisArg, body) {
+	function _ts_generator$f(thisArg, body) {
 	    var f, y, t, _ = {
 	        label: 0,
 	        sent: function() {
@@ -3899,8 +3933,8 @@
 	   * 全屏
 	   * @returns Promise<void>
 	   */ _proto.fullscreen = function fullscreen() {
-	        return _async_to_generator$e(function() {
-	            return _ts_generator$e(this, function(_state) {
+	        return _async_to_generator$f(function() {
+	            return _ts_generator$f(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (!Utils.isMobile) return [
@@ -3935,8 +3969,8 @@
 	   * 退出全屏
 	   * @returns Promise<void>
 	   */ _proto.exitFullscreen = function exitFullscreen() {
-	        return _async_to_generator$e(function() {
-	            return _ts_generator$e(this, function(_state) {
+	        return _async_to_generator$f(function() {
+	            return _ts_generator$f(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (!Utils.isMobile) return [
@@ -3975,8 +4009,8 @@
 	   * 全屏切换
 	   * @returns Promise<void>
 	   */ _proto.toggle = function toggle() {
-	        return _async_to_generator$e(function() {
-	            return _ts_generator$e(this, function(_state) {
+	        return _async_to_generator$f(function() {
+	            return _ts_generator$f(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (!Utils.isMobile) return [
@@ -4099,17 +4133,17 @@
 	    return Fullscreen;
 	}();
 
-	function _extends$E() {
-	    _extends$E = Object.assign || function assign(target) {
+	function _extends$F() {
+	    _extends$F = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$E.apply(this, arguments);
+	    return _extends$F.apply(this, arguments);
 	}
-	function _inherits$v(subClass, superClass) {
+	function _inherits$w(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -4120,24 +4154,24 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$A(subClass, superClass);
+	    if (superClass) _set_prototype_of$C(subClass, superClass);
 	}
-	function _set_prototype_of$A(o, p) {
-	    _set_prototype_of$A = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$C(o, p) {
+	    _set_prototype_of$C = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$A(o, p);
+	    return _set_prototype_of$C(o, p);
 	}
 	/**
 	 * 全屏控件
 	 * @category Control
 	 */ var Fullscreen = /*#__PURE__*/ function(Control) {
-	    _inherits$v(Fullscreen, Control);
+	    _inherits$w(Fullscreen, Control);
 	    function Fullscreen(options) {
 	        var _this;
 	        var _options_props, _this_options;
-	        _this = Control.call(this, _extends$E({
+	        _this = Control.call(this, _extends$F({
 	            tagName: 'span',
 	            classNameSuffix: 'fullscreen',
 	            controlType: 'button'
@@ -4202,17 +4236,17 @@
 	    return Fullscreen;
 	}(Control);
 
-	function _extends$D() {
-	    _extends$D = Object.assign || function assign(target) {
+	function _extends$E() {
+	    _extends$E = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$D.apply(this, arguments);
+	    return _extends$E.apply(this, arguments);
 	}
-	function _inherits$u(subClass, superClass) {
+	function _inherits$v(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -4223,24 +4257,28 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$z(subClass, superClass);
+	    if (superClass) _set_prototype_of$B(subClass, superClass);
 	}
-	function _set_prototype_of$z(o, p) {
-	    _set_prototype_of$z = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$B(o, p) {
+	    _set_prototype_of$B = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$z(o, p);
+	    return _set_prototype_of$B(o, p);
+	}
+	function _type_of$f(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 	}
 	/**
 	 * 回放类型切换（本地回放(sdk 卡)， 云存储回放， 云录制回放）控件
 	 * @category Control
 	 */ var Rec = /*#__PURE__*/ function(Control) {
-	    _inherits$u(Rec, Control);
+	    _inherits$v(Rec, Control);
 	    function Rec(options) {
 	        var _this;
 	        var _options_props;
-	        _this = Control.call(this, _extends$D({}, options, {
+	        _this = Control.call(this, _extends$E({}, options, {
 	            tagName: 'div',
 	            controlType: 'block',
 	            classNameSuffix: 'rec'
@@ -4261,6 +4299,21 @@
 	        (_this__delegation = this._delegation) == null ? void 0 : _this__delegation.destroy();
 	        this._delegation = null;
 	        Control.prototype.destroy.call(this);
+	    };
+	    /**
+	   * 更新控件配置：播放类型变化后同步当前回放类型的高亮
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = {};
+	        var _options_playType;
+	        var _options_props;
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$f(options)) !== 'object') return;
+	        Control.prototype.updateOptions.call(this, options);
+	        this._options = _extends$E({}, this._options, options);
+	        var playType = (_options_playType = options.playType) != null ? _options_playType : (_options_props = options.props) == null ? void 0 : _options_props.playType;
+	        if (playType === 'rec' || playType === 'cloudRec' || playType === 'cloudRecord') {
+	            this.recType = playType;
+	            this._activeIcon(playType);
+	        }
 	    };
 	    /**
 	   * 添加回放类型图标
@@ -4325,7 +4378,7 @@
 	                if (_this.recType !== type) {
 	                    _this.recType = type;
 	                    _this._activeIcon(type);
-	                    _this.emit(EVENTS$3.control.recTypeChange, type);
+	                    _this.emit(EVENTS$1.control.recTypeChange, type);
 	                    _this._options.onChange == null ? void 0 : _this._options.onChange.call(_this._options, type);
 	                }
 	            }
@@ -5717,7 +5770,7 @@
 	    voice: voice
 	};
 
-	function _inherits$t(subClass, superClass) {
+	function _inherits$u(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -5728,20 +5781,20 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$y(subClass, superClass);
+	    if (superClass) _set_prototype_of$A(subClass, superClass);
 	}
-	function _set_prototype_of$y(o, p) {
-	    _set_prototype_of$y = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$A(o, p) {
+	    _set_prototype_of$A = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$y(o, p);
+	    return _set_prototype_of$A(o, p);
 	}
 	/**
 	 * 截图控件
 	 * @category Content
 	 */ var Content = /*#__PURE__*/ function(EventEmitter) {
-	    _inherits$t(Content, EventEmitter);
+	    _inherits$u(Content, EventEmitter);
 	    function Content(options) {
 	        var _this;
 	        _this = EventEmitter.call(this) || this, _this._scaleMode = 0, _this._cleanUpResizeObserver = null, _this._originWidth = 0, _this._originHeight = 0, _this._width = 0, _this._height = 0;
@@ -5759,7 +5812,7 @@
 	            var $popupContainer = options.getContainer();
 	            $popupContainer.appendChild(_this.$wrapper);
 	        }
-	        _this.on(EVENTS$3.videoInfo, function(originWidth, originHeight) {
+	        _this.on(EVENTS$1.videoInfo, function(originWidth, originHeight) {
 	            _this.rerender(originWidth, originHeight);
 	        });
 	        // prettier-ignore
@@ -5816,7 +5869,7 @@
 	                scale = wScale > hScale ? wScale : hScale;
 	            }
 	            this.$video.style.cssText += "\n        width: " + this._originWidth + "px;\n        height: " + this._originHeight + "px;\n        position: absolute;\n        object-fit:" + objectFill + ";\n        left: " + left + "px;\n        top: " + top + "px;\n        transform-origin: 50% 50%;\n        transform: scale(" + scale + ");\n      ";
-	            this.emit(EVENTS$3.control.contentRerender, {
+	            this.emit(EVENTS$1.control.contentRerender, {
 	                scaleMode: this._scaleMode,
 	                objectFill: objectFill,
 	                scale: scale,
@@ -5850,23 +5903,23 @@
 	        (_this_$wrapper = this.$wrapper) == null ? void 0 : _this_$wrapper.remove();
 	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	        this.$wrapper = null;
-	        this.emit(EVENTS$3.control.contentDestroy);
+	        this.emit(EVENTS$1.control.contentDestroy);
 	        this.removeAllListeners();
 	    };
 	    return Content;
-	}(EventEmitter$1);
+	}(EventEmitter);
 
-	function _extends$C() {
-	    _extends$C = Object.assign || function assign(target) {
+	function _extends$D() {
+	    _extends$D = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$C.apply(this, arguments);
+	    return _extends$D.apply(this, arguments);
 	}
-	function _inherits$s(subClass, superClass) {
+	function _inherits$t(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -5877,23 +5930,23 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$x(subClass, superClass);
+	    if (superClass) _set_prototype_of$z(subClass, superClass);
 	}
-	function _set_prototype_of$x(o, p) {
-	    _set_prototype_of$x = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$z(o, p) {
+	    _set_prototype_of$z = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$x(o, p);
+	    return _set_prototype_of$z(o, p);
 	}
 	/**
 	 * 更多控件
 	 * @category Control
 	 */ var More = /*#__PURE__*/ function(Control) {
-	    _inherits$s(More, Control);
+	    _inherits$t(More, Control);
 	    function More(options) {
 	        var _this;
-	        _this = Control.call(this, _extends$C({}, options, {
+	        _this = Control.call(this, _extends$D({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'more'
@@ -6099,15 +6152,15 @@
 	    return bytesToUuid(randomBytes());
 	}
 
-	function _extends$B() {
-	    _extends$B = Object.assign || function assign(target) {
+	function _extends$C() {
+	    _extends$C = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$B.apply(this, arguments);
+	    return _extends$C.apply(this, arguments);
 	}
 	// const EVENTENUM = {
 	//   // ALRAM报警录像 TIMIING定时录像 CAR车 HD人形
@@ -6125,7 +6178,7 @@
 	    // prettier-ignore
 	    return (list || []).map(function(item) {
 	        var _item_videoType;
-	        return _extends$B({}, item, {
+	        return _extends$C({}, item, {
 	            // 防止字段重复
 	            EVENT_TYPE: (_item_videoType = item.videoType) != null ? _item_videoType : item.type,
 	            // 加上时区差（中国以外的地区设备）
@@ -6253,7 +6306,7 @@
 	    return url;
 	}
 
-	function asyncGeneratorStep$d(gen, resolve, reject, _next, _throw, key, arg) {
+	function asyncGeneratorStep$e(gen, resolve, reject, _next, _throw, key, arg) {
 	    try {
 	        var info = gen[key](arg);
 	        var value = info.value;
@@ -6264,16 +6317,16 @@
 	    if (info.done) resolve(value);
 	    else Promise.resolve(value).then(_next, _throw);
 	}
-	function _async_to_generator$d(fn) {
+	function _async_to_generator$e(fn) {
 	    return function() {
 	        var self = this, args = arguments;
 	        return new Promise(function(resolve, reject) {
 	            var gen = fn.apply(self, args);
 	            function _next(value) {
-	                asyncGeneratorStep$d(gen, resolve, reject, _next, _throw, "next", value);
+	                asyncGeneratorStep$e(gen, resolve, reject, _next, _throw, "next", value);
 	            }
 	            function _throw(err) {
-	                asyncGeneratorStep$d(gen, resolve, reject, _next, _throw, "throw", err);
+	                asyncGeneratorStep$e(gen, resolve, reject, _next, _throw, "throw", err);
 	            }
 	            _next(undefined);
 	        });
@@ -6292,15 +6345,15 @@
 	    if (protoProps) _defineProperties$7(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _extends$A() {
-	    _extends$A = Object.assign || function assign(target) {
+	function _extends$B() {
+	    _extends$B = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$A.apply(this, arguments);
+	    return _extends$B.apply(this, arguments);
 	}
 	function _instanceof$3(left, right) {
 	    "@swc/helpers - instanceof";
@@ -6308,7 +6361,7 @@
 	        return !!right[Symbol.hasInstance](left);
 	    } else return left instanceof right;
 	}
-	function _ts_generator$d(thisArg, body) {
+	function _ts_generator$e(thisArg, body) {
 	    var f, y, t, _ = {
 	        label: 0,
 	        sent: function() {
@@ -6407,7 +6460,7 @@
 	        };
 	    }
 	}
-	var DOMAIN$1 = 'https://open.ys7.com';
+	var DOMAIN$2 = 'https://open.ys7.com';
 	var API = {
 	    getAppKey: '/api/service/appKey/get',
 	    /** 获取单个设备信息 https://open.ys7.com/help/672 */ getDeviceInfo: '/api/lapp/device/info',
@@ -6444,7 +6497,7 @@
 	    name: 'VIDEO_LEVEL_AUTO',
 	    streamTypeIn: 1
 	};
-	var Services$2 = /*#__PURE__*/ function() {
+	var Services$3 = /*#__PURE__*/ function() {
 	    function Services(options) {
 	        // 对切换 host  domain 等会有问题
 	        this.deviceCapacity = {};
@@ -6465,7 +6518,7 @@
 	   */ _proto.updateOptions = function updateOptions(options) {
 	        this._options = deepmerge.all([
 	            {
-	                baseURL: DOMAIN$1
+	                baseURL: DOMAIN$2
 	            },
 	            this._options,
 	            options || {}
@@ -6474,7 +6527,7 @@
 	        });
 	        if (this._options.url) this.url = this._options.url;
 	        if (!this._options.baseURL) {
-	            this._options.baseURL = DOMAIN$1;
+	            this._options.baseURL = DOMAIN$2;
 	        }
 	        this._options.baseURL = this._options.baseURL.replace(/\/$/, '');
 	    };
@@ -6484,9 +6537,9 @@
 	   * @param {RequestInit} options  请求参数
 	   * @private
 	   */ _proto._fetch = function _fetch() {
-	        return _async_to_generator$d(function(url, options) {
+	        return _async_to_generator$e(function(url, options) {
 	            var _this, fetchUrl, controller, signal, outerSignal, headers, fetchOptions;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        _this = this;
@@ -6507,7 +6560,7 @@
 	                        }
 	                        // 当headers为null时，不构造headers对象
 	                        // 当sdkType不为'base'时，不构造headers对象
-	                        headers = (options == null ? void 0 : options.headers) === null ? {} : _extends$A({
+	                        headers = (options == null ? void 0 : options.headers) === null ? {} : _extends$B({
 	                            clientType: this._options.clientType || 'ezuikit'
 	                        }, this._options.accessToken ? {
 	                            accessToken: this._options.accessToken
@@ -6515,8 +6568,8 @@
 	                            deviceSerial: this.urlInfo.deviceSerial,
 	                            localIndex: this.urlInfo.channelNo
 	                        }, (options == null ? void 0 : options.headers) || {});
-	                        fetchOptions = _extends$A({}, options || {}, {
-	                            headers: _extends$A({}, headers),
+	                        fetchOptions = _extends$B({}, options || {}, {
+	                            headers: _extends$B({}, headers),
 	                            signal: signal
 	                        });
 	                        // 除云录制日历查询接口以外，物联云其他接口都不携带headers
@@ -6548,14 +6601,14 @@
 	   * @description get请求
 	   * @param {string} url 请求地址
 	   */ _proto.get = function get() {
-	        return _async_to_generator$d(function(url, options) {
-	            return _ts_generator$d(this, function(_state) {
+	        return _async_to_generator$e(function(url, options) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (options === void 0) options = {};
 	                        return [
 	                            4,
-	                            this._fetch(url, _extends$A({}, options || {}, {
+	                            this._fetch(url, _extends$B({}, options || {}, {
 	                                method: 'get'
 	                            }))
 	                        ];
@@ -6572,14 +6625,14 @@
 	   * @description post请求
 	   * @param {string} url 请求地址
 	   */ _proto.post = function post() {
-	        return _async_to_generator$d(function(url, options) {
-	            return _ts_generator$d(this, function(_state) {
+	        return _async_to_generator$e(function(url, options) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (options === void 0) options = {};
 	                        return [
 	                            4,
-	                            this._fetch(url, _extends$A({}, options || {}, {
+	                            this._fetch(url, _extends$B({}, options || {}, {
 	                                method: 'post'
 	                            }))
 	                        ];
@@ -6596,14 +6649,14 @@
 	   * @description pust请求
 	   * @param {string} url 请求地址
 	   */ _proto.put = function put() {
-	        return _async_to_generator$d(function(url, options) {
-	            return _ts_generator$d(this, function(_state) {
+	        return _async_to_generator$e(function(url, options) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (options === void 0) options = {};
 	                        return [
 	                            4,
-	                            this._fetch(url, _extends$A({}, options || {}, {
+	                            this._fetch(url, _extends$B({}, options || {}, {
 	                                method: 'put'
 	                            }))
 	                        ];
@@ -6620,14 +6673,14 @@
 	   * @description delete请求
 	   * @param {string} url 请求地址
 	   */ _proto.delete = function _delete() {
-	        return _async_to_generator$d(function(url, options) {
-	            return _ts_generator$d(this, function(_state) {
+	        return _async_to_generator$e(function(url, options) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (options === void 0) options = {};
 	                        return [
 	                            4,
-	                            this._fetch(url, _extends$A({}, options || {}, {
+	                            this._fetch(url, _extends$B({}, options || {}, {
 	                                method: 'delete'
 	                            }))
 	                        ];
@@ -6648,10 +6701,10 @@
 	   * @param id 开放平台轻应用模板id （https://open.ys7.com/console/ezuikit/template.html）
 	   * @returns
 	   */ _proto.getThemeDataByTemplate = function getThemeDataByTemplate(id) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_httpToken, _this__options_token, // 中止上一个在途的模板请求（重复渲染 / 切换模板时只保留最后一次）；destroy 时由 abortAll 中止
 	            _this__templateAbortController, accessToken, url, controller;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        accessToken = this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_httpToken = _this__options_token.httpToken) == null ? void 0 : _this__options_token_httpToken.url);
@@ -6666,8 +6719,8 @@
 	                            this.get(url, {
 	                                signal: controller.signal
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -6720,9 +6773,9 @@
 	   *   - 请求结束（无论成功失败）后清空缓存，允许后续新一轮调用重新发起
 	   *   - 成功后自动把结果回填到 this._options.deviceCapacity，供 ECDH 判定复用
 	   */ _proto.getDeviceCapacity = function getDeviceCapacity() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this, key, pending;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        _this = this;
@@ -6755,9 +6808,9 @@
 	        }).call(this);
 	    };
 	    _proto._fetchDeviceCapacity = function _fetchDeviceCapacity() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, formData, response, res, cap, clientAutoVideoLevel;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        formData = new FormData();
@@ -6826,9 +6879,9 @@
 	    /**
 	   * @description 获取设备信息 https://open.ys7.com/help/672
 	   */ _proto.getDeviceInfo = function getDeviceInfo() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, formData, response, res, info;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (this.deviceInfo[this.getKeyName] && Object.keys(this.deviceInfo[this.getKeyName]).length) {
@@ -6888,9 +6941,9 @@
 	   * @description 获取设备清晰度列表接口
 	   * @returns {Promise<Array<EzvizVideoLevel>>}
 	   */ _proto.getDeviceSupportQuality = function getDeviceSupportQuality() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this, _this_videoLevelList_this_getKeyName, _this__options_token_deviceToken, _this__options_token, token, channelNo, deviceSerial, result;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        _this = this;
@@ -6909,8 +6962,8 @@
 	                            this.get(API.getDeviceSupportQuality + ("?accessToken=" + token + "&deviceSerial=" + deviceSerial + "&channelNo=" + channelNo), {
 	                                headers: null
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -6935,14 +6988,14 @@
 	                                }
 	                                var tmpList = (res.meta && +res.meta.code === 200 && res.data && res.data.length > 0 ? res.data : VIDEO_LEVEL).map(function(item) {
 	                                    var _item_videoLevel;
-	                                    return _extends$A({}, item, {
+	                                    return _extends$B({}, item, {
 	                                        level: (_item_videoLevel = item.videoLevel) != null ? _item_videoLevel : item.level
 	                                    });
 	                                }); // 没值默认未上报能力集, 设置默认值
 	                                tmpList.forEach(function(item) {
 	                                    // js sdk 仅支持 [0-6], 如果有新的值需要重新开发补充， 更高的清晰度设置需要 服务端支持才可以
 	                                    if (+item.level > 6 || +item.level < 0) return;
-	                                    result.push(_extends$A({}, item, {
+	                                    result.push(_extends$B({}, item, {
 	                                        name: VIDEO_LEVEL_NAME[item.level]
 	                                    }));
 	                                });
@@ -6963,7 +7016,7 @@
 	                                }
 	                                // 兼容接口失败的情况
 	                                VIDEO_LEVEL.forEach(function(item) {
-	                                    result.push(_extends$A({}, item, {
+	                                    result.push(_extends$B({}, item, {
 	                                        name: VIDEO_LEVEL_NAME[item.level]
 	                                    }));
 	                                });
@@ -6986,9 +7039,9 @@
 	   * @param {number} command 镜像方向：0-上下, 1-左右, 2-中心 , 和设备报备的能力集有关，即使设备支持，但是没有报备也一样不支持
 	   * @returns 不等待接口结果，始终 resolve undefined
 	   */ _proto.postDevicePtzMirror = function postDevicePtzMirror(command) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, data;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                data = new FormData();
 	                data.append('command', command + '');
 	                data.append('accessToken', this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video) || '');
@@ -7012,8 +7065,8 @@
 	   * @param spaceId 云录制空间的 spaceId， 仅云录制需要
 	   * @returns 有录像的日期列表，如 `["2025-08-14", "2025-08-16"]`（云录制为接口原始 data）；失败时为 `[]`
 	   */ _proto.getRecordMonth = function getRecordMonth(recType, month, spaceId) {
-	        return _async_to_generator$d(function() {
-	            return _ts_generator$d(this, function(_state) {
+	        return _async_to_generator$e(function() {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (!(recType === -1)) return [
@@ -7051,9 +7104,9 @@
 	   * @param queryMonth 查询的月份，时间格式为：yyyy-MM
 	   * @returns
 	   */ _proto._getSdkCloudMonth = function _getSdkCloudMonth(recType, month) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, key;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        key = [
@@ -7065,8 +7118,8 @@
 	                        return [
 	                            4,
 	                            this.get(API.getSdkCloudMonth + ("?accessToken=" + (this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video)) + "&deviceSerial=" + this.urlInfo.deviceSerial + "&channelNo=" + this.urlInfo.channelNo + "&recType=" + recType + "&queryMonth=" + month)).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7111,9 +7164,9 @@
 	   * @param month 查询的月份，时间格式为：yyyyMM / yyyy-MM / yyyy-MM
 	   * @returns
 	   */ _proto._getCloudRecordMonth = function _getCloudRecordMonth(spaceId, month) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        month = month.replace(/-|\//gi, '');
@@ -7124,8 +7177,8 @@
 	                                    accessToken: this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.global)
 	                                }
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7163,9 +7216,9 @@
 	   * 获取appkey 用来上报
 	   * @returns 接口原始返回 `{ meta, data: { appKey } }`；请求失败时为空串
 	   */ _proto.getAppKey = function getAppKey() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_baseURL, _this__options, _this__options_token_deviceToken, _this__options_token;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (!(this._options.sdkType === 'custom')) return [
@@ -7224,8 +7277,8 @@
 	                            this.get(API.getAppKey + "?checkToken=" + (this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video)) + "&sn=" + this.urlInfo.deviceSerial + "&cno=" + this.urlInfo.channelNo, {
 	                                headers: null
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7258,9 +7311,9 @@
 	   * @description 获取指定设备的通道信息 https://open.ys7.com/help/1478
 	   * @returns 通道列表；失败时为 `[]`
 	   */ _proto.getDeviceList = function getDeviceList() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, token, deviceSerial;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        token = this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video);
@@ -7268,8 +7321,8 @@
 	                        return [
 	                            4,
 	                            this.post("/api/lapp/device/camera/list?accessToken=" + token + "&deviceSerial=" + deviceSerial).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7312,9 +7365,9 @@
 	   * @param {number | string=} prevVideoLevel 切换前清晰度，用于计算 adaptive 方向（升/降/保持）
 	   * @returns 接口原始返回；videoLevel 小于 0 时不发请求，返回 `{}`
 	   */ _proto.setVideoLevel = function setVideoLevel(videoLevel, clientLid, prevVideoLevel) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this_deviceCapacity_this_getKeyName, _this__options_token_deviceToken, _this__options_token, _this__options_token_deviceToken1, _this__options_token1, data, adaptive;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (+videoLevel < 0) {
@@ -7347,8 +7400,8 @@
 	                                },
 	                                body: data
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7380,9 +7433,9 @@
 	   * 查询设备云存储信息 https://open.ys7.com/help/1404
 	   * @returns 当前通道的云存储信息（接口 data 的第一项）；接口失败或无数据时为 `{}`
 	   */ _proto.getCloudInfo = function getCloudInfo() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, data;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        data = new FormData();
@@ -7395,8 +7448,8 @@
 	                                headers: null,
 	                                body: data
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7435,17 +7488,17 @@
 	   * @param fileName 截图文件名
 	   * @returns 接口原始返回 `{ meta, data }`
 	   */ _proto.getCloudUploadUrl = function getCloudUploadUrl(fileName) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_httpToken, _this__options_token, query;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        query = "fileName=" + encodeURIComponent(fileName) + "&fileType=pic&expireDays=-1&urlExpireTime=1&bizType=ezuikit&accessToken=" + encodeURIComponent(this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_httpToken = _this__options_token.httpToken) == null ? void 0 : _this__options_token_httpToken.url) || '');
 	                        return [
 	                            4,
 	                            this.get(API.getCloudUploadUrl + "?" + query).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7480,9 +7533,9 @@
 	   * @returns `[地址个数, 接口原始 data, 归一化后的地址列表（主机房在第一个）]`；
 	   *   接口非 200 时**不给第三位**，调用方保持已有列表不动，避免一次接口抖动把备用地址清空
 	   */ _proto.getStreamAddressList = function getStreamAddressList() {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, _res_meta, response, res, key, list, data, _ref, _list_, expire, remoteList, sortedDomains, isSame;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (this._options.sdkType === 'custom') {
@@ -7567,9 +7620,9 @@
 	   * FIXME: 服务端接口有问题  预览 和 本地回放、 云存储 、云录制 同等条件下返回不一样， 海外和国内也是
 	   *
 	   */ _proto.getEzopenUrl = function getEzopenUrl(url) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this, _window_navigator, _window, _this__options, _this__options_token_deviceToken, _this__options_token, formData;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        _this = this;
@@ -7592,11 +7645,11 @@
 	                            this.post(API.ezopen, {
 	                                body: formData,
 	                                headers: {
-	                                    sdkVersion: '3.2.2-beta.12'
+	                                    sdkVersion: '3.3.0-beta.1'
 	                                }
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7706,9 +7759,9 @@
 	   * ezopen://open.ys7.com/BC7799091/1.cloud.rec?begin=20250401000000&busType=7&spaceId=21536
 	   * @returns {Promise<EzvizFetchRecItem[]>}
 	   */ _proto.getCloudRecordTimes = function getCloudRecordTimes(body) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this, _this__options_token_deviceToken, _this__options_token, query, _this__options_token_deviceToken1, _this__options_token1, queryStr;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        _this = this;
@@ -7734,8 +7787,8 @@
 	                                    accessToken: this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.global)
 	                                }
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -7785,9 +7838,9 @@
 	   * @param {EzvizFetchCloudRecParams} body 开始时间和结束时间 支持 时间字符串和时间戳
 	   * @returns {Promise<EzvizFetchRecItem[]>} (已处理时区问题)
 	   */ _proto.getCloudTimes = function getCloudTimes(body) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var recType;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        // url 不是云存储地址时按本地录像查
@@ -7810,9 +7863,9 @@
 	   * @param {EzvizFetchLocalRecParams | EzvizFetchCloudRecParams} params 开始时间和结束时间 支持 时间字符串和时间戳
 	   * @returns {EzvizFetchRecItem[]} (已处理时区问题)
 	   */ _proto.getLocalRecTimes = function getLocalRecTimes(params) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this, startTime, endTime, getLocalVideoUnifyQueryHttp, list;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        _this = this;
@@ -7833,9 +7886,9 @@
 	                        startTime = this._toSeconds(params.begin);
 	                        endTime = this._toSeconds(params.end);
 	                        getLocalVideoUnifyQueryHttp = function getLocalVideoUnifyQueryHttp1(query) {
-	                            return _async_to_generator$d(function() {
+	                            return _async_to_generator$e(function() {
 	                                var _this_deviceCapacity_this_getKeyName, list, path, _this__options_token_deviceToken, _this__options_token, _data_meta, _data_data_records, _data_data, _data_data1, data, _data_data2, _;
-	                                return _ts_generator$d(this, function(_state) {
+	                                return _ts_generator$e(this, function(_state) {
 	                                    switch(_state.label){
 	                                        case 0:
 	                                            list = [];
@@ -7865,8 +7918,8 @@
 	                                                        deviceSerial: this.urlInfo.deviceSerial
 	                                                    }
 	                                                }).then(function(res) {
-	                                                    return _async_to_generator$d(function() {
-	                                                        return _ts_generator$d(this, function(_state) {
+	                                                    return _async_to_generator$e(function() {
+	                                                        return _ts_generator$e(this, function(_state) {
 	                                                            switch(_state.label){
 	                                                                case 0:
 	                                                                    return [
@@ -7899,7 +7952,7 @@
 	                                            _ = list.concat;
 	                                            return [
 	                                                4,
-	                                                getLocalVideoUnifyQueryHttp(_extends$A({}, query, {
+	                                                getLocalVideoUnifyQueryHttp(_extends$B({}, query, {
 	                                                    startTime: data == null ? void 0 : (_data_data2 = data.data) == null ? void 0 : _data_data2.nextFileTime
 	                                                }))
 	                                            ];
@@ -7930,7 +7983,7 @@
 	                        };
 	                        return [
 	                            4,
-	                            getLocalVideoUnifyQueryHttp(_extends$A({}, params, {
+	                            getLocalVideoUnifyQueryHttp(_extends$B({}, params, {
 	                                startTime: startTime,
 	                                endTime: endTime
 	                            }))
@@ -7955,9 +8008,9 @@
 	   * @param {number} params.pageSize 分页大小，默认为10，最大为50（可选）
 	   * @returns `{ data, page }`；非 base 版本或接口失败时为空列表
 	   */ _proto.queryVoiceList = function queryVoiceList() {
-	        return _async_to_generator$d(function(params) {
+	        return _async_to_generator$e(function(params) {
 	            var _this__options_token_httpToken, _this__options_token, empty, data;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (params === void 0) params = {};
@@ -7988,8 +8041,8 @@
 	                                body: data,
 	                                headers: null
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8034,9 +8087,9 @@
 	   * @returns 接口原始返回 `{ code, msg }`；非 base 版本为 `{}`，请求失败为 `{ code: '500', msg, error }`
 	   * @description 需要设备支持能力集 support_talk=1或3
 	   */ _proto.sendVoiceOnce = function sendVoiceOnce(voiceFile, channelNo) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, file, data;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (this._options.sdkType !== 'base') {
@@ -8073,8 +8126,8 @@
 	                                body: data,
 	                                headers: null
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8115,9 +8168,9 @@
 	   * @returns 接口原始返回 `{ code, msg }`；非 base 版本为 `{}`，请求失败为 `{ code: '500', msg, error }`
 	   * @description 需要设备支持能力集 support_talk=1或3
 	   */ _proto.sendVoice = function sendVoice(fileUrl, channelNo) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, data;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (this._options.sdkType !== 'base') {
@@ -8137,8 +8190,8 @@
 	                                body: data,
 	                                headers: null
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8181,9 +8234,9 @@
 	   * @param params.alarmType 告警类型，默认-1（全部）
 	   * @returns `{ data, page }`；非 base 版本为空列表；接口非 200 时 reject 接口原始结果
 	   */ _proto.getAlarmList = function getAlarmList() {
-	        return _async_to_generator$d(function(params) {
+	        return _async_to_generator$e(function(params) {
 	            var _params_status, _params_alarmType, _this__options_token_deviceToken, _this__options_token, data, response, res;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (params === void 0) params = {};
@@ -8251,9 +8304,9 @@
 	   * @param params.channelNo 通道号,默认取播放地址里的通道号
 	   * @returns 接口原始返回 `{ meta, data: { picUrl, fileNodeId } }`
 	   */ _proto.captureSave = function captureSave(params) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _params_channelNo, _this__options_token_deviceToken, _this__options_token, _this__options_token_deviceToken1, _this__options_token1, data;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        data = new FormData();
@@ -8270,8 +8323,8 @@
 	                                },
 	                                body: data
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8313,9 +8366,9 @@
 	   * @param params.validateCode 视频解密密钥(加密设备必填)
 	   * @returns 接口原始返回 `{ meta, data: { taskId } }`
 	   */ _proto.createCaptureTask = function createCaptureTask(params) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this__options_token_deviceToken, _this__options_token, data;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        data = new FormData();
@@ -8338,8 +8391,8 @@
 	                                },
 	                                body: data
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8376,9 +8429,9 @@
 	   * @param params.bizTypeList 存储空间类型,默认 cloudCapture
 	   * @returns 接口原始返回 `{ meta, data: { result, lastId, pageSize, hasNext } }`
 	   */ _proto.getSpaceList = function getSpaceList() {
-	        return _async_to_generator$d(function(params) {
+	        return _async_to_generator$e(function(params) {
 	            var _this__options_token_deviceToken, _this__options_token, fmt, now, query, queryStr;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (params === void 0) params = {};
@@ -8406,8 +8459,8 @@
 	                                    accessToken: this._options.accessToken || ((_this__options_token = this._options.token) == null ? void 0 : (_this__options_token_deviceToken = _this__options_token.deviceToken) == null ? void 0 : _this__options_token_deviceToken.video)
 	                                }
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8449,9 +8502,9 @@
 	   * const res = await services.getAddress({ begin: '20260804000000', end: '20260804235959', playbackSpeed: 2 });
 	   * ```
 	   */ _proto.getAddress = function getAddress() {
-	        return _async_to_generator$d(function(params) {
+	        return _async_to_generator$e(function(params) {
 	            var _ref, _params_begin, _ref1, _params_end, _params_type, _params_expireTime, _params_mute, _ref2, _params_accessToken, _params_deviceSerial, _params_channelNo, _params_protocol, _params_code, _params_quality, _params_supportH265, _this__options_token_deviceToken, _this__options_token, urlInfo, searchParams, begin, end, type, expireTime, mute, body, formdata, response;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        if (params === void 0) params = {};
@@ -8544,8 +8597,8 @@
 	   * @returns 接口原始返回 `{ meta, data: { cdnUrl } }`
 	   * @since 3.2.0
 	   */ _proto.getCDNLiveAddress = function getCDNLiveAddress(params) {
-	        return _async_to_generator$d(function() {
-	            return _ts_generator$d(this, function(_state) {
+	        return _async_to_generator$e(function() {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        return [
@@ -8569,8 +8622,8 @@
 	   * @returns 接口原始返回 `{ meta, data: { cdnUrl } }`
 	   * @since 3.2.0
 	   */ _proto.getCDNRecordAddress = function getCDNRecordAddress(params) {
-	        return _async_to_generator$d(function() {
-	            return _ts_generator$d(this, function(_state) {
+	        return _async_to_generator$e(function() {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        return [
@@ -8597,9 +8650,9 @@
 	   * @returns 接口原始返回 `{ meta, data: { intrCode } }`，`intrCode` 可作为多语言 key 取中断原因文案
 	   * @since 3.2.0
 	   */ _proto.getStreamInterruptInfo = function getStreamInterruptInfo(streamId) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var formdata;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        formdata = new FormData();
@@ -8610,8 +8663,8 @@
 	                                body: formdata,
 	                                headers: null
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8641,9 +8694,9 @@
 	    //  内部工具
 	    // ------------------------------------------------------------------------------------------------------------
 	    /** CDN 加速地址的公共请求：有效期固定为当天，播放协议固定为 2 */ _proto._getCDNAddress = function _getCDNAddress(path, params, body) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var today, formdata;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        today = distExports$4.DateTime.format(new Date(), 'yyyy-MM-dd');
@@ -8663,8 +8716,8 @@
 	                            this.post(path, {
 	                                body: formdata
 	                            }).then(function(response) {
-	                                return _async_to_generator$d(function() {
-	                                    return _ts_generator$d(this, function(_state) {
+	                                return _async_to_generator$e(function() {
+	                                    return _ts_generator$e(this, function(_state) {
 	                                        switch(_state.label){
 	                                            case 0:
 	                                                return [
@@ -8704,9 +8757,9 @@
 	   * 按时间查询录像片段（/api/lapp/video/by/time），自动翻页，已处理时区
 	   * @param recType 1-云存储，2-本地录像
 	   */ _proto._getVideoByTime = function _getVideoByTime(recType, params) {
-	        return _async_to_generator$d(function() {
+	        return _async_to_generator$e(function() {
 	            var _this, _this__options_token_deviceToken, _this__options_token, data, list, fetchPage;
-	            return _ts_generator$d(this, function(_state) {
+	            return _ts_generator$e(this, function(_state) {
 	                switch(_state.label){
 	                    case 0:
 	                        _this = this;
@@ -8720,9 +8773,9 @@
 	                        if (params.end) data.append('endTime', distExports$4.DateTime.toDate(params.end + '').getTime() + ''); // 毫秒
 	                        list = [];
 	                        fetchPage = function fetchPage1() {
-	                            return _async_to_generator$d(function() {
+	                            return _async_to_generator$e(function() {
 	                                var response, res, _res_data, _res_data1, _res_data2, files;
-	                                return _ts_generator$d(this, function(_state) {
+	                                return _ts_generator$e(this, function(_state) {
 	                                    switch(_state.label){
 	                                        case 0:
 	                                            _state.trys.push([
@@ -8792,7 +8845,7 @@
 	                        _state.sent();
 	                        // 接口返回毫秒，换算成秒
 	                        list = list.map(function(item) {
-	                            return _extends$A({}, item, {
+	                            return _extends$B({}, item, {
 	                                endTime: parseInt(item.endTime / 1000 + '', 10),
 	                                startTime: parseInt(item.startTime / 1000 + '', 10)
 	                            });
@@ -8862,14 +8915,14 @@
 	 * @param theme - Theme
 	 */ function _themeEventemitter(theme) {
 	    // prettier-ignore
-	    theme == null ? void 0 : theme.on(EVENTS$3.audioCodecUnsupported, function(flag) {
+	    theme == null ? void 0 : theme.on(EVENTS$1.audioCodecUnsupported, function(flag) {
 	        var _theme_controls;
 	        if ((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.volumeControl) {
-	            theme.controls.volumeControl.emit(EVENTS$3.audioCodecUnsupported, flag);
+	            theme.controls.volumeControl.emit(EVENTS$1.audioCodecUnsupported, flag);
 	        }
 	    });
 	    // 处理信息提示 duration 单位秒
-	    theme == null ? void 0 : theme.on(EVENTS$3.message, function(message, type, duration) {
+	    theme == null ? void 0 : theme.on(EVENTS$1.message, function(message, type, duration) {
 	        if (/error$/gi.test(type) && [
 	            'ptzError',
 	            'talkError',
@@ -8892,36 +8945,36 @@
 	            (_theme_messageControl3 = theme.messageControl) == null ? void 0 : _theme_messageControl3.info(message, duration);
 	        }
 	    });
-	    theme == null ? void 0 : theme.on(EVENTS$3.audioInfo, function(info) {
+	    theme == null ? void 0 : theme.on(EVENTS$1.audioInfo, function(info) {
 	        var _theme_controls;
 	        // audioFormatName 是私有流的字段
 	        if ((theme == null ? void 0 : (_theme_controls = theme.controls) == null ? void 0 : _theme_controls.volumeControl) && (info.audioFormatName || info.encType)) {
 	            theme.controls.volumeControl.disabled = false;
 	        }
 	    });
-	    theme == null ? void 0 : theme.on(EVENTS$3.videoInfo, function(info) {
+	    theme == null ? void 0 : theme.on(EVENTS$1.videoInfo, function(info) {
 	        // 排除流信息回调触发的事件
 	        if (info) {
 	            var // rerender 画面
 	            _theme_contentControl_emit, _theme_contentControl;
-	            (_theme_contentControl = theme.contentControl) == null ? void 0 : (_theme_contentControl_emit = _theme_contentControl.emit) == null ? void 0 : _theme_contentControl_emit.call(_theme_contentControl, EVENTS$3.videoInfo, info.width, info.height);
+	            (_theme_contentControl = theme.contentControl) == null ? void 0 : (_theme_contentControl_emit = _theme_contentControl.emit) == null ? void 0 : _theme_contentControl_emit.call(_theme_contentControl, EVENTS$1.videoInfo, info.width, info.height);
 	            theme._videoInfo = info;
 	        }
 	    });
-	    theme == null ? void 0 : theme.on(EVENTS$3.resize, function() {
+	    theme == null ? void 0 : theme.on(EVENTS$1.resize, function() {
 	        var // rerender 画面
 	        _theme_contentControl_emit, _theme_contentControl;
-	        (_theme_contentControl = theme.contentControl) == null ? void 0 : (_theme_contentControl_emit = _theme_contentControl.emit) == null ? void 0 : _theme_contentControl_emit.call(_theme_contentControl, EVENTS$3.resize);
+	        (_theme_contentControl = theme.contentControl) == null ? void 0 : (_theme_contentControl_emit = _theme_contentControl.emit) == null ? void 0 : _theme_contentControl_emit.call(_theme_contentControl, EVENTS$1.resize);
 	    });
 	    // 注：此处曾有 `theme.on('getDeviceInfo', …)` 监听，但全仓库没有任何地方 emit 该事件名，
 	    // 回调里也只有一条 console.warn。设备信息走的是 `theme.getDeviceInfoService()`（主动拉取）
 	    // 与 Device 控件的 props，不需要主题层再监听一个不存在的入站事件，故移除。
 	    // 若后续内核确实会 emit，请先在 `EVENTS` 中登记常量再绑定。
-	    theme == null ? void 0 : theme.on(EVENTS$3.firstFrameDisplay, function() {
+	    theme == null ? void 0 : theme.on(EVENTS$1.firstFrameDisplay, function() {
 	        theme._disabled(false);
 	    });
 	    //
-	    theme == null ? void 0 : theme.on(EVENTS$3.play, function(playing) {
+	    theme == null ? void 0 : theme.on(EVENTS$1.play, function(playing) {
 	        var _theme_controls;
 	        if (playing) {
 	            var _theme_messageControl;
@@ -8938,34 +8991,34 @@
 	    // =======================================================
 	    // 对讲
 	    // =======================================================
-	    theme.on(EVENTS$3.talkingChange, function(talking) {
+	    theme.on(EVENTS$1.talkingChange, function(talking) {
 	        var _theme_controls, _theme_controls_talkControl, _theme_controls1;
 	        theme._talking = talking;
 	        if (((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.talkControl) && talking !== ((_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_talkControl = _theme_controls1.talkControl) == null ? void 0 : _theme_controls_talkControl.active)) {
 	            var _theme_controls_talkControl1, _theme_controls2;
-	            (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_talkControl1 = _theme_controls2.talkControl) == null ? void 0 : _theme_controls_talkControl1.emit(EVENTS$3.talkingChange, talking);
+	            (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_talkControl1 = _theme_controls2.talkControl) == null ? void 0 : _theme_controls_talkControl1.emit(EVENTS$1.talkingChange, talking);
 	        }
 	    });
-	    theme.on(EVENTS$3.talkVolumeChange, function(value) {
+	    theme.on(EVENTS$1.talkVolumeChange, function(value) {
 	        var _theme_controls_talkControl_emit, _theme_controls_talkControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_talkControl = _theme_controls.talkControl) == null ? void 0 : (_theme_controls_talkControl_emit = _theme_controls_talkControl.emit) == null ? void 0 : _theme_controls_talkControl_emit.call(_theme_controls_talkControl, EVENTS$3.talkVolumeChange, value);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_talkControl = _theme_controls.talkControl) == null ? void 0 : (_theme_controls_talkControl_emit = _theme_controls_talkControl.emit) == null ? void 0 : _theme_controls_talkControl_emit.call(_theme_controls_talkControl, EVENTS$1.talkVolumeChange, value);
 	    });
 	    // =======================================================
 	    // 语音广播
 	    // =======================================================
-	    theme.on(EVENTS$3.broadcastPanelChange, function(active) {
+	    theme.on(EVENTS$1.broadcastPanelChange, function(active) {
 	        var _theme_controls, _theme_controls_broadcastControl, _theme_controls1;
 	        if (((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.broadcastControl) && active !== ((_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl = _theme_controls1.broadcastControl) == null ? void 0 : _theme_controls_broadcastControl.active)) {
 	            var _theme_controls_broadcastControl1, _theme_controls2;
-	            (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl1 = _theme_controls2.broadcastControl) == null ? void 0 : _theme_controls_broadcastControl1.emit(EVENTS$3.broadcastPanelChange, active);
+	            (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl1 = _theme_controls2.broadcastControl) == null ? void 0 : _theme_controls_broadcastControl1.emit(EVENTS$1.broadcastPanelChange, active);
 	        }
 	    });
 	    // 语音接口结果统一出口：广播面板内置接口与 theme.queryVoiceListService / sendVoiceService / sendVoiceOnceService
 	    // 都会派发 Control.broadcastApiResult，这里按 EVENTS.http 规则只派发一次
-	    theme.on(EVENTS$3.control.broadcastApiResult, function(result) {
+	    theme.on(EVENTS$1.control.broadcastApiResult, function(result) {
 	        var _result_data;
 	        var i18nPrefix = result.api === 'queryVoiceList' ? 'QUERY_VOICE_LIST' : 'SEND_VOICE';
-	        theme.builderEvent(EVENTS$3.http[result.api], result.success ? 'http' : 'httpError', {
+	        theme.builderEvent(EVENTS$1.http[result.api], result.success ? 'http' : 'httpError', {
 	            data: (_result_data = result.data) != null ? _result_data : result,
 	            path: API[result.api]
 	        }, i18nPrefix + "_" + (result.success ? 'SUCCESS' : 'FAILED'));
@@ -8973,17 +9026,17 @@
 	    // =======================================================
 	    // AI对话框
 	    // =======================================================
-	    theme.on(EVENTS$3.aichatChange, function(active) {
+	    theme.on(EVENTS$1.aichatChange, function(active) {
 	        var _theme_controls, _theme_controls_aiChatControl, _theme_controls1;
 	        if (((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.aiChatControl) && active !== ((_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_aiChatControl = _theme_controls1.aiChatControl) == null ? void 0 : _theme_controls_aiChatControl.active)) {
 	            var _theme_controls_aiChatControl1, _theme_controls2;
-	            (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_aiChatControl1 = _theme_controls2.aiChatControl) == null ? void 0 : _theme_controls_aiChatControl1.emit(EVENTS$3.aichatChange, active);
+	            (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_aiChatControl1 = _theme_controls2.aiChatControl) == null ? void 0 : _theme_controls_aiChatControl1.emit(EVENTS$1.aichatChange, active);
 	        }
 	    });
 	    // =======================================================
 	    // 告警消息
 	    // =======================================================
-	    theme.on(EVENTS$3.alarmMessageChange, function(active) {
+	    theme.on(EVENTS$1.alarmMessageChange, function(active) {
 	        var _theme_controls;
 	        if ((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.alarmMessageControl) {
 	            theme.controls.alarmMessageControl._panelOpen = active;
@@ -8992,7 +9045,7 @@
 	    // =======================================================
 	    // 录像列表
 	    // =======================================================
-	    theme.on(EVENTS$3.recListChange, function(active) {
+	    theme.on(EVENTS$1.recListChange, function(active) {
 	        var _theme_controls;
 	        if ((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.recListControl) {
 	            theme.controls.recListControl._panelOpen = active;
@@ -9004,7 +9057,7 @@
 	    // =======================================================
 	    // 录制
 	    // =======================================================
-	    theme.on(EVENTS$3.recordingChange, function(recording) {
+	    theme.on(EVENTS$1.recordingChange, function(recording) {
 	        var _theme_controls, _theme_controls_recordControl, _theme_controls1;
 	        theme._recording = recording;
 	        if (((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.recordControl) && recording !== ((_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_recordControl = _theme_controls1.recordControl) == null ? void 0 : _theme_controls_recordControl.active)) theme.controls.recordControl.active = recording;
@@ -9012,27 +9065,27 @@
 	    // =======================================================
 	    // 清晰度
 	    // =======================================================
-	    theme.on(EVENTS$3.setVideoLevelList, function(list) {
+	    theme.on(EVENTS$1.setVideoLevelList, function(list) {
 	        var _theme_controls_definitionControl_emit, _theme_controls_definitionControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_definitionControl = _theme_controls.definitionControl) == null ? void 0 : (_theme_controls_definitionControl_emit = _theme_controls_definitionControl.emit) == null ? void 0 : _theme_controls_definitionControl_emit.call(_theme_controls_definitionControl, EVENTS$3.setVideoLevelList, list || []);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_definitionControl = _theme_controls.definitionControl) == null ? void 0 : (_theme_controls_definitionControl_emit = _theme_controls_definitionControl.emit) == null ? void 0 : _theme_controls_definitionControl_emit.call(_theme_controls_definitionControl, EVENTS$1.setVideoLevelList, list || []);
 	        // 外部重置清晰度
 	        if (theme.services) theme.services.videoLevelList[theme.services.getKeyName] = list;
 	    });
-	    theme.on(EVENTS$3.currentVideoLevel, function(item, level) {
+	    theme.on(EVENTS$1.currentVideoLevel, function(item, level) {
 	        var _theme_controls_definitionControl_emit, _theme_controls_definitionControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_definitionControl = _theme_controls.definitionControl) == null ? void 0 : (_theme_controls_definitionControl_emit = _theme_controls_definitionControl.emit) == null ? void 0 : _theme_controls_definitionControl_emit.call(_theme_controls_definitionControl, EVENTS$3.currentVideoLevel, item, level);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_definitionControl = _theme_controls.definitionControl) == null ? void 0 : (_theme_controls_definitionControl_emit = _theme_controls_definitionControl.emit) == null ? void 0 : _theme_controls_definitionControl_emit.call(_theme_controls_definitionControl, EVENTS$1.currentVideoLevel, item, level);
 	        theme._currentVideoLevel = item;
 	    });
 	    // =======================================================
 	    // 放大
 	    // =======================================================
-	    theme.on(EVENTS$3.zoomingChange, function(zooming) {
+	    theme.on(EVENTS$1.zoomingChange, function(zooming) {
 	        var _theme_controls, _theme_controls_zoomControl, _theme_controls1;
 	        if (((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.zoomControl) && ((_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_zoomControl = _theme_controls1.zoomControl) == null ? void 0 : _theme_controls_zoomControl.active) !== zooming) {
 	            theme.controls.zoomControl.active = zooming;
 	        }
 	    });
-	    theme.on(EVENTS$3.zoomChange, function(zoom) {
+	    theme.on(EVENTS$1.zoomChange, function(zoom) {
 	        var _theme_controls, _theme_controls_zoomControl, _theme_controls1;
 	        if (((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.zoomControl) && ((_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_zoomControl = _theme_controls1.zoomControl) == null ? void 0 : _theme_controls_zoomControl.value) !== zoom) {
 	            theme.controls.zoomControl.value = zoom;
@@ -9041,51 +9094,53 @@
 	    // =======================================================
 	    // 倍速
 	    // =======================================================
-	    theme.on(EVENTS$3.speedChange, function(speed) {
+	    theme.on(EVENTS$1.speedChange, function(speed) {
 	        var _theme_controls_speedControl_emit, _theme_controls_speedControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_speedControl = _theme_controls.speedControl) == null ? void 0 : (_theme_controls_speedControl_emit = _theme_controls_speedControl.emit) == null ? void 0 : _theme_controls_speedControl_emit.call(_theme_controls_speedControl, EVENTS$3.speedChange, speed);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_speedControl = _theme_controls.speedControl) == null ? void 0 : (_theme_controls_speedControl_emit = _theme_controls_speedControl.emit) == null ? void 0 : _theme_controls_speedControl_emit.call(_theme_controls_speedControl, EVENTS$1.speedChange, speed);
 	    });
 	    // =======================================================
 	    // 码流（主码流 / 子码流）
 	    // =======================================================
-	    theme.on(EVENTS$3.streamTypeChange, function(streamTypeIn) {
+	    theme.on(EVENTS$1.streamTypeChange, function(streamTypeIn) {
 	        var _theme_controls_streamTypeControl_emit, _theme_controls_streamTypeControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_streamTypeControl = _theme_controls.streamTypeControl) == null ? void 0 : (_theme_controls_streamTypeControl_emit = _theme_controls_streamTypeControl.emit) == null ? void 0 : _theme_controls_streamTypeControl_emit.call(_theme_controls_streamTypeControl, EVENTS$3.streamTypeChange, streamTypeIn);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_streamTypeControl = _theme_controls.streamTypeControl) == null ? void 0 : (_theme_controls_streamTypeControl_emit = _theme_controls_streamTypeControl.emit) == null ? void 0 : _theme_controls_streamTypeControl_emit.call(_theme_controls_streamTypeControl, EVENTS$1.streamTypeChange, streamTypeIn);
 	    });
 	    // 默认不支持（不展示）；收到事件才展示。事件是内核下发的权威结果，省略载荷视为支持；
 	    // 控件渲染时拿不到事件的情况由 props.supportLocalRecordStreamType（theme getter 按能力集派生）兜底
-	    theme.on(EVENTS$3.supportLocalRecordStreamType, function(support, streamTypeIn) {
+	    theme.on(EVENTS$1.supportLocalRecordStreamType, function(support, streamTypeIn) {
 	        var _theme_controls_streamTypeControl_setSupported, _theme_controls_streamTypeControl, _theme_controls;
 	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_streamTypeControl = _theme_controls.streamTypeControl) == null ? void 0 : (_theme_controls_streamTypeControl_setSupported = _theme_controls_streamTypeControl.setSupported) == null ? void 0 : _theme_controls_streamTypeControl_setSupported.call(_theme_controls_streamTypeControl, support !== false, streamTypeIn);
 	    });
 	    // =======================================================
 	    // 回放片段
 	    // =======================================================
-	    theme.on(EVENTS$3.setAllDayRecTimes, function(list) {
+	    theme.on(EVENTS$1.setAllDayRecTimes, function(list) {
 	        var _theme_controls_timeLineControl_emit, _theme_controls_timeLineControl, _theme_controls, _theme_controls_recListControl_emit, _theme_controls_recListControl, _theme_controls1, // 播放区间存在时录像列表已在服务端侧按区间查询，这里无需再过滤
 	        _theme_controls_segmentProgressControl_emit, _theme_controls_segmentProgressControl, _theme_controls2;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_timeLineControl = _theme_controls.timeLineControl) == null ? void 0 : (_theme_controls_timeLineControl_emit = _theme_controls_timeLineControl.emit) == null ? void 0 : _theme_controls_timeLineControl_emit.call(_theme_controls_timeLineControl, EVENTS$3.setAllDayRecTimes, list.list);
-	        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls1.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS$3.setAllDayRecTimes, list.list);
-	        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_segmentProgressControl = _theme_controls2.segmentProgressControl) == null ? void 0 : (_theme_controls_segmentProgressControl_emit = _theme_controls_segmentProgressControl.emit) == null ? void 0 : _theme_controls_segmentProgressControl_emit.call(_theme_controls_segmentProgressControl, EVENTS$3.setAllDayRecTimes, list.list);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_timeLineControl = _theme_controls.timeLineControl) == null ? void 0 : (_theme_controls_timeLineControl_emit = _theme_controls_timeLineControl.emit) == null ? void 0 : _theme_controls_timeLineControl_emit.call(_theme_controls_timeLineControl, EVENTS$1.setAllDayRecTimes, list.list);
+	        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls1.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS$1.setAllDayRecTimes, list.list);
+	        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_segmentProgressControl = _theme_controls2.segmentProgressControl) == null ? void 0 : (_theme_controls_segmentProgressControl_emit = _theme_controls_segmentProgressControl.emit) == null ? void 0 : _theme_controls_segmentProgressControl_emit.call(_theme_controls_segmentProgressControl, EVENTS$1.setAllDayRecTimes, list.list);
 	    });
-	    theme.on(EVENTS$3.getOSDTime, function(time) {
+	    theme.on(EVENTS$1.getOSDTime, function(time) {
 	        var _theme_controls_timeLineControl_emit, _theme_controls_timeLineControl, _theme_controls, _theme_controls_recListControl_emit, _theme_controls_recListControl, _theme_controls1, _theme_controls_segmentProgressControl_emit, _theme_controls_segmentProgressControl, _theme_controls2;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_timeLineControl = _theme_controls.timeLineControl) == null ? void 0 : (_theme_controls_timeLineControl_emit = _theme_controls_timeLineControl.emit) == null ? void 0 : _theme_controls_timeLineControl_emit.call(_theme_controls_timeLineControl, EVENTS$3.getOSDTime, time.data);
-	        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls1.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS$3.getOSDTime, time.data);
-	        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_segmentProgressControl = _theme_controls2.segmentProgressControl) == null ? void 0 : (_theme_controls_segmentProgressControl_emit = _theme_controls_segmentProgressControl.emit) == null ? void 0 : _theme_controls_segmentProgressControl_emit.call(_theme_controls_segmentProgressControl, EVENTS$3.getOSDTime, time.data);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_timeLineControl = _theme_controls.timeLineControl) == null ? void 0 : (_theme_controls_timeLineControl_emit = _theme_controls_timeLineControl.emit) == null ? void 0 : _theme_controls_timeLineControl_emit.call(_theme_controls_timeLineControl, EVENTS$1.getOSDTime, time.data);
+	        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls1.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS$1.getOSDTime, time.data);
+	        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_segmentProgressControl = _theme_controls2.segmentProgressControl) == null ? void 0 : (_theme_controls_segmentProgressControl_emit = _theme_controls_segmentProgressControl.emit) == null ? void 0 : _theme_controls_segmentProgressControl_emit.call(_theme_controls_segmentProgressControl, EVENTS$1.getOSDTime, time.data);
 	    });
 	    // 区间播放结束：进度条需要把完成度补到末端（OSD 通常停在末端之前若干秒）
-	    theme.on(EVENTS$3.playbackEnd, function(data) {
+	    theme.on(EVENTS$1.playbackEnd, function(data) {
 	        var _theme_controls_segmentProgressControl_emit, _theme_controls_segmentProgressControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_segmentProgressControl = _theme_controls.segmentProgressControl) == null ? void 0 : (_theme_controls_segmentProgressControl_emit = _theme_controls_segmentProgressControl.emit) == null ? void 0 : _theme_controls_segmentProgressControl_emit.call(_theme_controls_segmentProgressControl, EVENTS$3.playbackEnd, data);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_segmentProgressControl = _theme_controls.segmentProgressControl) == null ? void 0 : (_theme_controls_segmentProgressControl_emit = _theme_controls_segmentProgressControl.emit) == null ? void 0 : _theme_controls_segmentProgressControl_emit.call(_theme_controls_segmentProgressControl, EVENTS$1.playbackEnd, data);
 	    });
 	    // =======================================================
 	    // 全屏
 	    // =======================================================
-	    theme == null ? void 0 : theme.on(EVENTS$3.fullscreenChange, function(info) {
-	        var // 语音广播面板按全屏状态调整挂载节点与弹出方向
-	        _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl = _theme_controls.broadcastControl) == null ? void 0 : (_theme_controls_broadcastControl_emit = _theme_controls_broadcastControl.emit) == null ? void 0 : _theme_controls_broadcastControl_emit.call(_theme_controls_broadcastControl, EVENTS$3.fullscreenChange, info);
+	    theme == null ? void 0 : theme.on(EVENTS$1.fullscreenChange, function(info) {
+	        var // 语音广播 / AI 对话框 / 录像列表面板按全屏状态调整挂载节点与弹出方向
+	        _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls, _theme_controls_aiChatControl_emit, _theme_controls_aiChatControl, _theme_controls1, _theme_controls_recListControl_emit, _theme_controls_recListControl, _theme_controls2;
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl = _theme_controls.broadcastControl) == null ? void 0 : (_theme_controls_broadcastControl_emit = _theme_controls_broadcastControl.emit) == null ? void 0 : _theme_controls_broadcastControl_emit.call(_theme_controls_broadcastControl, EVENTS$1.fullscreenChange, info);
+	        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_aiChatControl = _theme_controls1.aiChatControl) == null ? void 0 : (_theme_controls_aiChatControl_emit = _theme_controls_aiChatControl.emit) == null ? void 0 : _theme_controls_aiChatControl_emit.call(_theme_controls_aiChatControl, EVENTS$1.fullscreenChange, info);
+	        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls2.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS$1.fullscreenChange, info);
 	        if (theme.zoomUtil) {
 	            if ([
 	                0,
@@ -9100,9 +9155,11 @@
 	            }
 	        }
 	    });
-	    theme == null ? void 0 : theme.on(EVENTS$3.orientationChange, function(angle) {
-	        var _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl = _theme_controls.broadcastControl) == null ? void 0 : (_theme_controls_broadcastControl_emit = _theme_controls_broadcastControl.emit) == null ? void 0 : _theme_controls_broadcastControl_emit.call(_theme_controls_broadcastControl, EVENTS$3.orientationChange, angle);
+	    theme == null ? void 0 : theme.on(EVENTS$1.orientationChange, function(angle) {
+	        var _theme_controls_broadcastControl_emit, _theme_controls_broadcastControl, _theme_controls, _theme_controls_aiChatControl_emit, _theme_controls_aiChatControl, _theme_controls1, _theme_controls_recListControl_emit, _theme_controls_recListControl, _theme_controls2;
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_broadcastControl = _theme_controls.broadcastControl) == null ? void 0 : (_theme_controls_broadcastControl_emit = _theme_controls_broadcastControl.emit) == null ? void 0 : _theme_controls_broadcastControl_emit.call(_theme_controls_broadcastControl, EVENTS$1.orientationChange, angle);
+	        (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_aiChatControl = _theme_controls1.aiChatControl) == null ? void 0 : (_theme_controls_aiChatControl_emit = _theme_controls_aiChatControl.emit) == null ? void 0 : _theme_controls_aiChatControl_emit.call(_theme_controls_aiChatControl, EVENTS$1.orientationChange, angle);
+	        (_theme_controls2 = theme.controls) == null ? void 0 : (_theme_controls_recListControl = _theme_controls2.recListControl) == null ? void 0 : (_theme_controls_recListControl_emit = _theme_controls_recListControl.emit) == null ? void 0 : _theme_controls_recListControl_emit.call(_theme_controls_recListControl, EVENTS$1.orientationChange, angle);
 	        if (theme.zoomUtil) {
 	            if ([
 	                0,
@@ -9118,9 +9175,9 @@
 	        }
 	    });
 	    // 日期选择器
-	    theme == null ? void 0 : theme.on(EVENTS$3.control.dateMonthChange, function(dates) {
+	    theme == null ? void 0 : theme.on(EVENTS$1.control.dateMonthChange, function(dates) {
 	        var _theme_controls_dateControl_emit, _theme_controls_dateControl, _theme_controls;
-	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_dateControl = _theme_controls.dateControl) == null ? void 0 : (_theme_controls_dateControl_emit = _theme_controls_dateControl.emit) == null ? void 0 : _theme_controls_dateControl_emit.call(_theme_controls_dateControl, EVENTS$3.control.dateMonthChange, dates);
+	        (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_dateControl = _theme_controls.dateControl) == null ? void 0 : (_theme_controls_dateControl_emit = _theme_controls_dateControl.emit) == null ? void 0 : _theme_controls_dateControl_emit.call(_theme_controls_dateControl, EVENTS$1.control.dateMonthChange, dates);
 	    });
 	}
 	/**
@@ -9131,23 +9188,23 @@
 	    var _theme_controls, _theme_controls1, _theme_controls2, _theme_controls3, _theme_controls4, _theme_controls5, _theme_controls6, _theme_controls7, _theme_controls8, _theme_controls9, _theme_controls10, _theme_controls11, _theme_controls12, _theme_controls13, _theme_controls14, _theme_controls15, _theme_controls16, _theme_controls17, _theme_controls18, _theme_controls19, _theme_controls20, _theme_controls21, _theme_controls22, _theme_controls23, _theme_controls24, _theme_controls25, _theme_controls26, _theme_controls27;
 	    // Controls
 	    if (theme._recFooter) {
-	        theme._recFooter.on(EVENTS$3.theme.recFooterDestroy, function() {
-	            theme.emit(EVENTS$3.theme.recFooterDestroy);
+	        theme._recFooter.on(EVENTS$1.theme.recFooterDestroy, function() {
+	            theme.emit(EVENTS$1.theme.recFooterDestroy);
 	        });
 	    }
 	    if (theme._mobileExtend) {
-	        theme._mobileExtend.on(EVENTS$3.theme.mobileExtendDestroy, function() {
-	            theme.emit(EVENTS$3.theme.mobileExtendDestroy);
+	        theme._mobileExtend.on(EVENTS$1.theme.mobileExtendDestroy, function() {
+	            theme.emit(EVENTS$1.theme.mobileExtendDestroy);
 	        });
 	    }
 	    // 主题和控件之间通过 事件监听进行通信， （不推荐回调，因为控件不能定义统一回调函数和控件间通信不好做）
 	    // controls => theme => 对外
 	    if (theme._pauseControl) {
 	        // 播放暂停控件
-	        theme._pauseControl.on(EVENTS$3.control.play, function(playing, form) {
+	        theme._pauseControl.on(EVENTS$1.control.play, function(playing, form) {
 	            if (!theme.playing) {
 	                theme.playing = playing;
-	                theme.emit(EVENTS$3.control.play, playing, form);
+	                theme.emit(EVENTS$1.control.play, playing, form);
 	            }
 	        });
 	    }
@@ -9155,172 +9212,172 @@
 	    if ((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.playControl) {
 	        // 播放暂停控件播放状态变化
 	        // prettier-ignore
-	        theme.controls.playControl.on(EVENTS$3.control.play, function(playing) {
+	        theme.controls.playControl.on(EVENTS$1.control.play, function(playing) {
 	            if (theme.playing !== playing) {
 	                theme.playing = playing;
-	                theme.emit(EVENTS$3.control.play, playing);
+	                theme.emit(EVENTS$1.control.play, playing);
 	            }
 	        });
-	        theme.controls.playControl.on(EVENTS$3.control.playDestroy, function() {
-	            theme.emit(EVENTS$3.control.playDestroy);
+	        theme.controls.playControl.on(EVENTS$1.control.playDestroy, function() {
+	            theme.emit(EVENTS$1.control.playDestroy);
 	        });
 	    }
 	    // 音量控件
 	    if ((_theme_controls1 = theme.controls) == null ? void 0 : _theme_controls1.volumeControl) {
 	        // 音量控件音量变化
 	        // prettier-ignore
-	        theme.controls.volumeControl.on(EVENTS$3.control.volumechange, function(volume, muted) {
+	        theme.controls.volumeControl.on(EVENTS$1.control.volumechange, function(volume, muted) {
 	            if (theme.muted !== muted) theme.muted = muted;
 	            if (theme.volume !== volume) theme.volume = volume;
-	            theme.emit(EVENTS$3.control.volumechange, volume, muted);
+	            theme.emit(EVENTS$1.control.volumechange, volume, muted);
 	        });
-	        theme.controls.volumeControl.on(EVENTS$3.control.volumePanelOpenChange, function(open, volume, muted) {
-	            theme.emit(EVENTS$3.control.volumePanelOpenChange, open, volume, muted);
+	        theme.controls.volumeControl.on(EVENTS$1.control.volumePanelOpenChange, function(open, volume, muted) {
+	            theme.emit(EVENTS$1.control.volumePanelOpenChange, open, volume, muted);
 	        });
-	        theme.controls.volumeControl.on(EVENTS$3.control.volumeDestroy, function() {
-	            theme.emit(EVENTS$3.control.volumeDestroy);
+	        theme.controls.volumeControl.on(EVENTS$1.control.volumeDestroy, function() {
+	            theme.emit(EVENTS$1.control.volumeDestroy);
 	        });
 	    }
 	    // 云台控件
 	    if ((_theme_controls2 = theme.controls) == null ? void 0 : _theme_controls2.ptzControl) {
-	        theme.controls.ptzControl.on(EVENTS$3.control.ptzPanelOpenChange, function(open) {
+	        theme.controls.ptzControl.on(EVENTS$1.control.ptzPanelOpenChange, function(open) {
 	            if (Utils.isMobile) theme.emit(CLEAR_TIMER_HEADER_FOOTER_ANIMATION, open);
-	            theme.emit(EVENTS$3.control.ptzPanelOpenChange, open);
+	            theme.emit(EVENTS$1.control.ptzPanelOpenChange, open);
 	        });
-	        theme.controls.ptzControl.on(EVENTS$3.control.ptzSpeedChange, function(speed) {
-	            theme.emit(EVENTS$3.control.ptzSpeedChange, speed);
-	            theme.emit(EVENTS$3.ptzSpeedChange, speed);
+	        theme.controls.ptzControl.on(EVENTS$1.control.ptzSpeedChange, function(speed) {
+	            theme.emit(EVENTS$1.control.ptzSpeedChange, speed);
+	            theme.emit(EVENTS$1.ptzSpeedChange, speed);
 	        });
-	        theme.controls.ptzControl.on(EVENTS$3.control.ptzError, function(info) {
-	            theme.emit(EVENTS$3.control.ptzError, info);
+	        theme.controls.ptzControl.on(EVENTS$1.control.ptzError, function(info) {
+	            theme.emit(EVENTS$1.control.ptzError, info);
 	            var message = theme.i18n.t(info.localeKey);
 	            if (/^\[missing/.test(message)) {
 	                message = info.msg;
 	            }
-	            theme.emit(EVENTS$3.message, message + " [" + info.code + "]", 'ptzError', 2);
+	            theme.emit(EVENTS$1.message, message + " [" + info.code + "]", 'ptzError', 2);
 	        });
-	        theme.controls.ptzControl.on(EVENTS$3.control.ptzDestroy, function() {
-	            theme.emit(EVENTS$3.control.ptzDestroy);
+	        theme.controls.ptzControl.on(EVENTS$1.control.ptzDestroy, function() {
+	            theme.emit(EVENTS$1.control.ptzDestroy);
 	        });
 	    }
 	    // 录制控件
 	    if ((_theme_controls3 = theme.controls) == null ? void 0 : _theme_controls3.recordControl) {
-	        theme.controls.recordControl.on(EVENTS$3.control.recordingChange, function(recording) {
-	            if (theme.recording !== recording) theme.emit(EVENTS$3.control.recordingChange, recording);
+	        theme.controls.recordControl.on(EVENTS$1.control.recordingChange, function(recording) {
+	            if (theme.recording !== recording) theme.emit(EVENTS$1.control.recordingChange, recording);
 	        });
-	        theme.controls.recordControl.on(EVENTS$3.control.recordDestroy, function() {
-	            theme.emit(EVENTS$3.control.recordDestroy);
+	        theme.controls.recordControl.on(EVENTS$1.control.recordDestroy, function() {
+	            theme.emit(EVENTS$1.control.recordDestroy);
 	        });
 	    }
 	    // 对讲控件
 	    if ((_theme_controls4 = theme.controls) == null ? void 0 : _theme_controls4.talkControl) {
-	        theme.controls.talkControl.on(EVENTS$3.control.talkingChange, function(talking) {
-	            if (theme.talking !== talking) theme.emit(EVENTS$3.control.talkingChange, talking);
+	        theme.controls.talkControl.on(EVENTS$1.control.talkingChange, function(talking) {
+	            if (theme.talking !== talking) theme.emit(EVENTS$1.control.talkingChange, talking);
 	        });
-	        theme.controls.talkControl.on(EVENTS$3.control.talkDestroy, function() {
-	            theme.emit(EVENTS$3.control.talkDestroy);
+	        theme.controls.talkControl.on(EVENTS$1.control.talkDestroy, function() {
+	            theme.emit(EVENTS$1.control.talkDestroy);
 	        });
 	    }
 	    // 语音广播控件
 	    if ((_theme_controls5 = theme.controls) == null ? void 0 : _theme_controls5.broadcastControl) {
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastPanelChange, function(active) {
-	            theme.emit(EVENTS$3.control.broadcastPanelChange, active);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastPanelChange, function(active) {
+	            theme.emit(EVENTS$1.control.broadcastPanelChange, active);
 	        });
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastDestroy, function() {
-	            theme.emit(EVENTS$3.control.broadcastDestroy);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastDestroy, function() {
+	            theme.emit(EVENTS$1.control.broadcastDestroy);
 	        });
 	        // 广播面板自带接口：转发语音列表与接口结果（EVENTS.http 的派发见 _themeEventemitter，与 theme.xxxService 共用）
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastVoiceListChange, function(list) {
-	            theme.emit(EVENTS$3.control.broadcastVoiceListChange, list);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastVoiceListChange, function(list) {
+	            theme.emit(EVENTS$1.control.broadcastVoiceListChange, list);
 	        });
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastApiResult, function(result) {
-	            theme.emit(EVENTS$3.control.broadcastApiResult, result);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastApiResult, function(result) {
+	            theme.emit(EVENTS$1.control.broadcastApiResult, result);
 	        });
 	        // 广播面板录音：转发录音过程事件
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastVoiceRecorded, function(data) {
-	            theme.emit(EVENTS$3.control.broadcastVoiceRecorded, data);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastVoiceRecorded, function(data) {
+	            theme.emit(EVENTS$1.control.broadcastVoiceRecorded, data);
 	        });
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastRecordStart, function() {
-	            theme.emit(EVENTS$3.control.broadcastRecordStart);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastRecordStart, function() {
+	            theme.emit(EVENTS$1.control.broadcastRecordStart);
 	        });
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastRecordStop, function() {
-	            theme.emit(EVENTS$3.control.broadcastRecordStop);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastRecordStop, function() {
+	            theme.emit(EVENTS$1.control.broadcastRecordStop);
 	        });
-	        theme.controls.broadcastControl.on(EVENTS$3.control.broadcastRecordComplete, function(voiceFile) {
-	            theme.emit(EVENTS$3.control.broadcastRecordComplete, voiceFile);
+	        theme.controls.broadcastControl.on(EVENTS$1.control.broadcastRecordComplete, function(voiceFile) {
+	            theme.emit(EVENTS$1.control.broadcastRecordComplete, voiceFile);
 	        });
 	    }
 	    // AI对话框
 	    if ((_theme_controls6 = theme.controls) == null ? void 0 : _theme_controls6.aiChatControl) {
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatChange, function(active) {
-	            theme.emit(EVENTS$3.control.aichatChange, active);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatChange, function(active) {
+	            theme.emit(EVENTS$1.control.aichatChange, active);
 	        });
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatDestroy, function() {
-	            theme.emit(EVENTS$3.control.aichatDestroy);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatDestroy, function() {
+	            theme.emit(EVENTS$1.control.aichatDestroy);
 	        });
 	        // 面板内的业务事件：转成主题级事件，SDK / 业务方无需直接拿面板实例
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatMessageSent, function(data) {
-	            theme.emit(EVENTS$3.control.aichatMessageSent, data);
-	            theme.emit(EVENTS$3.aiMessageSent, data);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatMessageSent, function(data) {
+	            theme.emit(EVENTS$1.control.aichatMessageSent, data);
+	            theme.emit(EVENTS$1.aiMessageSent, data);
 	        });
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatQuickAction, function(data) {
-	            theme.emit(EVENTS$3.control.aichatQuickAction, data);
-	            theme.emit(EVENTS$3.aiQuickAction, data);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatQuickAction, function(data) {
+	            theme.emit(EVENTS$1.control.aichatQuickAction, data);
+	            theme.emit(EVENTS$1.aiQuickAction, data);
 	        });
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatViewAll, function(data) {
-	            theme.emit(EVENTS$3.control.aichatViewAll, data);
-	            theme.emit(EVENTS$3.aiViewAll, data);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatViewAll, function(data) {
+	            theme.emit(EVENTS$1.control.aichatViewAll, data);
+	            theme.emit(EVENTS$1.aiViewAll, data);
 	        });
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatVideoPlay, function(data) {
-	            theme.emit(EVENTS$3.control.aichatVideoPlay, data);
-	            theme.emit(EVENTS$3.aiVideoPlay, data);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatVideoPlay, function(data) {
+	            theme.emit(EVENTS$1.control.aichatVideoPlay, data);
+	            theme.emit(EVENTS$1.aiVideoPlay, data);
 	        });
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatUpgradeService, function(data) {
-	            theme.emit(EVENTS$3.control.aichatUpgradeService, data);
-	            theme.emit(EVENTS$3.aiUpgradeService, data);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatUpgradeService, function(data) {
+	            theme.emit(EVENTS$1.control.aichatUpgradeService, data);
+	            theme.emit(EVENTS$1.aiUpgradeService, data);
 	        });
-	        theme.controls.aiChatControl.on(EVENTS$3.control.aichatError, function(data) {
-	            theme.emit(EVENTS$3.control.aichatError, data);
-	            theme.emit(EVENTS$3.aiChatError, data);
+	        theme.controls.aiChatControl.on(EVENTS$1.control.aichatError, function(data) {
+	            theme.emit(EVENTS$1.control.aichatError, data);
+	            theme.emit(EVENTS$1.aiChatError, data);
 	        });
 	    }
 	    // 直播按钮
 	    if ((_theme_controls7 = theme.controls) == null ? void 0 : _theme_controls7.liveControl) {
-	        theme.controls.liveControl.on(EVENTS$3.control.liveChange, function() {
+	        theme.controls.liveControl.on(EVENTS$1.control.liveChange, function() {
 	            var _theme_controls;
 	            // 直接设置回放下拉控件为非激活状态
 	            if ((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.recDropdownControl) {
 	                theme.controls.recDropdownControl.active = false;
 	            }
-	            theme.emit(EVENTS$3.control.liveChange);
-	            theme.emit(EVENTS$3.playTypeChange, 'live');
+	            theme.emit(EVENTS$1.control.liveChange);
+	            theme.emit(EVENTS$1.playTypeChange, 'live');
 	        });
 	    }
 	    // 回放下拉
 	    if ((_theme_controls8 = theme.controls) == null ? void 0 : _theme_controls8.recDropdownControl) {
-	        theme.controls.recDropdownControl.on(EVENTS$3.control.recDropdownChange, function(type) {
+	        theme.controls.recDropdownControl.on(EVENTS$1.control.recDropdownChange, function(type) {
 	            var _theme_controls;
 	            // 直接设置直播控件为非激活状态
 	            if ((_theme_controls = theme.controls) == null ? void 0 : _theme_controls.liveControl) {
 	                theme.controls.liveControl.active = false;
 	            }
-	            theme.emit(EVENTS$3.control.recDropdownChange, type);
-	            theme.emit(EVENTS$3.playTypeChange, type);
+	            theme.emit(EVENTS$1.control.recDropdownChange, type);
+	            theme.emit(EVENTS$1.playTypeChange, type);
 	        });
 	    }
 	    // 告警消息
 	    if ((_theme_controls9 = theme.controls) == null ? void 0 : _theme_controls9.alarmMessageControl) {
-	        theme.controls.alarmMessageControl.on(EVENTS$3.control.alarmMessageChange, function(active) {
-	            theme.emit(EVENTS$3.control.alarmMessageChange, active);
+	        theme.controls.alarmMessageControl.on(EVENTS$1.control.alarmMessageChange, function(active) {
+	            theme.emit(EVENTS$1.control.alarmMessageChange, active);
 	        });
 	    }
 	    // 录像列表
 	    if ((_theme_controls10 = theme.controls) == null ? void 0 : _theme_controls10.recListControl) {
-	        theme.controls.recListControl.on(EVENTS$3.control.recListChange, function(active) {
-	            theme.emit(EVENTS$3.control.recListChange, active);
+	        theme.controls.recListControl.on(EVENTS$1.control.recListChange, function(active) {
+	            theme.emit(EVENTS$1.control.recListChange, active);
 	        });
-	        theme.controls.recListControl.on(EVENTS$3.control.recListDestroy, function() {
-	            theme.emit(EVENTS$3.control.recListDestroy);
+	        theme.controls.recListControl.on(EVENTS$1.control.recListDestroy, function() {
+	            theme.emit(EVENTS$1.control.recListDestroy);
 	        });
 	    }
 	    // 播放地址切换后同步 Live/RecDropdown 激活状态
@@ -9328,7 +9385,7 @@
 	    // 注意：_controlEventemitter 每次 _renderTheme 都会执行，这里的监听挂在 theme 上，
 	    // 必须先移除上一次的引用，避免 changeTheme 反复切换导致监听器无限累积（内存泄漏 + 重复执行）。
 	    if (theme._onFirstFrameSync) {
-	        theme.removeListener(EVENTS$3.firstFrameDisplay, theme._onFirstFrameSync);
+	        theme.removeListener(EVENTS$1.firstFrameDisplay, theme._onFirstFrameSync);
 	        theme._onFirstFrameSync = null;
 	    }
 	    if (((_theme_controls11 = theme.controls) == null ? void 0 : _theme_controls11.liveControl) || ((_theme_controls12 = theme.controls) == null ? void 0 : _theme_controls12.recDropdownControl) || ((_theme_controls13 = theme.controls) == null ? void 0 : _theme_controls13.streamTypeControl)) {
@@ -9340,7 +9397,7 @@
 	                var _ref;
 	                theme.controls.streamTypeControl.syncByRecType(theme.playType);
 	                var streamTypeIn = +((_ref = urlInfo == null ? void 0 : urlInfo.streamTypeIn) != null ? _ref : 0);
-	                if (streamTypeIn === 1 || streamTypeIn === 2) theme.controls.streamTypeControl.emit(EVENTS$3.streamTypeChange, streamTypeIn);
+	                if (streamTypeIn === 1 || streamTypeIn === 2) theme.controls.streamTypeControl.emit(EVENTS$1.streamTypeChange, streamTypeIn);
 	            }
 	            if ((_theme_controls1 = theme.controls) == null ? void 0 : _theme_controls1.liveControl) {
 	                theme.controls.liveControl._syncActiveByUrlInfo(urlInfo);
@@ -9349,128 +9406,128 @@
 	                theme.controls.recDropdownControl._syncActiveByUrlInfo(urlInfo);
 	            }
 	        };
-	        theme.on(EVENTS$3.firstFrameDisplay, theme._onFirstFrameSync);
+	        theme.on(EVENTS$1.firstFrameDisplay, theme._onFirstFrameSync);
 	    }
 	    // 缩放控件
 	    if ((_theme_controls14 = theme.controls) == null ? void 0 : _theme_controls14.zoomControl) {
-	        theme.controls.zoomControl.on(EVENTS$3.control.zoomChange, function(value, _percent, _range) {
+	        theme.controls.zoomControl.on(EVENTS$1.control.zoomChange, function(value, _percent, _range) {
 	            if (theme.zoom !== value) {
 	                theme.zoom = value;
-	                theme.emit(EVENTS$3.control.zoomChange, value);
+	                theme.emit(EVENTS$1.control.zoomChange, value);
 	            }
 	        });
-	        theme.controls.zoomControl.on(EVENTS$3.control.zoomPanelOpenChange, function(open, _zoom) {
+	        theme.controls.zoomControl.on(EVENTS$1.control.zoomPanelOpenChange, function(open, _zoom) {
 	            if (theme.zooming !== open) {
 	                theme.zooming = open;
-	                theme.emit(EVENTS$3.control.zoomPanelOpenChange, open);
+	                theme.emit(EVENTS$1.control.zoomPanelOpenChange, open);
 	            }
 	        });
-	        theme.controls.zoomControl.on(EVENTS$3.control.zoomDestroy, function() {
+	        theme.controls.zoomControl.on(EVENTS$1.control.zoomDestroy, function() {
 	            if (theme.zooming) {
 	                theme.zoom = 1;
 	                theme.zooming = false;
 	            }
-	            theme.emit(EVENTS$3.control.zoomDestroy);
+	            theme.emit(EVENTS$1.control.zoomDestroy);
 	        });
 	    }
 	    // 清晰度控件
 	    if ((_theme_controls15 = theme.controls) == null ? void 0 : _theme_controls15.definitionControl) {
-	        theme.controls.definitionControl.on(EVENTS$3.control.definitionPanelOpenChange, function(open, definition, item) {
+	        theme.controls.definitionControl.on(EVENTS$1.control.definitionPanelOpenChange, function(open, definition, item) {
 	            theme.emit(CLEAR_TIMER_HEADER_FOOTER_ANIMATION, open, definition);
-	            theme.emit(EVENTS$3.control.definitionPanelOpenChange, open, definition, item);
+	            theme.emit(EVENTS$1.control.definitionPanelOpenChange, open, definition, item);
 	        });
-	        theme.controls.definitionControl.on(EVENTS$3.control.definitionChange, function(definition, item) {
-	            theme.emit(EVENTS$3.control.definitionChange, definition, item);
+	        theme.controls.definitionControl.on(EVENTS$1.control.definitionChange, function(definition, item) {
+	            theme.emit(EVENTS$1.control.definitionChange, definition, item);
 	        });
-	        theme.controls.definitionControl.on(EVENTS$3.control.definitionDestroy, function() {
-	            theme.emit(EVENTS$3.control.definitionDestroy);
+	        theme.controls.definitionControl.on(EVENTS$1.control.definitionDestroy, function() {
+	            theme.emit(EVENTS$1.control.definitionDestroy);
 	        });
 	    }
 	    // 倍速控件
 	    if ((_theme_controls16 = theme.controls) == null ? void 0 : _theme_controls16.speedControl) {
-	        theme.controls.speedControl.on(EVENTS$3.control.speedPanelOpenChange, function(open, speed, item) {
+	        theme.controls.speedControl.on(EVENTS$1.control.speedPanelOpenChange, function(open, speed, item) {
 	            theme.emit(CLEAR_TIMER_HEADER_FOOTER_ANIMATION, open, speed);
-	            theme.emit(EVENTS$3.control.speedPanelOpenChange, open, speed, item);
+	            theme.emit(EVENTS$1.control.speedPanelOpenChange, open, speed, item);
 	        });
-	        theme.controls.speedControl.on(EVENTS$3.control.speedChange, function(speed, item) {
-	            theme.emit(EVENTS$3.control.speedChange, speed, item);
+	        theme.controls.speedControl.on(EVENTS$1.control.speedChange, function(speed, item) {
+	            theme.emit(EVENTS$1.control.speedChange, speed, item);
 	        });
-	        theme.controls.speedControl.on(EVENTS$3.control.speedDestroy, function() {
-	            theme.emit(EVENTS$3.control.speedDestroy);
+	        theme.controls.speedControl.on(EVENTS$1.control.speedDestroy, function() {
+	            theme.emit(EVENTS$1.control.speedDestroy);
 	        });
 	    }
 	    // 码流切换控件
 	    if ((_theme_controls17 = theme.controls) == null ? void 0 : _theme_controls17.streamTypeControl) {
-	        theme.controls.streamTypeControl.on(EVENTS$3.control.streamTypePanelOpenChange, function(open, streamTypeIn, item) {
+	        theme.controls.streamTypeControl.on(EVENTS$1.control.streamTypePanelOpenChange, function(open, streamTypeIn, item) {
 	            theme.emit(CLEAR_TIMER_HEADER_FOOTER_ANIMATION, open, streamTypeIn);
-	            theme.emit(EVENTS$3.control.streamTypePanelOpenChange, open, streamTypeIn, item);
+	            theme.emit(EVENTS$1.control.streamTypePanelOpenChange, open, streamTypeIn, item);
 	        });
-	        theme.controls.streamTypeControl.on(EVENTS$3.control.streamTypeChange, function(streamTypeIn, item) {
-	            theme.emit(EVENTS$3.control.streamTypeChange, streamTypeIn, item);
+	        theme.controls.streamTypeControl.on(EVENTS$1.control.streamTypeChange, function(streamTypeIn, item) {
+	            theme.emit(EVENTS$1.control.streamTypeChange, streamTypeIn, item);
 	        });
-	        theme.controls.streamTypeControl.on(EVENTS$3.control.streamTypeDestroy, function() {
-	            theme.emit(EVENTS$3.control.streamTypeDestroy);
+	        theme.controls.streamTypeControl.on(EVENTS$1.control.streamTypeDestroy, function() {
+	            theme.emit(EVENTS$1.control.streamTypeDestroy);
 	        });
 	    }
 	    // 截图控件
 	    if ((_theme_controls18 = theme.controls) == null ? void 0 : _theme_controls18.capturePictureControl) {
-	        theme.controls.capturePictureControl.on(EVENTS$3.control.capturePicture, function(options) {
-	            theme.emit(EVENTS$3.control.capturePicture, options);
+	        theme.controls.capturePictureControl.on(EVENTS$1.control.capturePicture, function(options) {
+	            theme.emit(EVENTS$1.control.capturePicture, options);
 	        });
-	        theme.controls.capturePictureControl.on(EVENTS$3.control.capturePictureDestroy, function() {
-	            theme.emit(EVENTS$3.control.capturePictureDestroy);
+	        theme.controls.capturePictureControl.on(EVENTS$1.control.capturePictureDestroy, function() {
+	            theme.emit(EVENTS$1.control.capturePictureDestroy);
 	        });
 	    }
 	    // 全屏控件
 	    if ((_theme_controls19 = theme.controls) == null ? void 0 : _theme_controls19.fullscreenControl) {
-	        theme.controls.fullscreenControl.on(EVENTS$3.control.fullscreenDestroy, function() {
-	            theme.emit(EVENTS$3.control.fullscreenDestroy);
+	        theme.controls.fullscreenControl.on(EVENTS$1.control.fullscreenDestroy, function() {
+	            theme.emit(EVENTS$1.control.fullscreenDestroy);
 	        });
 	    }
 	    // 全局全屏控件
 	    if ((_theme_controls20 = theme.controls) == null ? void 0 : _theme_controls20.globalFullscreenControl) {
-	        theme.controls.globalFullscreenControl.on(EVENTS$3.control.globalFullscreenDestroy, function() {
-	            theme.emit(EVENTS$3.control.globalFullscreenDestroy);
+	        theme.controls.globalFullscreenControl.on(EVENTS$1.control.globalFullscreenDestroy, function() {
+	            theme.emit(EVENTS$1.control.globalFullscreenDestroy);
 	        });
 	    }
 	    // 设备信息控件
 	    if ((_theme_controls21 = theme.controls) == null ? void 0 : _theme_controls21.deviceControl) {
-	        theme.controls.deviceControl.on(EVENTS$3.control.deviceDestroy, function() {
-	            theme.emit(EVENTS$3.control.deviceDestroy);
+	        theme.controls.deviceControl.on(EVENTS$1.control.deviceDestroy, function() {
+	            theme.emit(EVENTS$1.control.deviceDestroy);
 	        });
 	    }
 	    // 回放类型切换控件
 	    if ((_theme_controls22 = theme.controls) == null ? void 0 : _theme_controls22.recControl) {
 	        // prettier-ignore
-	        theme.controls.recControl.on(EVENTS$3.control.recTypeChange, function(type) {
+	        theme.controls.recControl.on(EVENTS$1.control.recTypeChange, function(type) {
 	            if (theme.playType !== type) {
 	                var _theme__headerMoreControl, _theme_controls_speedControl_emit, _theme_controls_speedControl, _theme_controls, _theme_controls_streamTypeControl_emit, _theme_controls_streamTypeControl, _theme_controls1;
-	                theme.emit(EVENTS$3.control.recTypeChange, type);
-	                theme.emit(EVENTS$3.playTypeChange, type);
+	                theme.emit(EVENTS$1.control.recTypeChange, type);
+	                theme.emit(EVENTS$1.playTypeChange, type);
 	                if ((_theme__headerMoreControl = theme._headerMoreControl) == null ? void 0 : _theme__headerMoreControl.picker) {
 	                    theme._headerMoreControl.picker.open = false;
 	                }
-	                (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_speedControl = _theme_controls.speedControl) == null ? void 0 : (_theme_controls_speedControl_emit = _theme_controls_speedControl.emit) == null ? void 0 : _theme_controls_speedControl_emit.call(_theme_controls_speedControl, EVENTS$3.control.recTypeChange, type);
-	                (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_streamTypeControl = _theme_controls1.streamTypeControl) == null ? void 0 : (_theme_controls_streamTypeControl_emit = _theme_controls_streamTypeControl.emit) == null ? void 0 : _theme_controls_streamTypeControl_emit.call(_theme_controls_streamTypeControl, EVENTS$3.control.recTypeChange, type);
+	                (_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_speedControl = _theme_controls.speedControl) == null ? void 0 : (_theme_controls_speedControl_emit = _theme_controls_speedControl.emit) == null ? void 0 : _theme_controls_speedControl_emit.call(_theme_controls_speedControl, EVENTS$1.control.recTypeChange, type);
+	                (_theme_controls1 = theme.controls) == null ? void 0 : (_theme_controls_streamTypeControl = _theme_controls1.streamTypeControl) == null ? void 0 : (_theme_controls_streamTypeControl_emit = _theme_controls_streamTypeControl.emit) == null ? void 0 : _theme_controls_streamTypeControl_emit.call(_theme_controls_streamTypeControl, EVENTS$1.control.recTypeChange, type);
 	            }
 	        });
-	        theme.controls.recControl.on(EVENTS$3.control.recDestroy, function() {
-	            theme.emit(EVENTS$3.control.recDestroy);
+	        theme.controls.recControl.on(EVENTS$1.control.recDestroy, function() {
+	            theme.emit(EVENTS$1.control.recDestroy);
 	        });
 	    }
 	    // 回放片段进度条控件：拖动/点击后与时间轴共用同一条 seek 通道，
 	    // 这里必须把控件实例上的事件中继到 theme，否则 SDK 层收不到（拖动看似生效但不会 seek）
 	    if ((_theme_controls23 = theme.controls) == null ? void 0 : _theme_controls23.segmentProgressControl) {
-	        theme.controls.segmentProgressControl.on(EVENTS$3.control.timeLineChange, function(date) {
-	            theme.emit(EVENTS$3.control.timeLineChange, date);
+	        theme.controls.segmentProgressControl.on(EVENTS$1.control.timeLineChange, function(date) {
+	            theme.emit(EVENTS$1.control.timeLineChange, date);
 	        });
 	    }
 	    // 时间轴控件
 	    if ((_theme_controls24 = theme.controls) == null ? void 0 : _theme_controls24.timeLineControl) {
-	        theme.controls.timeLineControl.on(EVENTS$3.control.timeLineChange, function(date) {
-	            theme.emit(EVENTS$3.control.timeLineChange, date);
+	        theme.controls.timeLineControl.on(EVENTS$1.control.timeLineChange, function(date) {
+	            theme.emit(EVENTS$1.control.timeLineChange, date);
 	        });
-	        theme.controls.timeLineControl.on(EVENTS$3.control.timeLinePanelOpenChange, function(open) {
+	        theme.controls.timeLineControl.on(EVENTS$1.control.timeLinePanelOpenChange, function(open) {
 	            var _theme_controls_dateControl, _theme_controls, _theme_controls_timeControl, _theme_controls1;
 	            if ((_theme_controls = theme.controls) == null ? void 0 : (_theme_controls_dateControl = _theme_controls.dateControl) == null ? void 0 : _theme_controls_dateControl.datePicker) {
 	                var _theme_controls_dateControl_datePicker, _theme_controls_dateControl1, _theme_controls2;
@@ -9480,10 +9537,10 @@
 	                var _theme_controls_timeControl_timePicker, _theme_controls_timeControl1, _theme_controls3;
 	                (_theme_controls3 = theme.controls) == null ? void 0 : (_theme_controls_timeControl1 = _theme_controls3.timeControl) == null ? void 0 : (_theme_controls_timeControl_timePicker = _theme_controls_timeControl1.timePicker) == null ? void 0 : _theme_controls_timeControl_timePicker.hide();
 	            }
-	            theme.emit(EVENTS$3.control.timeLinePanelOpenChange, open);
+	            theme.emit(EVENTS$1.control.timeLinePanelOpenChange, open);
 	        });
-	        theme.controls.timeLineControl.on(EVENTS$3.control.timeLineDestroy, function() {
-	            theme.emit(EVENTS$3.control.timeLineDestroy);
+	        theme.controls.timeLineControl.on(EVENTS$1.control.timeLineDestroy, function() {
+	            theme.emit(EVENTS$1.control.timeLineDestroy);
 	        });
 	        // this.emit("TimeLine.onSectionIconClick", result)
 	        theme.controls.timeLineControl.on('TimeLine.onSectionIconClick', function(result) {
@@ -9497,43 +9554,43 @@
 	    }
 	    // 日历控件
 	    if ((_theme_controls25 = theme.controls) == null ? void 0 : _theme_controls25.dateControl) {
-	        theme.controls.dateControl.on(EVENTS$3.control.datePanelOpenChange, function(open, date) {
-	            theme.emit(EVENTS$3.control.datePanelOpenChange, open, date);
+	        theme.controls.dateControl.on(EVENTS$1.control.datePanelOpenChange, function(open, date) {
+	            theme.emit(EVENTS$1.control.datePanelOpenChange, open, date);
 	        });
-	        theme.controls.dateControl.on(EVENTS$3.control.dateChange, function(date) {
-	            theme.emit(EVENTS$3.control.dateChange, date);
+	        theme.controls.dateControl.on(EVENTS$1.control.dateChange, function(date) {
+	            theme.emit(EVENTS$1.control.dateChange, date);
 	        });
-	        theme.controls.dateControl.on(EVENTS$3.control.datePanelMonthChange, function(date, month) {
-	            theme.emit(EVENTS$3.control.datePanelMonthChange, date, month);
+	        theme.controls.dateControl.on(EVENTS$1.control.datePanelMonthChange, function(date, month) {
+	            theme.emit(EVENTS$1.control.datePanelMonthChange, date, month);
 	        });
-	        theme.controls.dateControl.on(EVENTS$3.control.datePanelYearChange, function(date, year) {
-	            theme.emit(EVENTS$3.control.datePanelYearChange, date, year);
+	        theme.controls.dateControl.on(EVENTS$1.control.datePanelYearChange, function(date, year) {
+	            theme.emit(EVENTS$1.control.datePanelYearChange, date, year);
 	        });
-	        theme.controls.dateControl.on(EVENTS$3.control.dateDestroy, function() {
-	            theme.emit(EVENTS$3.control.dateDestroy);
+	        theme.controls.dateControl.on(EVENTS$1.control.dateDestroy, function() {
+	            theme.emit(EVENTS$1.control.dateDestroy);
 	        });
 	    }
 	    // 时间控件
 	    if ((_theme_controls26 = theme.controls) == null ? void 0 : _theme_controls26.timeControl) {
-	        theme.controls.timeControl.on(EVENTS$3.control.timePanelOpenChange, function(open, time) {
-	            theme.emit(EVENTS$3.control.timePanelOpenChange, open, time);
+	        theme.controls.timeControl.on(EVENTS$1.control.timePanelOpenChange, function(open, time) {
+	            theme.emit(EVENTS$1.control.timePanelOpenChange, open, time);
 	        });
-	        theme.controls.timeControl.on(EVENTS$3.control.timeChange, function(time) {
-	            theme.emit(EVENTS$3.control.timeChange, time);
+	        theme.controls.timeControl.on(EVENTS$1.control.timeChange, function(time) {
+	            theme.emit(EVENTS$1.control.timeChange, time);
 	        });
 	    }
 	    // 回放片段列表
 	    if ((_theme_controls27 = theme.controls) == null ? void 0 : _theme_controls27.recListControl) {
-	        theme.controls.recListControl.on(EVENTS$3.control.recListCardClick, function(section, index, sections) {
-	            theme.emit(EVENTS$3.control.recListCardClick, section, index, sections);
+	        theme.controls.recListControl.on(EVENTS$1.control.recListCardClick, function(section, index, sections) {
+	            theme.emit(EVENTS$1.control.recListCardClick, section, index, sections);
 	        });
 	    }
 	}
 	var ignoreList = [
-	    EVENTS$3.getOSDTime,
-	    EVENTS$3.setAllDayRecTimes,
-	    EVENTS$3.talkVolumeChange,
-	    EVENTS$3.control.recListCardClick
+	    EVENTS$1.getOSDTime,
+	    EVENTS$1.setAllDayRecTimes,
+	    EVENTS$1.talkVolumeChange,
+	    EVENTS$1.control.recListCardClick
 	];
 	/**
 	 * 打印所有事件触发日志（仅主题层， 没有控件层因为已经透传到主题层了）
@@ -9623,17 +9680,17 @@
 	    if (protoProps) _defineProperties$6(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _extends$z() {
-	    _extends$z = Object.assign || function assign(target) {
+	function _extends$A() {
+	    _extends$A = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$z.apply(this, arguments);
+	    return _extends$A.apply(this, arguments);
 	}
-	function _inherits$r(subClass, superClass) {
+	function _inherits$s(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -9644,14 +9701,14 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$w(subClass, superClass);
+	    if (superClass) _set_prototype_of$y(subClass, superClass);
 	}
-	function _set_prototype_of$w(o, p) {
-	    _set_prototype_of$w = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$y(o, p) {
+	    _set_prototype_of$y = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$w(o, p);
+	    return _set_prototype_of$y(o, p);
 	}
 	var ZOOM_DEFAULT_OPTIONS = {
 	    open: false,
@@ -9661,17 +9718,17 @@
 	 * 电子放大控件
 	 * @category Control
 	 */ var Zoom$1 = /*#__PURE__*/ function(Control) {
-	    _inherits$r(Zoom, Control);
+	    _inherits$s(Zoom, Control);
 	    function Zoom(options) {
 	        var _this;
-	        _this = Control.call(this, _extends$z({}, options, {
+	        _this = Control.call(this, _extends$A({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'zoom'
 	        })) || this, _this._value = 1, _this._isRotated = false;
 	        _this._options = Object.assign({}, ZOOM_DEFAULT_OPTIONS, options || {});
 	        _this._render();
-	        _this.emit(EVENTS$3.zoomChange, function(zoom) {
+	        _this.emit(EVENTS$1.zoomChange, function(zoom) {
 	            if (_this._progress) {
 	                _this.value = zoom;
 	            }
@@ -9710,7 +9767,7 @@
 	                if (value !== _this._value) {
 	                    _this._value = value;
 	                    _this._options.onChange == null ? void 0 : _this._options.onChange.call(_this._options, value, percent, range);
-	                    _this.emit(EVENTS$3.control.zoomChange, value, percent, range);
+	                    _this.emit(EVENTS$1.control.zoomChange, value, percent, range);
 	                }
 	            },
 	            renderText: function renderText(value) {
@@ -9768,12 +9825,12 @@
 	                if (this.active) {
 	                    var _this__$zoomPanel_classList, _this__$zoomPanel;
 	                    (_this__$zoomPanel = this._$zoomPanel) == null ? void 0 : (_this__$zoomPanel_classList = _this__$zoomPanel.classList) == null ? void 0 : _this__$zoomPanel_classList.remove("" + PREFIX_CLASS$1 + "-hide");
-	                    this.emit(EVENTS$3.control.zoomPanelOpenChange, true);
+	                    this.emit(EVENTS$1.control.zoomPanelOpenChange, true);
 	                } else {
 	                    var _this__$zoomPanel_classList1, _this__$zoomPanel1;
 	                    (_this__$zoomPanel1 = this._$zoomPanel) == null ? void 0 : (_this__$zoomPanel_classList1 = _this__$zoomPanel1.classList) == null ? void 0 : _this__$zoomPanel_classList1.add("" + PREFIX_CLASS$1 + "-hide");
 	                    this._progress.value = 1;
-	                    this.emit(EVENTS$3.control.zoomPanelOpenChange, false);
+	                    this.emit(EVENTS$1.control.zoomPanelOpenChange, false);
 	                }
 	            }
 	        },
@@ -9799,18 +9856,18 @@
 	*/
 	function _create_class$j(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}var ZOOM_DEFAULT_POSITION=[0,0],DefaultOptions$2={initialZoom:1,defaultCursor:"pointer",scrollVelocity:.1,animDuration:.25,allowZoom:true,allowPan:true,onChange:function(){},onTranslateChange:function(){},onTap:function(){},max:8,min:1,zoomStep:.1,allowTouchEvents:false,allowWheel:true,ignoredMouseButtons:[],doubleTouchMaxDelay:300,decelerationDuration:750},Zoom=function(){function Zoom(container,options){var _this=this;this._dragging=false,this.destroy=function(){_this.setAllowZoom(false),_this.reset(),_this.removeEventListeners();},this.setTransform=function(trans){_this.transform=trans;},this.getTransform=function(){return _this.transform},this.updateTranslate=function(){var translateX=0,translateY=0;translateX=_this.percentPos[0]<0?_this.percentPos[0]<-0.5*(_this.zoom-1)?-0.5*(_this.zoom-1):_this.percentPos[0]:_this.percentPos[0]>.5*(_this.zoom-1)?.5*(_this.zoom-1):_this.percentPos[0],translateY=_this.percentPos[1]<0?_this.percentPos[1]<-0.5*(_this.zoom-1)?-0.5*(_this.zoom-1):_this.percentPos[1]:_this.percentPos[1]>.5*(_this.zoom-1)?.5*(_this.zoom-1):_this.percentPos[1],_this.percentPos=[translateX,translateY];},this.update=function(){_this.container&&(_this.updateTranslate(),_this.container.style.transition="transform ease-out "+_this.transition+"s",_this.container.style.transform="translate3d("+100*_this.percentPos[0]+"%, "+100*_this.percentPos[1]+"%, 0) scale("+_this.zoom+")");},this.setAllowZoom=function(allow){_this.options.allowZoom=allow;},this.setZoom=function(zoom,reset){zoom=parseFloat(zoom.toFixed(_this.getPrecision(_this.options.zoomStep))),_this.zoom!==zoom&&(_this.zoom=zoom,_this.update(),null==_this.options.onChange||_this.options.onChange.call(_this.options,+_this.zoom.toFixed(_this.getPrecision(_this.options.zoomStep)),reset));},this.getZoom=function(){return _this.zoom},this.setPos=function(pos){var _this_container,_this_container1,containerWidth=null==(_this_container=_this.container)?void 0:_this_container.clientWidth,containerHeight=null==(_this_container1=_this.container)?void 0:_this_container1.clientHeight;+_this.pos[0]===pos[0]&&+_this.pos[1]===pos[1]||(_this.percentPos=[pos[0]/containerWidth,pos[1]/containerHeight],_this.update(),null==_this.options.onTranslateChange||_this.options.onTranslateChange.call(_this.options,{posX:pos[0],posY:pos[1]}));},this.setTransitionDuration=function(duration){_this.transition=duration,_this.update();},this.setCursor=function(cursor){_this.container&&(_this.container.style.cssText+="cursor:"+cursor+";",_this.cursor=cursor);},this.zoomIn=function(value){var _this_options_max,_this_options_max1,newPosX=_this.pos[0],newPosY=_this.pos[1],prevZoom=_this.zoom,newZoom=prevZoom+value<(null!=(_this_options_max=_this.options.max)?_this_options_max:8)?prevZoom+value:null!=(_this_options_max1=_this.options.max)?_this_options_max1:8;newZoom!==prevZoom&&(newPosX=newPosX*(newZoom-1)/(prevZoom>1?prevZoom-1:prevZoom),newPosY=newPosY*(newZoom-1)/(prevZoom>1?prevZoom-1:prevZoom)),_this.setZoom(newZoom),_this.setPos([newPosX,newPosY]),_this.setTransitionDuration(_this.options.animDuration);},this.zoomOut=function(value){var _this_options_min,_this_options_min1,newPosX=_this.pos[0],newPosY=_this.pos[1],prevZoom=_this.zoom,newZoom=prevZoom-value>(null!=(_this_options_min=_this.options.min)?_this_options_min:1)?prevZoom-value:null!=(_this_options_min1=_this.options.min)?_this_options_min1:1;newZoom!==prevZoom&&(newPosX=newPosX*(newZoom-1)/(prevZoom-1),newPosY=newPosY*(newZoom-1)/(prevZoom-1)),_this.setZoom(newZoom),_this.setPos([newPosX,newPosY]),_this.setTransitionDuration(_this.options.animDuration);},this.zoomToZone=function(relX,relY,relWidth,relHeight){var _this_container;if(_this.container){var _this_options_max,newPosX=_this.pos[0],newPosY=_this.pos[1],parentRect=(null==(_this_container=_this.container)?void 0:_this_container.parentNode).getBoundingClientRect(),prevZoom=_this.zoom,optimalZoomX=parentRect.width/relWidth,optimalZoomY=parentRect.height/relHeight,newZoom=Math.min(optimalZoomX,optimalZoomY,null!=(_this_options_max=_this.options.max)?_this_options_max:8),rect=_this.container.getBoundingClientRect(),_ref=[rect.width/prevZoom/2,rect.height/prevZoom/2],_ref1=[relX+relWidth/2,relY+relHeight/2];newPosX=(_ref[0]-_ref1[0])*newZoom,newPosY=(_ref[1]-_ref1[1])*newZoom,_this.setZoom(newZoom),_this.setPos([newPosX,newPosY]),_this.setTransitionDuration(_this.options.animDuration);}},this.getNewPosition=function(x,y,newZoom){var prevZoom=[_this.zoom,_this.pos[0],_this.pos[1]][0];if(1===newZoom||!_this)return ZOOM_DEFAULT_POSITION;var _ref1=[_this.container.clientWidth,_this.container.clientHeight],clientWidth=_ref1[0],clientHeight=_ref1[1];if(newZoom>prevZoom)return [0,0];var w=-(x-clientWidth/2)/(clientWidth/2)*newZoom/2,h=-(y-clientHeight/2)/(clientHeight/2)*newZoom/2;return w>newZoom/2-.5&&(w=3.5),h>newZoom/2-.5&&(h=3.5),[clientWidth*w,clientHeight*h]},this.fullZoomInOnPosition=function(x,y){var _this_options_max,zoom=null!=(_this_options_max=_this.options.max)?_this_options_max:DefaultOptions$2.max;_this.setZoom(null!=zoom?zoom:DefaultOptions$2.max),_this.setPos(_this.getNewPosition(x,y,zoom)),_this.setTransitionDuration(_this.options.animDuration);},this.getLimitedShift=function(shift,minLimit,maxLimit,minElement,maxElement){if(shift>0){if(minElement>minLimit)return 0;if(minElement+shift>minLimit)return minLimit-minElement}else if(shift<0){if(maxElement<maxLimit)return 0;if(maxElement+shift<maxLimit)return maxLimit-maxElement}return shift},this.getCursor=function(canMoveOnX,canMoveOnY){return canMoveOnX&&canMoveOnY?"move":canMoveOnX?"ew-resize":canMoveOnY?"ns-resize":"auto"},this.move=function(shiftX,shiftY,transitionDuration){if(void 0===transitionDuration&&(transitionDuration=0),_this.container){var newPosX=_this.pos[0],newPosY=_this.pos[1],rect=_this.container.getBoundingClientRect(),parentRect=_this.container.parentNode.getBoundingClientRect(),shiftHorizontal=_this.transform?shiftY:shiftX,shiftVertical=_this.transform?shiftX:shiftY,_ref=_this.transform?[rect.height>parentRect.bottom-parentRect.top,shiftVertical>0&&rect.top-parentRect.top<0,shiftVertical<0&&rect.bottom-parentRect.bottom>0]:[rect.width>parentRect.right-parentRect.left,shiftHorizontal>0&&rect.left-parentRect.left<0,shiftHorizontal<0&&rect.right-parentRect.right>0],canMoveOnX=_ref[0]||_ref[1]||_ref[2];canMoveOnX&&(_this.transform?newPosX+=_this.getLimitedShift(shiftVertical,parentRect.top,parentRect.bottom,rect.top,rect.bottom):newPosX+=_this.getLimitedShift(shiftHorizontal,parentRect.left,parentRect.right,rect.left,rect.right));var _ref1=_this.transform?[rect.width>parentRect.right-parentRect.left,shiftHorizontal>0&&rect.right-parentRect.right<0,shiftHorizontal<0&&rect.left-parentRect.left>0]:[rect.height>parentRect.bottom-parentRect.top,shiftVertical>0&&rect.top-parentRect.top<0,shiftVertical<0&&rect.bottom-parentRect.bottom>0],canMoveOnY=_ref1[0]||_ref1[1]||_ref1[2];if(canMoveOnY)if(_this.transform){newPosY+=function(shift,minLimit,maxLimit,minElement,maxElement){if(shift>0){if(maxElement<maxLimit+1)return 0;if(maxElement+shift<maxLimit+1)return maxLimit-maxElement}else if(shift<0){if(minElement+1>minLimit)return 0;if(minElement+1+shift>minLimit)return minLimit-minElement}return shift}(shiftHorizontal,parentRect.left,parentRect.right,rect.left,rect.right);}else newPosY+=_this.getLimitedShift(shiftVertical,parentRect.top,parentRect.bottom,rect.top,rect.bottom);var cursor=_this.getCursor(canMoveOnX,canMoveOnY);_this.setPos([newPosX,newPosY]),_this.setCursor(cursor),_this.setTransitionDuration(transitionDuration);}},this.isDoubleTapping=function(){var _this_lastTouchTime,_this_options_doubleTouchMaxDelay,_this_lastDoubleTapTime,_this_options_doubleTouchMaxDelay1,touchTime=(new Date).getTime();return touchTime-(null!=(_this_lastTouchTime=_this.lastTouchTime)?_this_lastTouchTime:0)<(null!=(_this_options_doubleTouchMaxDelay=_this.options.doubleTouchMaxDelay)?_this_options_doubleTouchMaxDelay:300)&&touchTime-(null!=(_this_lastDoubleTapTime=_this.lastDoubleTapTime)?_this_lastDoubleTapTime:0)>(null!=(_this_options_doubleTouchMaxDelay1=_this.options.doubleTouchMaxDelay)?_this_options_doubleTouchMaxDelay1:750)?(_this.lastDoubleTapTime=touchTime,true):(_this.lastTouchTime=touchTime,false)},this.startDeceleration=function(lastShiftOnX,lastShiftOnY){var startTimestamp=null,startDecelerationMove=function(timestamp){null===startTimestamp&&(startTimestamp=timestamp);var _this_options_decelerationDuration,_this_options_decelerationDuration1,_this_options_decelerationDuration2,progress=timestamp-startTimestamp,ratio=((null!=(_this_options_decelerationDuration=_this.options.decelerationDuration)?_this_options_decelerationDuration:750)-progress)/(null!=(_this_options_decelerationDuration1=_this.options.decelerationDuration)?_this_options_decelerationDuration1:750),_ref=[lastShiftOnX*ratio,lastShiftOnY*ratio],shiftX=_ref[0],shiftY=_ref[1];progress<(null!=(_this_options_decelerationDuration2=_this.options.decelerationDuration)?_this_options_decelerationDuration2:750)&&Math.max(Math.abs(shiftX),Math.abs(shiftY))>1?(_this.move(shiftX,shiftY,0),_this.lastRequestAnimationId=requestAnimationFrame(startDecelerationMove)):_this.lastRequestAnimationId=null;};_this.lastRequestAnimationId=requestAnimationFrame(startDecelerationMove);},this.reset=function(){_this.setZoom(_this.options.initialZoom,true),_this.cursor=_this.options.defaultCursor,_this.setTransitionDuration(_this.options.animDuration),_this.setPos(ZOOM_DEFAULT_POSITION);},this.addScale=function(scale){ void 0===scale&&(scale=1),_this.handleZoomAdd(scale);},this.handleZoomAdd=function(scale){if(void 0===scale&&(scale=1),_this.options.allowZoom&&_this.options.allowWheel){var _this_options_max,newZoom=parseFloat((_this.zoom+scale).toFixed(_this.getPrecision(_this.options.zoomStep)));newZoom>(null!=(_this_options_max=_this.options.max)?_this_options_max:8)&&(newZoom=8),_this.setZoom(newZoom),_this.setPos(_this.pos),_this.setTransitionDuration(.05);}},this.subScale=function(scale){ void 0===scale&&(scale=1),_this.handleZoomSub(scale);},this.handleZoomSub=function(scale){if(void 0===scale&&(scale=1),_this.options.allowZoom&&_this.options.allowWheel){var newZoom=parseFloat((_this.zoom-scale).toFixed(_this.getPrecision(_this.options.zoomStep)));newZoom<1&&(newZoom=1),_this.setZoom(newZoom),_this.setPos(_this.pos),_this.setTransitionDuration(.05);}},this.handleMouseWheel=function(event){if(event.preventDefault(),_this.options.allowZoom&&_this.options.allowWheel){var _this_options_max,_this_options_min,velocity=event.deltaY<0?_this.options.scrollVelocity:0-_this.options.scrollVelocity,newZoom=parseFloat(Math.max(Math.min(_this.zoom+velocity,null!=(_this_options_max=_this.options.max)?_this_options_max:8),null!=(_this_options_min=_this.options.min)?_this_options_min:1).toFixed(_this.getPrecision(_this.options.zoomStep)));_this.setZoom(newZoom),_this.setTransitionDuration(.05);}},this.handleMouseStart=function(event){var _this_options_ignoredMouseButtons;event.preventDefault(),_this.options.allowPan&&!(null==(_this_options_ignoredMouseButtons=_this.options.ignoredMouseButtons)?void 0:_this_options_ignoredMouseButtons.includes(event.button))&&(_this._dragging=true,_this.lastRequestAnimationId&&cancelAnimationFrame(_this.lastRequestAnimationId),_this.lastCursor=_this.getCoordinates(event));},this.handleMouseMove=function(event){event.preventDefault(),_this.options.allowPan&&_this.lastCursor&&_this._dragging&&_this._touchOrMouseDrag(event);},this.handleMouseStop=function(event){event.preventDefault(),_this.lastShift&&(_this.startDeceleration(_this.lastShift[0],_this.lastShift[1]),_this.lastShift=null),_this.lastCursor=null,_this.setCursor("auto"),_this._dragging=false;},this.handleTouchStart=function(event){var isThisDoubleTapping=_this.isDoubleTapping();_this.isMultiTouch=event.touches.length,_this.options.allowTouchEvents||event.preventDefault(),_this.lastRequestAnimationId&&cancelAnimationFrame(_this.lastRequestAnimationId);var _this_getCoordinates=_this.getCoordinates(event.touches[0]),posX=_this_getCoordinates[0],posY=_this_getCoordinates[1];if(_this.isMultiTouch>1)_this.lastCursor=[posX,posY];else if(isThisDoubleTapping&&_this.options.allowZoom)if(1===_this.zoom){var _this_container_getBoundingClientRect=_this.container.getBoundingClientRect();_this_container_getBoundingClientRect.top,_this_container_getBoundingClientRect.left;var ref,ref1,x=_this_container_getBoundingClientRect.x,y=_this_container_getBoundingClientRect.y;posX=(ref1=[posX-(x=(ref=_this.transform?[y,x]:[x,y])[0]),posY-(y=ref[1])])[0],posY=ref1[1],_this.fullZoomInOnPosition(posX,posY);}else _this.reset();else _this._tapStartTime=(new Date).getTime(),_this.options.allowPan&&(_this.lastCursor=[posX,posY]);},this.handleTouchMove=function(event){if(_this.options.allowTouchEvents||event.preventDefault(),_this.lastCursor)if(1===_this.isMultiTouch)_this._touchOrMouseDrag(event.touches[0]),_this.lastTouchDistance=null;else if(_this.isMultiTouch>1){var newZoom=_this.zoom,_this_getCoordinates=_this.getCoordinates(event.touches[0]),pos1X=_this_getCoordinates[0],pos1Y=_this_getCoordinates[1],_this_getCoordinates1=_this.getCoordinates(event.touches[1]),pos2X=_this_getCoordinates1[0],pos2Y=_this_getCoordinates1[1],distance=Math.sqrt(Math.pow(pos2X-pos1X,2)+Math.pow(pos2Y-pos1Y,2));if(_this.lastTouchDistance&&distance&&distance!==_this.lastTouchDistance){var _this_options_max,_this_options_min,_this_options_max1;if(_this.options.allowZoom)if((newZoom+=(distance-_this.lastTouchDistance)/100)>(null!=(_this_options_max=_this.options.max)?_this_options_max:8))newZoom=null!=(_this_options_max1=_this.options.max)?_this_options_max1:8;else if(newZoom<(null!=(_this_options_min=_this.options.min)?_this_options_min:1)){var _this_options_min1;newZoom=null!=(_this_options_min1=_this.options.min)?_this_options_min1:1;}_this.setZoom(newZoom),_this.setTransitionDuration(0);}_this.lastCursor=[pos1X,pos1Y],_this.lastTouchDistance=distance;}},this.handleTouchStop=function(){_this.lastShift&&(_this.startDeceleration(_this.lastShift[0],_this.lastShift[1]),_this.lastShift=null),_this._tapStartTime&&(new Date).getTime()-_this._tapStartTime<200&&(null==_this.options.onTap||_this.options.onTap.call(_this.options)),_this._tapStartTime=void 0,_this.lastCursor=null,_this.lastTouchDistance=null,_this.isMultiTouch=0;},this.container=container,this.options=Object.assign({},DefaultOptions$2,options||{}),this.percentPos=ZOOM_DEFAULT_POSITION,this.transition=this.options.animDuration,this.zoom=1,this.cursor="auto",this.lastCursor=[0,0],this.lastShift=null,this.lastTouchDistance=null,this.lastRequestAnimationId=null,this.lastTouchTime=(new Date).getTime(),this.lastDoubleTapTime=(new Date).getTime(),this.transform=false,this.isMultiTouch=1,this.handleMouseMove=this.handleMouseMove.bind(this),this.handleMouseStart=this.handleMouseStart.bind(this),this.handleMouseStop=this.handleMouseStop.bind(this),this.handleMouseWheel=this.handleMouseWheel.bind(this),this.handleTouchStart=this.handleTouchStart.bind(this),this.handleTouchMove=this.handleTouchMove.bind(this),this.handleTouchStop=this.handleTouchStop.bind(this),this.getZoom=this.getZoom.bind(this),this.setZoom=this.setZoom.bind(this);}var _proto=Zoom.prototype;return _proto.setUpEventListeners=function(){var refCurrentValue=this.container;window.matchMedia("(pointer: fine)").matches?(this.options.allowWheel&&(null==refCurrentValue||refCurrentValue.addEventListener("wheel",this.handleMouseWheel,{passive:false})),null==refCurrentValue||refCurrentValue.addEventListener("mousedown",this.handleMouseStart,{passive:false}),null==refCurrentValue||refCurrentValue.addEventListener("mousemove",this.handleMouseMove,{passive:false}),null==refCurrentValue||refCurrentValue.addEventListener("mouseup",this.handleMouseStop,{passive:false}),null==refCurrentValue||refCurrentValue.addEventListener("mouseleave",this.handleMouseStop,{passive:false})):(null==refCurrentValue||refCurrentValue.addEventListener("touchstart",this.handleTouchStart,{passive:false}),null==refCurrentValue||refCurrentValue.addEventListener("touchmove",this.handleTouchMove,{passive:false}),null==refCurrentValue||refCurrentValue.addEventListener("touchend",this.handleTouchStop,{passive:false}),null==refCurrentValue||refCurrentValue.addEventListener("touchcancel",this.handleTouchStop,{passive:false}));},_proto.removeEventListeners=function(){var refCurrentValue=this.container;window.matchMedia("(pointer: fine)").matches?(this.options.allowWheel&&(null==refCurrentValue||refCurrentValue.removeEventListener("wheel",this.handleMouseWheel)),null==refCurrentValue||refCurrentValue.removeEventListener("mousedown",this.handleMouseStart),null==refCurrentValue||refCurrentValue.removeEventListener("mousemove",this.handleMouseMove),null==refCurrentValue||refCurrentValue.removeEventListener("mouseup",this.handleMouseStop),null==refCurrentValue||refCurrentValue.removeEventListener("mouseleave",this.handleMouseStop)):(null==refCurrentValue||refCurrentValue.removeEventListener("touchstart",this.handleTouchStart),null==refCurrentValue||refCurrentValue.removeEventListener("touchmove",this.handleTouchMove),null==refCurrentValue||refCurrentValue.removeEventListener("touchend",this.handleTouchStop),null==refCurrentValue||refCurrentValue.removeEventListener("touchcancel",this.handleTouchStop));},_proto.getPrecision=function(value){ void 0===value&&(value=1);var valueStr=value.toString();return valueStr.includes(".")?valueStr.split(".")[1].length:1},_proto.getCoordinates=function(event){var clientHeight=this.container.clientHeight,clientTop=this.container.clientTop,clientLeft=this.container.clientLeft,_ref=this.transform?[event.clientY,clientHeight-event.clientX]:[event.clientX-clientTop,event.clientY-clientLeft];return [_ref[0],_ref[1]]},_proto._touchOrMouseDrag=function(event){if(this.lastCursor){var _this_getCoordinates=this.getCoordinates(event),posX=_this_getCoordinates[0],posY=_this_getCoordinates[1],shiftX=posX-this.lastCursor[0],shiftY=posY-this.lastCursor[1];this.move(shiftX,shiftY,0),this.lastCursor=[posX,posY],this.lastShift=[shiftX,shiftY];}},_create_class$j(Zoom,[{key:"pos",get:function(){return [this.container.clientWidth*this.percentPos[0],this.container.clientHeight*this.percentPos[1]]}}]),Zoom}();Zoom.VERSION="1.0.0-beta.2";
 
-	function _extends$y() {
-	    _extends$y = Object.assign || function assign(target) {
+	function _extends$z() {
+	    _extends$z = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$y.apply(this, arguments);
+	    return _extends$z.apply(this, arguments);
 	}
 	function __zoom(theme, container, options) {
-	    theme.zoomUtil = new Zoom(container, _extends$y({}, options || {}, {
+	    theme.zoomUtil = new Zoom(container, _extends$z({}, options || {}, {
 	        min: 1,
 	        onChange: function onChange(zoom, reset) {
 	            if (zoom !== theme._zoom) {
@@ -9821,14 +9878,14 @@
 	        },
 	        onTranslateChange: function onTranslateChange(pos) {
 	            var _options_onTranslateChange;
-	            theme.emit(EVENTS$3.zoomTranslateChange, pos);
+	            theme.emit(EVENTS$1.zoomTranslateChange, pos);
 	            options == null ? void 0 : (_options_onTranslateChange = options.onTranslateChange) == null ? void 0 : _options_onTranslateChange.call(options, pos);
 	        },
 	        onTap: options == null ? void 0 : options.onTap
 	    }));
 	}
 
-	function asyncGeneratorStep$c(gen, resolve, reject, _next, _throw, key, arg) {
+	function asyncGeneratorStep$d(gen, resolve, reject, _next, _throw, key, arg) {
 	    try {
 	        var info = gen[key](arg);
 	        var value = info.value;
@@ -9839,32 +9896,32 @@
 	    if (info.done) resolve(value);
 	    else Promise.resolve(value).then(_next, _throw);
 	}
-	function _async_to_generator$c(fn) {
+	function _async_to_generator$d(fn) {
 	    return function() {
 	        var self = this, args = arguments;
 	        return new Promise(function(resolve, reject) {
 	            var gen = fn.apply(self, args);
 	            function _next(value) {
-	                asyncGeneratorStep$c(gen, resolve, reject, _next, _throw, "next", value);
+	                asyncGeneratorStep$d(gen, resolve, reject, _next, _throw, "next", value);
 	            }
 	            function _throw(err) {
-	                asyncGeneratorStep$c(gen, resolve, reject, _next, _throw, "throw", err);
+	                asyncGeneratorStep$d(gen, resolve, reject, _next, _throw, "throw", err);
 	            }
 	            _next(undefined);
 	        });
 	    };
 	}
-	function _extends$x() {
-	    _extends$x = Object.assign || function assign(target) {
+	function _extends$y() {
+	    _extends$y = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$x.apply(this, arguments);
+	    return _extends$y.apply(this, arguments);
 	}
-	function _ts_generator$c(thisArg, body) {
+	function _ts_generator$d(thisArg, body) {
 	    var f, y, t, _ = {
 	        label: 0,
 	        sent: function() {
@@ -9998,7 +10055,7 @@
 	        }
 	        if (item.isrender !== 0 && REC_GROUP.includes(item.iconId)) {
 	            // TODO: 因为回放是一组， 位置以第一个位置为准
-	            recControls.push(recControls[0] ? _extends$x({}, item, {
+	            recControls.push(recControls[0] ? _extends$y({}, item, {
 	                part: recControls[0].part
 	            }) : item);
 	            return false;
@@ -10021,7 +10078,7 @@
 	        }
 	        if (item.isrender !== 0 && REC_GROUP.includes(item.iconId)) {
 	            // TODO: 因为回放是一组， 位置以第一个位置为准
-	            recControls.push(recControls[0] ? _extends$x({}, item, {
+	            recControls.push(recControls[0] ? _extends$y({}, item, {
 	                part: recControls[0].part
 	            }) : item);
 	            return false;
@@ -10084,9 +10141,9 @@
 	 * @param data 主题数据或模板id(萤石开放平台轻应用32位模板字符串)或模板名称
 	 * @returns
 	 */ function getThemeData(theme, data) {
-	    return _async_to_generator$c(function() {
+	    return _async_to_generator$d(function() {
 	        var themeData, _theme_logger, template, e;
-	        return _ts_generator$c(this, function(_state) {
+	        return _ts_generator$d(this, function(_state) {
 	            switch(_state.label){
 	                case 0:
 	                    themeData = data;
@@ -10142,7 +10199,7 @@
 	                        2,
 	                        null
 	                    ];
-	                    theme.emit(EVENTS$3.message, theme.i18n.t('FETCH_THEME_FAILED') + ' ' + data, 'themeError');
+	                    theme.emit(EVENTS$1.message, theme.i18n.t('FETCH_THEME_FAILED') + ' ' + data, 'themeError');
 	                    return [
 	                        2,
 	                        null
@@ -10159,7 +10216,7 @@
 	                        2,
 	                        null
 	                    ];
-	                    theme.emit(EVENTS$3.message, theme.i18n.t('FETCH_THEME_FAILED') + ' ' + data, 'themeError');
+	                    theme.emit(EVENTS$1.message, theme.i18n.t('FETCH_THEME_FAILED') + ' ' + data, 'themeError');
 	                    return [
 	                        2,
 	                        null
@@ -10294,6 +10351,47 @@
 	    return Component;
 	}();
 
+	function _extends$x() {
+	    _extends$x = Object.assign || function assign(target) {
+	        for(var i = 1; i < arguments.length; i++){
+	            var source = arguments[i];
+	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
+	        }
+	        return target;
+	    };
+	    return _extends$x.apply(this, arguments);
+	}
+	function _inherits$r(subClass, superClass) {
+	    if (typeof superClass !== "function" && superClass !== null) {
+	        throw new TypeError("Super expression must either be null or a function");
+	    }
+	    subClass.prototype = Object.create(superClass && superClass.prototype, {
+	        constructor: {
+	            value: subClass,
+	            writable: true,
+	            configurable: true
+	        }
+	    });
+	    if (superClass) _set_prototype_of$x(subClass, superClass);
+	}
+	function _set_prototype_of$x(o, p) {
+	    _set_prototype_of$x = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	        o.__proto__ = p;
+	        return o;
+	    };
+	    return _set_prototype_of$x(o, p);
+	}
+	var Footer$1 = /*#__PURE__*/ function(Component) {
+	    _inherits$r(Footer, Component);
+	    function Footer(options) {
+	        if (options === void 0) options = {};
+	        return Component.call(this, _extends$x({}, options, {
+	            cType: 'footer'
+	        })) || this;
+	    }
+	    return Footer;
+	}(Component);
+
 	function _extends$w() {
 	    _extends$w = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
@@ -10315,61 +10413,20 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$v(subClass, superClass);
+	    if (superClass) _set_prototype_of$w(subClass, superClass);
 	}
-	function _set_prototype_of$v(o, p) {
-	    _set_prototype_of$v = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$w(o, p) {
+	    _set_prototype_of$w = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$v(o, p);
-	}
-	var Footer$1 = /*#__PURE__*/ function(Component) {
-	    _inherits$q(Footer, Component);
-	    function Footer(options) {
-	        if (options === void 0) options = {};
-	        return Component.call(this, _extends$w({}, options, {
-	            cType: 'footer'
-	        })) || this;
-	    }
-	    return Footer;
-	}(Component);
-
-	function _extends$v() {
-	    _extends$v = Object.assign || function assign(target) {
-	        for(var i = 1; i < arguments.length; i++){
-	            var source = arguments[i];
-	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
-	        }
-	        return target;
-	    };
-	    return _extends$v.apply(this, arguments);
-	}
-	function _inherits$p(subClass, superClass) {
-	    if (typeof superClass !== "function" && superClass !== null) {
-	        throw new TypeError("Super expression must either be null or a function");
-	    }
-	    subClass.prototype = Object.create(superClass && superClass.prototype, {
-	        constructor: {
-	            value: subClass,
-	            writable: true,
-	            configurable: true
-	        }
-	    });
-	    if (superClass) _set_prototype_of$u(subClass, superClass);
-	}
-	function _set_prototype_of$u(o, p) {
-	    _set_prototype_of$u = Object.setPrototypeOf || function setPrototypeOf(o, p) {
-	        o.__proto__ = p;
-	        return o;
-	    };
-	    return _set_prototype_of$u(o, p);
+	    return _set_prototype_of$w(o, p);
 	}
 	var Header$1 = /*#__PURE__*/ function(Component) {
-	    _inherits$p(Header, Component);
+	    _inherits$q(Header, Component);
 	    function Header(options) {
 	        if (options === void 0) options = {};
-	        return Component.call(this, _extends$v({}, options, {
+	        return Component.call(this, _extends$w({}, options, {
 	            cType: 'header'
 	        })) || this;
 	    }
@@ -10532,17 +10589,17 @@
 	    };
 	}
 
-	function _extends$u() {
-	    _extends$u = Object.assign || function assign(target) {
+	function _extends$v() {
+	    _extends$v = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$u.apply(this, arguments);
+	    return _extends$v.apply(this, arguments);
 	}
-	function _inherits$o(subClass, superClass) {
+	function _inherits$p(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -10553,23 +10610,23 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$t(subClass, superClass);
+	    if (superClass) _set_prototype_of$v(subClass, superClass);
 	}
-	function _set_prototype_of$t(o, p) {
-	    _set_prototype_of$t = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$v(o, p) {
+	    _set_prototype_of$v = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$t(o, p);
+	    return _set_prototype_of$v(o, p);
 	}
 	/**
 	 * 全局全屏
 	 * 主题和播放器不提供全局全屏的api， 如果开发者想要可以参考这个组件自己实现
 	 * @category Control
 	 */ var GlobalFullscreen = /*#__PURE__*/ function(Fullscreen) {
-	    _inherits$o(GlobalFullscreen, Fullscreen);
+	    _inherits$p(GlobalFullscreen, Fullscreen);
 	    function GlobalFullscreen(options) {
-	        return Fullscreen.call(this, _extends$u({}, options, {
+	        return Fullscreen.call(this, _extends$v({}, options, {
 	            controlType: 'button',
 	            classNameSuffix: 'global-fullscreen'
 	        })) || this;
@@ -10600,17 +10657,17 @@
 	    return GlobalFullscreen;
 	}(Fullscreen);
 
-	function _extends$t() {
-	    _extends$t = Object.assign || function assign(target) {
+	function _extends$u() {
+	    _extends$u = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$t.apply(this, arguments);
+	    return _extends$u.apply(this, arguments);
 	}
-	function _inherits$n(subClass, superClass) {
+	function _inherits$o(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -10621,23 +10678,23 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$s(subClass, superClass);
+	    if (superClass) _set_prototype_of$u(subClass, superClass);
 	}
-	function _set_prototype_of$s(o, p) {
-	    _set_prototype_of$s = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$u(o, p) {
+	    _set_prototype_of$u = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$s(o, p);
+	    return _set_prototype_of$u(o, p);
 	}
 	/**
 	 * 截图控件，点击后会触发截图事件， 截图数据会通过 onCapture 回调函数返回
 	 * @category Control
 	 */ var CapturePicture = /*#__PURE__*/ function(Control) {
-	    _inherits$n(CapturePicture, Control);
+	    _inherits$o(CapturePicture, Control);
 	    function CapturePicture(options) {
 	        var _this;
-	        _this = Control.call(this, _extends$t({}, options, {
+	        _this = Control.call(this, _extends$u({}, options, {
 	            tagName: 'span',
 	            classNameSuffix: 'capture-picture'
 	        })) || this, _this._timer = null;
@@ -10645,7 +10702,7 @@
 	        _this._render();
 	        if (typeof _this.options.onCapture === 'function') {
 	            // 监听截图结果事件
-	            _this.on(EVENTS$3.control.capturePictureResult, _this.options.onCapture);
+	            _this.on(EVENTS$1.control.capturePictureResult, _this.options.onCapture);
 	        }
 	        return _this;
 	    }
@@ -10669,7 +10726,7 @@
 	        var _this = this;
 	        var _this_options_type, _this_options_cloudRecUpload;
 	        this.active = true;
-	        this.emit(EVENTS$3.control.capturePicture, {
+	        this.emit(EVENTS$1.control.capturePicture, {
 	            type: (_this_options_type = this.options.type) != null ? _this_options_type : 'download',
 	            quality: this.options.quality || 0.9,
 	            cloudRecUpload: (_this_options_cloudRecUpload = this.options.cloudRecUpload) != null ? _this_options_cloudRecUpload : true
@@ -10695,7 +10752,7 @@
 	* Copyright (c) 2026-11-06 18:58:43 Ezviz-OpenBiz
 	* Released under the MIT License.
 	*/
-	var PTZ_DEFAULT_OPTIONS={language:"zh",env:{domain:"https://open.ys7.com"},accessToken:"",speed:2,locales:{zh:{GET_PTZ_STATUS:"获取当前云台状态",GET_PTZ_STATUS_FAILED:"未加载Theme模块，无法获取云台状态",MOBILE_HIDE_PTZ:"移动端，非全屏状态不展示云台",OPTION_PTZ_FAILED:"未加载Theme模块，无法操作云台",MOBILE_PTZ_TIPS:"请通过操控云台来调整摄像机视角",PTZ_FAST:"快",PTZ_MID:"中",PTZ_SLOW:"慢",PTZ_SPEED:"调整云台转动速度",DEVICE_ZOOM:"控制设备放大/缩小画面",DEVICE_FOCUS:"调整设备焦距"},en:{GET_PTZ_STATUS:"Get current PTZ status",GET_PTZ_STATUS_FAILED:"Theme module is not loaded, PTZ status cannot be obtained",MOBILE_HIDE_PTZ:"Mobile terminal, PTZ is not displayed in non-full screen state",OPTION_PTZ_FAILED:"Theme module is not loaded, PTZ cannot be operated",MOBILE_PTZ_TIPS:"Adjust camera angle by manipulating gimbal",PTZ_FAST:"F",PTZ_MID:"M",PTZ_SLOW:"S",PTZ_SPEED:"Adjust the PTZ rotation speed",DEVICE_ZOOM:"Control the device to zoom in/out of the screen",DEVICE_FOCUS:"Adjusting the device's focal length"}}},PTZ_SPEED={1:1,2:3,3:7,slow:1,mid:3,fast:7};function asyncGeneratorStep$b(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$b(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$b(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$b(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$1$6(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$s(){return _extends$s=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$s.apply(this,arguments)}function _ts_generator$b(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _ts_values(o){var s="function"==typeof Symbol&&Symbol.iterator,m=s&&o[s],i=0;if(m)return m.call(o);if(o&&"number"==typeof o.length)return {next:function(){return o&&i>=o.length&&(o=void 0),{value:o&&o[i++],done:!o}}};throw new TypeError(s?"Object is not iterable.":"Symbol.iterator is not defined.")}function _type_of$3(obj){return obj&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj}var PTZ_TIMED_OUT={timeout:true},isTimeout=function(value){return value===PTZ_TIMED_OUT},isSuccess=function(result){var _result_result;return 200===+((null==result?void 0:result.code)||(null==result||null==(_result_result=result.result)?void 0:_result_result.code))},deviceKey=function(cmd){return [cmd.domain,cmd.deviceSerial,cmd.channelNo].join("|")};function withTimeout(promise,ms,onTimeout){return _async_to_generator$b(function(){var timer,timeout,value;return _ts_generator$b(this,function(_state){switch(_state.label){case 0:return timeout=new Promise(function(resolve){timer=setTimeout(function(){null==onTimeout||onTimeout(),resolve(PTZ_TIMED_OUT);},ms);}),[4,Promise.race([promise,timeout])];case 1:return value=_state.sent(),clearTimeout(timer),[2,value]}})})()}var BasePtz=function(){function BasePtz(container,options){var _this_options_locales,logger,root,_this_options_locales1,_this_options_locales2;if(void 0===options&&(options={}),this._destroyed=false,this._unbinds=[],this._press=null,this._pressSeq=0,this._queue=[],this._inflight=null,this._draining=false,!container)throw new Error("Ptz container is required");(this._logger=(logger=options.logger,"function"==typeof(root=null!=logger?logger:Logger()).context?root.context("Ptz"):root),this.options=deepmerge(PTZ_DEFAULT_OPTIONS,options,{clone:false}),null==(_this_options_locales=this.options.locales)?void 0:_this_options_locales[this.options.language])?this.locale=null==(_this_options_locales1=this.options.locales)?void 0:_this_options_locales1[this.options.language]:this.locale=null==(_this_options_locales2=this.options.locales)?void 0:_this_options_locales2.zh;this.$container=container,this.speed=PTZ_SPEED[this.options.speed||2];}var _proto=BasePtz.prototype;return _proto.updateOptions=function(options){this.options=deepmerge(this.options,options,{clone:false});},_proto.destroy=function(){if(!this._destroyed){this._destroyed=true,this._endPress("destroy"),this._unbinds.forEach(function(off){return off()}),this._unbinds=[];var pendingStartIds=this._queue.filter(function(cmd){return "start"===cmd.type}).map(function(cmd){return cmd.pressId});this._queue=this._queue.filter(function(cmd){return !pendingStartIds.includes(cmd.pressId)}),this._queue.forEach(function(cmd){return cmd.resultCb=null}),this._inflight&&(this._inflight.resultCb=null),this.options={},this.$container=null;}},_proto._listen=function(target,type,fn,opts){target.addEventListener(type,fn,opts),this._unbinds.push(function(){return target.removeEventListener(type,fn,opts)});},_proto._bindPress=function(el,handlers){var _this=this;el.style.touchAction="none",this._listen(el,"contextmenu",function(e){return e.preventDefault()}),"undefined"!=typeof window&&"PointerEvent"in window?(this._listen(el,"pointerdown",function(e){e.isPrimary&&0===e.button&&(e.preventDefault(),e.stopPropagation(),_this._beginPress(el,handlers,e.clientX,e.clientY,e.pointerId,null));}),this._listen(el,"lostpointercapture",function(e){var _this__press;(null==(_this__press=_this._press)?void 0:_this__press.el)===el&&_this._press.pointerId===e.pointerId&&_this._endPress("lost");})):(this._listen(el,"mousedown",function(e){0===e.button&&(e.preventDefault(),e.stopPropagation(),_this._beginPress(el,handlers,e.clientX,e.clientY,null,null));}),this._listen(el,"touchstart",function(e){var touch=e.changedTouches[0];touch&&(e.preventDefault(),e.stopPropagation(),_this._beginPress(el,handlers,touch.clientX,touch.clientY,null,touch.identifier));},{passive:false}));},_proto._onCommandResult=function(_cmd,_result){},_proto._beginPress=function(el,handlers,x,y,pointerId,touchId){var _ref,_this_options_token_deviceToken,_this_options_token,_this_options_env;if(!this._destroyed&&!this._press){var token=this.options.accessToken||(null==(_this_options_token=this.options.token)||null==(_this_options_token_deviceToken=_this_options_token.deviceToken)?void 0:_this_options_token_deviceToken.video);if(token){var begin=handlers.onStart(x,y);if(begin){var id=++this._pressSeq,start=_extends$s({},begin,{pressId:id,type:"start",domain:null!=(_ref=null==(_this_options_env=this.options.env)?void 0:_this_options_env.domain)?_ref:"",deviceSerial:String(this.options.deviceSerial),channelNo:String(this.options.channelNo),token:token,resultCb:null}),press={id:id,el:el,pointerId:pointerId,touchId:touchId,start:start,onEnd:handlers.onEnd,unwatch:function(){}};if(this._press=press,press.unwatch=this._watchPress(press),null!==pointerId)try{el.setPointerCapture(pointerId);}catch(_){}this._dispatch(start);}}else this._logger.error("accessToken or token.deviceToken.video is required");}},_proto._watchPress=function(press){var _this=this,offs=[],on=function(target,type,fn,capture){ void 0===capture&&(capture=true);var opts={capture:capture,passive:true};target.addEventListener(type,fn,opts),offs.push(function(){return target.removeEventListener(type,fn,opts)});},leaveIfOutside=function(x,y){_this._hitTest(press.el,x,y)||_this._endPress("leave");};if(null!==press.pointerId){var match=function(e){return e.pointerId===press.pointerId};on(window,"pointermove",function(e){return match(e)&&leaveIfOutside(e.clientX,e.clientY)}),on(window,"pointerup",function(e){return match(e)&&_this._endPress("up")}),on(window,"pointercancel",function(e){return match(e)&&_this._endPress("cancel")});}else if(null!==press.touchId){var find=function(e){return Array.prototype.find.call(e.changedTouches,function(t){return t.identifier===press.touchId})};on(window,"touchmove",function(e){var touch=find(e);touch&&leaveIfOutside(touch.clientX,touch.clientY);}),on(window,"touchend",function(e){return find(e)&&_this._endPress("up")}),on(window,"touchcancel",function(e){return find(e)&&_this._endPress("cancel")});}else on(window,"mousemove",function(e){return leaveIfOutside(e.clientX,e.clientY)}),on(window,"mouseup",function(e){return 0===e.button&&_this._endPress("up")});return on(window,"blur",function(e){return e.target===window&&_this._endPress("blur")},false),on(document,"visibilitychange",function(){return "hidden"===document.visibilityState&&_this._endPress("hidden")}),function(){return offs.forEach(function(off){return off()})}},_proto._hitTest=function(el,x,y){var _ref,root=null!=(_ref=null==el.getRootNode?void 0:el.getRootNode.call(el))?_ref:document,hit="function"==typeof root.elementFromPoint?root.elementFromPoint(x,y):document.elementFromPoint(x,y);return !!hit&&el.contains(hit)},_proto._endPress=function(reason){var press=this._press;if(press){if(this._press=null,press.unwatch(),null!==press.pointerId)try{(null==press.el.hasPointerCapture?void 0:press.el.hasPointerCapture.call(press.el,press.pointerId))&&press.el.releasePointerCapture(press.pointerId);}catch(_){}try{null==press.onEnd||press.onEnd.call(press,reason);}catch(err){this._logger.error("press end handler error",err);}this._dispatch(_extends$s({},press.start,{type:"stop",resultCb:null}));}},_proto._dispatch=function(cmd){if(!this._destroyed&&"function"==typeof this.options.onDirection)try{var cb=this.options.onDirection(_extends$s({},cmd.info,{type:cmd.type}));cmd.resultCb="function"==typeof cb?cb:null;}catch(err){this._logger.error("onDirection error",err);}this._queue.push(cmd),this._trimQueue(),this._drain();},_proto._trimQueue=function(){for(var _this,_loop=function(){var startIndex=_this._queue.findIndex(function(cmd){return "start"===cmd.type&&_this1._queue.some(function(c){return "stop"===c.type&&c.pressId===cmd.pressId})});if(startIndex<0)return {v:void 0};var pressId=_this._queue[startIndex].pressId;_this._queue=_this._queue.filter(function(cmd){return cmd.pressId!==pressId});},_this1=this;this._queue.length>10;){var _ret=(_this=this,_loop());if("object"===_type_of$3(_ret))return _ret.v}},_proto._drain=function(){return _async_to_generator$b(function(){var cmd;return _ts_generator$b(this,function(_state){switch(_state.label){case 0:if(this._draining)return [2];this._draining=true,_state.label=1;case 1:_state.trys.push([1,,5,6]),_state.label=2;case 2:return this._queue.length?(cmd=this._queue.shift(),this._inflight=cmd,[4,"start"===cmd.type?this._sendStart(cmd):this._sendStop(cmd)]):[3,4];case 3:return _state.sent(),this._inflight=null,[3,2];case 4:return [3,6];case 5:return this._inflight=null,this._draining=false,[7];case 6:return [2]}})}).call(this)},_proto._sendStart=function(cmd){return _async_to_generator$b(function(){var _this,request,outcome;return _ts_generator$b(this,function(_state){switch(_state.label){case 0:return _this=this,[4,withTimeout(request=this._request(cmd),1e4)];case 1:return outcome=_state.sent(),isTimeout(outcome)?(this._logger.error("start 超过 10000ms 未返回，先发送 stop"),request.then(function(late){_this._finish(cmd,late),late.ok&&_this._needsCompensation(cmd)&&(_this._queue.push(_extends$s({},cmd,{type:"stop",resultCb:null})),_this._drain());}),[2]):(this._finish(cmd,outcome),[2])}})}).call(this)},_proto._needsCompensation=function(cmd){var key=deviceKey(cmd);return (!this._press||deviceKey(this._press.start)!==key)&&!this._queue.some(function(c){return "stop"===c.type&&deviceKey(c)===key})},_proto._sendStop=function(cmd){return _async_to_generator$b(function(){var _this,_loop,outcome,attempt;return _ts_generator$b(this,function(_state){switch(_state.label){case 0:_loop=function(attempt){var _outcome_error,controller,result;return _ts_generator$b(this,function(_state){switch(_state.label){case 0:return attempt>0?(_this._logger.error("stop 失败，第 "+attempt+" 次重试",null!=(_outcome_error=outcome.error)?_outcome_error:outcome.result),[4,(ms=300*attempt,_async_to_generator$b(function(){return _ts_generator$b(this,function(_state){switch(_state.label){case 0:return [4,new Promise(function(resolve){return setTimeout(resolve,ms)})];case 1:return [2,_state.sent()]}})})())]):[3,2];case 1:_state.sent(),_state.label=2;case 2:return controller="function"==typeof AbortController?new AbortController:void 0,[4,withTimeout(_this._request(cmd,null==controller?void 0:controller.signal),1e4,function(){return null==controller?void 0:controller.abort()})];case 3:return result=_state.sent(),(outcome=isTimeout(result)?{ok:false,retryable:true,error:new Error("ptz stop timeout (10000ms)")}:result).retryable?[2]:[2,"break"]}var ms;})},outcome={ok:false,retryable:true},attempt=0,_state.label=1;case 1:return attempt<=3?(_this=this,[5,_ts_values(_loop(attempt))]):[3,4];case 2:if("break"===_state.sent())return [3,4];_state.label=3;case 3:return attempt++,[3,1];case 4:return this._finish(cmd,outcome),[2]}})}).call(this)},_proto._request=function(cmd,signal){return _async_to_generator$b(function(){var data,url,response,result,error1;return _ts_generator$b(this,function(_state){switch(_state.label){case 0:(data=new FormData).append("deviceSerial",cmd.deviceSerial),data.append("channelNo",cmd.channelNo),data.append("speed",cmd.speed+""),data.append("direction",cmd.direction+""),data.append("accessToken",cmd.token),url=cmd.domain+("start"===cmd.type?"/api/lapp/device/ptz/start":"/api/lapp/device/ptz/stop"),_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,fetch(url,{method:"POST",body:data,signal:signal,keepalive:"stop"===cmd.type})];case 2:return response=_state.sent(),[3,4];case 3:return [2,{ok:false,retryable:true,error:_state.sent()}];case 4:if(response.status>=500)return [2,{ok:false,retryable:true,error:new Error("ptz "+cmd.type+" HTTP "+response.status)}];_state.label=5;case 5:return _state.trys.push([5,7,,8]),[4,response.json()];case 6:return result=_state.sent(),[2,{ok:isSuccess(result),retryable:false,result:result}];case 7:return error1=_state.sent(),[2,{ok:false,retryable:(left=error1,right=SyntaxError,!(null!=right&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)),error:error1}];case 8:return [2]}var left,right;})})()},_proto._finish=function(cmd,outcome){var _outcome_error;outcome.ok||this._logger.error("云台调用异常",cmd.type,null!=(_outcome_error=outcome.error)?_outcome_error:outcome.result);var resultCb=cmd.resultCb;if(cmd.resultCb=null,!this._destroyed&&"result"in outcome){try{this._onCommandResult(cmd,outcome.result);}catch(err){this._logger.error("command result handler error",err);}try{null==resultCb||resultCb(outcome.result);}catch(err){this._logger.error("onDirection result callback error",err);}}},_create_class$1$6(BasePtz,[{key:"_activePressId",get:function(){var _ref,_this__press;return null!=(_ref=null==(_this__press=this._press)?void 0:_this__press.id)?_ref:null}}]),BasePtz}();function _set_prototype_of$1$4(o,p){return _set_prototype_of$1$4=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$1$4(o,p)}var PTZ_MOBILE_DIRECTION_UI={0:[0,180],1:[2,0],2:[1,90],3:[3,270]},PTZ_MOBILE_ERROR_CODES=[60005,60002,60003,60004],gradient=function(deg,color){return "linear-gradient("+deg+"deg, "+color+" 0%, rgba(100,143,252,0.00) 50%)"},MobilePtz=function(BasePtz){function MobilePtz(container,options){var _this;return (_this=BasePtz.call(this,container,options)||this)._$wrap=null,_this._$icons=[],_this._render(),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$1$4(subClass,superClass);}(MobilePtz,BasePtz);var _proto=MobilePtz.prototype;return _proto.destroy=function(){this._destroyed||(BasePtz.prototype.destroy.call(this),this.$content&&this.$content.remove(),this.$content=null,this._$wrap=null,this._$icons=[]);},_proto._render=function(){var _this=this;this.$content=document.createElement("div"),this.$content.classList.add("ez-mobile-ptz-content"),this.$content.innerHTML='\n      <div class="ez-mobile-ptz-wrap">\n        <div class="ez-mobile-ptz-container">\n          <div class="ez-mobile-ptz-center ez-mobile-ptz-center"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-top ez-mobile-ptz-default"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-left ez-mobile-ptz-default"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-bottom ez-mobile-ptz-default"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-right ez-mobile-ptz-default"></div>\n        </div>\n      </div>\n    ',this.$container.appendChild(this.$content),this._$wrap=this.$content.querySelector(".ez-mobile-ptz-wrap"),this._$icons=Array.from(this.$content.querySelectorAll(".ez-mobile-ptz-icon")),this._$wrap&&this._bindPress(this._$wrap,{onStart:function(x,y){return _this._onStart(x,y)},onEnd:function(){return _this._resetUI()}});},_proto._onCommandResult=function(cmd,rt){if(PTZ_MOBILE_ERROR_CODES.includes(+(null==rt?void 0:rt.code))){var activeId=this._activePressId;null!==activeId&&activeId!==cmd.pressId||this._$wrap&&(this._$wrap.style.backgroundImage=gradient(PTZ_MOBILE_DIRECTION_UI[cmd.direction][1],"#f45656"));}},_proto._onStart=function(x,y){var direction,_this=this,$wrap=this._$wrap,rect=$wrap.getBoundingClientRect(),left=x-(rect.left+rect.width/2),top=y-(rect.top+rect.height/2);direction=Math.abs(left)>Math.abs(top)?left>0?3:2:top>0?1:0;var _PTZ_MOBILE_DIRECTION_UI_direction=PTZ_MOBILE_DIRECTION_UI[direction],iconIndex=_PTZ_MOBILE_DIRECTION_UI_direction[0],deg=_PTZ_MOBILE_DIRECTION_UI_direction[1];return this._$icons.forEach(function($icon,i){return _this._setIconActive($icon,i===iconIndex)}),$wrap.style.backgroundImage=gradient(deg,"#c0ddf1"),{direction:direction,speed:1,info:{direction:direction,speed:this.speed}}},_proto._resetUI=function(){var _this=this;this._$wrap&&(this._$wrap.style.backgroundImage=""),this._$icons.forEach(function($icon){return _this._setIconActive($icon,false)});},_proto._setIconActive=function($icon,active){$icon.classList.remove(active?"ez-mobile-ptz-default":"ez-mobile-ptz-active"),$icon.classList.add(active?"ez-mobile-ptz-active":"ez-mobile-ptz-default");},MobilePtz}(BasePtz);function _create_class$i(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _set_prototype_of$r(o,p){return _set_prototype_of$r=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$r(o,p)}var PTZ_AREA_MAP={1:[0,180],2:[6,225],3:[3,270],4:[7,315],5:[1,0],6:[5,45],7:[2,90],8:[4,135]},PTZ_AREA_MAP_ROTATE={1:[2,90],2:[4,135],3:[0,180],4:[6,225],5:[3,270],6:[7,315],7:[1,0],8:[5,45]},PTZ_ERROR_CODES=[6e4,60001,60002,60003,60004,60005,60006,10002],PTZ_BUTTONS=[["zoom-add","zoom","add",8],["zoom-sub","zoom","sub",9],["focal-add","focal","add",10],["focal-sub","focal","sub",11]];var Ptz$1=function(BasePtz){function Ptz(container,options){var _this;return void 0===options&&(options={}),(_this=BasePtz.call(this,container,options)||this)._isRotate=false,_this._clearTimer=null,_this._$wrapper=document.createElement("div"),_this._$wrapper.className="ez-ptz-container-wrap",_this._$directionCircleContainer=document.createElement("div"),_this._$directionCircleContainer.classList.add("ez-ptz-container"),_this._$directionCircleContainer.innerHTML='\n        <div class="ez-ptz-main ez-ptz-direction-center"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-top" data-direction="0"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-top-left" data-direction="4"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-left" data-direction="2"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-left-bottom" data-direction="5"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-bottom" data-direction="1"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-bottom-right" data-direction="7"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-right" data-direction="3"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-right-top" data-direction="6"></div>\n    ',_this._$wrapper.appendChild(_this._$directionCircleContainer),_this._$speedContainer=document.createElement("div"),_this._$speedContainer.classList.add("ez-ptz-speed-container"),_this._$speedContainer.innerHTML='\n        <div class="ez-ptz-speed-progress" title="'+_this.locale.PTZ_SPEED+'">\n          <div class="ez-ptz-speed-progress-line">\n            <div class="ez-ptz-speed-progress-line-dot '+(1===_this.speed?"ez-ptz-speed-active":"")+'" data-id="slow" data-index="1" data-value="1"></div>\n            <div class="ez-ptz-speed-progress-line-dot '+(3===_this.speed?"ez-ptz-speed-active":"")+'" data-id="mid" data-index="2" data-value="3"></div>\n            <div class="ez-ptz-speed-progress-line-dot '+(7===_this.speed?"ez-ptz-speed-active":"")+'" data-id="fast" data-index="3" data-value="7"></div>\n          </div>\n          <div class="ez-ptz-speed-progress-points">\n            <div class="ez-ptz-speed-progress-points-slow">\n            '+_this.locale.PTZ_SLOW+'\n            </div>\n            <div class="ez-ptz-speed-progress-points-mid">\n            '+_this.locale.PTZ_MID+'\n            </div>\n            <div class="ez-ptz-speed-progress-points-fast">\n              '+_this.locale.PTZ_FAST+"\n            </div>\n          </div>\n        </div>\n    ",_this._$wrapper.appendChild(_this._$speedContainer),_this._$btnContainer=document.createElement("div"),_this._$btnContainer.classList.add("ez-ptz-btn-container"),_this._$btnContainer.innerHTML='\n        <div class="ez-ptz-btn-zoom" title="'+_this.locale.DEVICE_ZOOM+'" style="user-select: none;">\n          <div class="ez-ptz-btn-zoom-add" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M563.2 198.4c179.2 0 326.4 147.2 326.4 326.4s-147.2 326.4-326.4 326.4S230.4 704 230.4 524.8s147.2-326.4 332.8-326.4z m0 64c-147.2 0-262.4 115.2-262.4 262.4s115.2 262.4 262.4 262.4 262.4-115.2 262.4-262.4S704 262.4 563.2 262.4z" fill="#ffffff"></path>\n              <path d="M691.2 556.8H428.8c-19.2 0-32-12.8-32-32s12.8-32 32-32h262.4c19.2 0 32 12.8 32 32s-12.8 32-32 32z" fill="#ffffff">\n              </path>\n              <path d="M556.8 691.2c-19.2 0-32-12.8-32-32V396.8c0-19.2 12.8-32 32-32s32 12.8 32 32v262.4c0 19.2-12.8 32-32 32z" fill="#ffffff"></path>\n            </svg>\n          </div>\n          <div class="ez-ptz-btn-zoom-sub" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M569.6 838.4c-172.8 0-307.2-140.8-307.2-307.2s140.8-307.2 307.2-307.2 307.2 140.8 307.2 307.2-140.8 307.2-307.2 307.2z m0-64c134.4 0 249.6-108.8 249.6-249.6S704 281.6 569.6 281.6 320 396.8 320 531.2s108.8 243.2 249.6 243.2z" fill="#ffffff"></path>\n              <path d="M691.2 563.2H448c-19.2 0-32-12.8-32-32s12.8-38.4 32-38.4h249.6c19.2 0 32 12.8 32 32s-19.2 38.4-38.4 38.4z" fill="#ffffff"></path>\n            </svg>\n          </div>\n        </div>\n        <div class="ez-ptz-btn-focal" title="'+_this.locale.DEVICE_FOCUS+'" style="user-select: none;">\n          <div class="ez-ptz-btn-focal-add" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M646.4 825.6H320c-44.8 0-83.2-38.4-83.2-83.2V409.6c0-44.8 38.4-83.2 83.2-83.2h326.4c44.8 0 83.2 38.4 83.2 83.2v326.4c0 51.2-38.4 89.6-83.2 89.6zM320 390.4c-12.8 0-19.2 6.4-19.2 19.2v326.4c0 12.8 6.4 19.2 19.2 19.2h326.4c12.8 0 19.2-6.4 19.2-19.2V409.6c0-12.8-6.4-19.2-19.2-19.2H320z" fill="#ffffff"></path>\n              <path d="M396.8 358.4V281.6c0-25.6 25.6-51.2 51.2-51.2h326.4c25.6 0 51.2 25.6 51.2 51.2v326.4c0 25.6-25.6 51.2-51.2 51.2H704l-6.4-268.8" fill="#ffffff"></path>\n            </svg>\n          </div>\n          <div class="ez-ptz-btn-focal-sub" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M320 358.4h326.4c25.6 0 51.2 25.6 51.2 51.2v326.4c0 25.6-25.6 51.2-51.2 51.2H320c-25.6 0-51.2-25.6-51.2-51.2V409.6c0-25.6 25.6-51.2 51.2-51.2z" fill="#ffffff"></path>\n              <path d="M774.4 697.6H704c-19.2 0-32-12.8-32-32s12.8-32 32-32h70.4c12.8 0 19.2-6.4 19.2-19.2V281.6c0-12.8-6.4-19.2-19.2-19.2H448c-12.8 0-19.2 6.4-19.2 19.2v70.4c0 19.2-12.8 32-32 32s-32-12.8-32-25.6V281.6c0-44.8 38.4-83.2 83.2-83.2h326.4c44.8 0 83.2 38.4 83.2 83.2v326.4c0 51.2-38.4 89.6-83.2 89.6z" fill="#ffffff"></path>\n            </svg>\n          </div>\n        </div>\n      ',_this._$wrapper.appendChild(_this._$btnContainer),container.appendChild(_this._$wrapper),_this._bindPress(_this._$directionCircleContainer,{onStart:function(x,y){return _this._onDirectionStart(x,y)},onEnd:function(){return _this._paintDirection(null)}}),PTZ_BUTTONS.forEach(function(param){var cls=param[0],btn=param[1],option=param[2],direction=param[3],$btn=_this._$btnContainer.querySelector(".ez-ptz-btn-"+cls);$btn&&_this._bindPress($btn,{onStart:function(){return {direction:direction,speed:_this.speed,info:{btn:btn,option:option}}}});}),_this._listen(_this._$speedContainer,"click",function(e){return _this._onSwitchSpeed(e)}),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$r(subClass,superClass);}(Ptz,BasePtz);var _proto=Ptz.prototype;return _proto.destroy=function(){this._destroyed||(BasePtz.prototype.destroy.call(this),this._clearTimer&&(clearTimeout(this._clearTimer),this._clearTimer=null),this._$wrapper&&this._$wrapper.remove(),this._$wrapper=null,this._$directionCircleContainer=null,this._$speedContainer=null,this._$btnContainer=null);},_proto._onCommandResult=function(cmd,rt){var _rt_result,_this=this;if("direction"===cmd.tag){var code=+((null==rt?void 0:rt.code)||(null==rt||null==(_rt_result=rt.result)?void 0:_rt_result.code));if(PTZ_ERROR_CODES.includes(code)){var activeId=this._activePressId;null!==activeId&&activeId!==cmd.pressId||(this._paintDirection(cmd.info.backDeg,"#f45656"),null===activeId&&(this._clearTimer=setTimeout(function(){_this._clearTimer=null,_this._paintDirection(null);},1e3)));}}},_proto._onDirectionStart=function(x,y){var rect=this._$directionCircleContainer.getBoundingClientRect(),areaId=function(x,y){var rad=Math.atan2(y,x);rad<0&&(rad+=2*Math.PI);var deg=rad*(180/Math.PI)-225-12.5;return deg<0&&(deg+=360),Math.floor(deg/45)+1}(x-(rect.left+rect.width/2),y-(rect.top+rect.height/2)),_areaId=(this.isRotate?PTZ_AREA_MAP_ROTATE:PTZ_AREA_MAP)[areaId],direction=_areaId[0],backDeg=_areaId[1];return this._paintDirection(backDeg,"#4277FF"),{direction:direction,speed:this.speed,tag:"direction",info:{areaId:areaId,direction:direction,backDeg:backDeg,isRotate:this.isRotate,speed:this.speed}}},_proto._paintDirection=function(backDeg,color){ void 0===color&&(color="#4277FF"),this._clearTimer&&(clearTimeout(this._clearTimer),this._clearTimer=null);var $el=this._$directionCircleContainer;$el&&($el.style.backgroundImage=null===backDeg?"":"linear-gradient("+backDeg+"deg, "+color+" 0%, rgba(100,143,252,0.00) 30%)");},_proto._onSwitchSpeed=function(e){var target=e.target,list=Array.from(this._$speedContainer.querySelectorAll(".ez-ptz-speed-progress-line-dot"));if(list.includes(target)&&!target.classList.contains("ez-ptz-speed-active")){list.forEach(function(item){item===target?item.classList.add("ez-ptz-speed-active"):item.classList.remove("ez-ptz-speed-active");});var value=target.getAttribute("data-value"),index=target.getAttribute("data-index");this.speed=+value,null==this.options.onSpeedChange||this.options.onSpeedChange.call(this.options,+index);}},_create_class$i(Ptz,[{key:"isRotate",get:function(){return this._isRotate},set:function(isRotate){this._isRotate=isRotate;}}]),Ptz}(BasePtz);
+	var PTZ_DEFAULT_OPTIONS={language:"zh",env:{domain:"https://open.ys7.com"},accessToken:"",speed:2,locales:{zh:{GET_PTZ_STATUS:"获取当前云台状态",GET_PTZ_STATUS_FAILED:"未加载Theme模块，无法获取云台状态",MOBILE_HIDE_PTZ:"移动端，非全屏状态不展示云台",OPTION_PTZ_FAILED:"未加载Theme模块，无法操作云台",MOBILE_PTZ_TIPS:"请通过操控云台来调整摄像机视角",PTZ_FAST:"快",PTZ_MID:"中",PTZ_SLOW:"慢",PTZ_SPEED:"调整云台转动速度",DEVICE_ZOOM:"控制设备放大/缩小画面",DEVICE_FOCUS:"调整设备焦距"},en:{GET_PTZ_STATUS:"Get current PTZ status",GET_PTZ_STATUS_FAILED:"Theme module is not loaded, PTZ status cannot be obtained",MOBILE_HIDE_PTZ:"Mobile terminal, PTZ is not displayed in non-full screen state",OPTION_PTZ_FAILED:"Theme module is not loaded, PTZ cannot be operated",MOBILE_PTZ_TIPS:"Adjust camera angle by manipulating gimbal",PTZ_FAST:"F",PTZ_MID:"M",PTZ_SLOW:"S",PTZ_SPEED:"Adjust the PTZ rotation speed",DEVICE_ZOOM:"Control the device to zoom in/out of the screen",DEVICE_FOCUS:"Adjusting the device's focal length"}}},PTZ_SPEED={1:1,2:3,3:7,slow:1,mid:3,fast:7};function asyncGeneratorStep$c(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$c(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$c(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$c(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$1$7(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$t(){return _extends$t=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$t.apply(this,arguments)}function _ts_generator$c(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _ts_values(o){var s="function"==typeof Symbol&&Symbol.iterator,m=s&&o[s],i=0;if(m)return m.call(o);if(o&&"number"==typeof o.length)return {next:function(){return o&&i>=o.length&&(o=void 0),{value:o&&o[i++],done:!o}}};throw new TypeError(s?"Object is not iterable.":"Symbol.iterator is not defined.")}function _type_of$e(obj){return obj&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj}var PTZ_TIMED_OUT={timeout:true},isTimeout=function(value){return value===PTZ_TIMED_OUT},isSuccess=function(result){var _result_result;return 200===+((null==result?void 0:result.code)||(null==result||null==(_result_result=result.result)?void 0:_result_result.code))},deviceKey=function(cmd){return [cmd.domain,cmd.deviceSerial,cmd.channelNo].join("|")};function withTimeout(promise,ms,onTimeout){return _async_to_generator$c(function(){var timer,timeout,value;return _ts_generator$c(this,function(_state){switch(_state.label){case 0:return timeout=new Promise(function(resolve){timer=setTimeout(function(){null==onTimeout||onTimeout(),resolve(PTZ_TIMED_OUT);},ms);}),[4,Promise.race([promise,timeout])];case 1:return value=_state.sent(),clearTimeout(timer),[2,value]}})})()}var BasePtz=function(){function BasePtz(container,options){var _this_options_locales,logger,root,_this_options_locales1,_this_options_locales2;if(void 0===options&&(options={}),this._destroyed=false,this._unbinds=[],this._press=null,this._pressSeq=0,this._queue=[],this._inflight=null,this._draining=false,!container)throw new Error("Ptz container is required");(this._logger=(logger=options.logger,"function"==typeof(root=null!=logger?logger:Logger()).context?root.context("Ptz"):root),this.options=deepmerge(PTZ_DEFAULT_OPTIONS,options,{clone:false}),null==(_this_options_locales=this.options.locales)?void 0:_this_options_locales[this.options.language])?this.locale=null==(_this_options_locales1=this.options.locales)?void 0:_this_options_locales1[this.options.language]:this.locale=null==(_this_options_locales2=this.options.locales)?void 0:_this_options_locales2.zh;this.$container=container,this.speed=PTZ_SPEED[this.options.speed||2];}var _proto=BasePtz.prototype;return _proto.updateOptions=function(options){this.options=deepmerge(this.options,options,{clone:false});},_proto.destroy=function(){if(!this._destroyed){this._destroyed=true,this._endPress("destroy"),this._unbinds.forEach(function(off){return off()}),this._unbinds=[];var pendingStartIds=this._queue.filter(function(cmd){return "start"===cmd.type}).map(function(cmd){return cmd.pressId});this._queue=this._queue.filter(function(cmd){return !pendingStartIds.includes(cmd.pressId)}),this._queue.forEach(function(cmd){return cmd.resultCb=null}),this._inflight&&(this._inflight.resultCb=null),this.options={},this.$container=null;}},_proto._listen=function(target,type,fn,opts){target.addEventListener(type,fn,opts),this._unbinds.push(function(){return target.removeEventListener(type,fn,opts)});},_proto._bindPress=function(el,handlers){var _this=this;el.style.touchAction="none",this._listen(el,"contextmenu",function(e){return e.preventDefault()}),"undefined"!=typeof window&&"PointerEvent"in window?(this._listen(el,"pointerdown",function(e){e.isPrimary&&0===e.button&&(e.preventDefault(),e.stopPropagation(),_this._beginPress(el,handlers,e.clientX,e.clientY,e.pointerId,null));}),this._listen(el,"lostpointercapture",function(e){var _this__press;(null==(_this__press=_this._press)?void 0:_this__press.el)===el&&_this._press.pointerId===e.pointerId&&_this._endPress("lost");})):(this._listen(el,"mousedown",function(e){0===e.button&&(e.preventDefault(),e.stopPropagation(),_this._beginPress(el,handlers,e.clientX,e.clientY,null,null));}),this._listen(el,"touchstart",function(e){var touch=e.changedTouches[0];touch&&(e.preventDefault(),e.stopPropagation(),_this._beginPress(el,handlers,touch.clientX,touch.clientY,null,touch.identifier));},{passive:false}));},_proto._onCommandResult=function(_cmd,_result){},_proto._beginPress=function(el,handlers,x,y,pointerId,touchId){var _ref,_this_options_token_deviceToken,_this_options_token,_this_options_env;if(!this._destroyed&&!this._press){var token=this.options.accessToken||(null==(_this_options_token=this.options.token)||null==(_this_options_token_deviceToken=_this_options_token.deviceToken)?void 0:_this_options_token_deviceToken.video);if(token){var begin=handlers.onStart(x,y);if(begin){var id=++this._pressSeq,start=_extends$t({},begin,{pressId:id,type:"start",domain:null!=(_ref=null==(_this_options_env=this.options.env)?void 0:_this_options_env.domain)?_ref:"",deviceSerial:String(this.options.deviceSerial),channelNo:String(this.options.channelNo),token:token,resultCb:null}),press={id:id,el:el,pointerId:pointerId,touchId:touchId,start:start,onEnd:handlers.onEnd,unwatch:function(){}};if(this._press=press,press.unwatch=this._watchPress(press),null!==pointerId)try{el.setPointerCapture(pointerId);}catch(_){}this._dispatch(start);}}else this._logger.error("accessToken or token.deviceToken.video is required");}},_proto._watchPress=function(press){var _this=this,offs=[],on=function(target,type,fn,capture){ void 0===capture&&(capture=true);var opts={capture:capture,passive:true};target.addEventListener(type,fn,opts),offs.push(function(){return target.removeEventListener(type,fn,opts)});},leaveIfOutside=function(x,y){_this._hitTest(press.el,x,y)||_this._endPress("leave");};if(null!==press.pointerId){var match=function(e){return e.pointerId===press.pointerId};on(window,"pointermove",function(e){return match(e)&&leaveIfOutside(e.clientX,e.clientY)}),on(window,"pointerup",function(e){return match(e)&&_this._endPress("up")}),on(window,"pointercancel",function(e){return match(e)&&_this._endPress("cancel")});}else if(null!==press.touchId){var find=function(e){return Array.prototype.find.call(e.changedTouches,function(t){return t.identifier===press.touchId})};on(window,"touchmove",function(e){var touch=find(e);touch&&leaveIfOutside(touch.clientX,touch.clientY);}),on(window,"touchend",function(e){return find(e)&&_this._endPress("up")}),on(window,"touchcancel",function(e){return find(e)&&_this._endPress("cancel")});}else on(window,"mousemove",function(e){return leaveIfOutside(e.clientX,e.clientY)}),on(window,"mouseup",function(e){return 0===e.button&&_this._endPress("up")});return on(window,"blur",function(e){return e.target===window&&_this._endPress("blur")},false),on(document,"visibilitychange",function(){return "hidden"===document.visibilityState&&_this._endPress("hidden")}),function(){return offs.forEach(function(off){return off()})}},_proto._hitTest=function(el,x,y){var _ref,root=null!=(_ref=null==el.getRootNode?void 0:el.getRootNode.call(el))?_ref:document,hit="function"==typeof root.elementFromPoint?root.elementFromPoint(x,y):document.elementFromPoint(x,y);return !!hit&&el.contains(hit)},_proto._endPress=function(reason){var press=this._press;if(press){if(this._press=null,press.unwatch(),null!==press.pointerId)try{(null==press.el.hasPointerCapture?void 0:press.el.hasPointerCapture.call(press.el,press.pointerId))&&press.el.releasePointerCapture(press.pointerId);}catch(_){}try{null==press.onEnd||press.onEnd.call(press,reason);}catch(err){this._logger.error("press end handler error",err);}this._dispatch(_extends$t({},press.start,{type:"stop",resultCb:null}));}},_proto._dispatch=function(cmd){if(!this._destroyed&&"function"==typeof this.options.onDirection)try{var cb=this.options.onDirection(_extends$t({},cmd.info,{type:cmd.type}));cmd.resultCb="function"==typeof cb?cb:null;}catch(err){this._logger.error("onDirection error",err);}this._queue.push(cmd),this._trimQueue(),this._drain();},_proto._trimQueue=function(){for(var _this,_loop=function(){var startIndex=_this._queue.findIndex(function(cmd){return "start"===cmd.type&&_this1._queue.some(function(c){return "stop"===c.type&&c.pressId===cmd.pressId})});if(startIndex<0)return {v:void 0};var pressId=_this._queue[startIndex].pressId;_this._queue=_this._queue.filter(function(cmd){return cmd.pressId!==pressId});},_this1=this;this._queue.length>10;){var _ret=(_this=this,_loop());if("object"===_type_of$e(_ret))return _ret.v}},_proto._drain=function(){return _async_to_generator$c(function(){var cmd;return _ts_generator$c(this,function(_state){switch(_state.label){case 0:if(this._draining)return [2];this._draining=true,_state.label=1;case 1:_state.trys.push([1,,5,6]),_state.label=2;case 2:return this._queue.length?(cmd=this._queue.shift(),this._inflight=cmd,[4,"start"===cmd.type?this._sendStart(cmd):this._sendStop(cmd)]):[3,4];case 3:return _state.sent(),this._inflight=null,[3,2];case 4:return [3,6];case 5:return this._inflight=null,this._draining=false,[7];case 6:return [2]}})}).call(this)},_proto._sendStart=function(cmd){return _async_to_generator$c(function(){var _this,request,outcome;return _ts_generator$c(this,function(_state){switch(_state.label){case 0:return _this=this,[4,withTimeout(request=this._request(cmd),1e4)];case 1:return outcome=_state.sent(),isTimeout(outcome)?(this._logger.error("start 超过 10000ms 未返回，先发送 stop"),request.then(function(late){_this._finish(cmd,late),late.ok&&_this._needsCompensation(cmd)&&(_this._queue.push(_extends$t({},cmd,{type:"stop",resultCb:null})),_this._drain());}),[2]):(this._finish(cmd,outcome),[2])}})}).call(this)},_proto._needsCompensation=function(cmd){var key=deviceKey(cmd);return (!this._press||deviceKey(this._press.start)!==key)&&!this._queue.some(function(c){return "stop"===c.type&&deviceKey(c)===key})},_proto._sendStop=function(cmd){return _async_to_generator$c(function(){var _this,_loop,outcome,attempt;return _ts_generator$c(this,function(_state){switch(_state.label){case 0:_loop=function(attempt){var _outcome_error,controller,result;return _ts_generator$c(this,function(_state){switch(_state.label){case 0:return attempt>0?(_this._logger.error("stop 失败，第 "+attempt+" 次重试",null!=(_outcome_error=outcome.error)?_outcome_error:outcome.result),[4,(ms=300*attempt,_async_to_generator$c(function(){return _ts_generator$c(this,function(_state){switch(_state.label){case 0:return [4,new Promise(function(resolve){return setTimeout(resolve,ms)})];case 1:return [2,_state.sent()]}})})())]):[3,2];case 1:_state.sent(),_state.label=2;case 2:return controller="function"==typeof AbortController?new AbortController:void 0,[4,withTimeout(_this._request(cmd,null==controller?void 0:controller.signal),1e4,function(){return null==controller?void 0:controller.abort()})];case 3:return result=_state.sent(),(outcome=isTimeout(result)?{ok:false,retryable:true,error:new Error("ptz stop timeout (10000ms)")}:result).retryable?[2]:[2,"break"]}var ms;})},outcome={ok:false,retryable:true},attempt=0,_state.label=1;case 1:return attempt<=3?(_this=this,[5,_ts_values(_loop(attempt))]):[3,4];case 2:if("break"===_state.sent())return [3,4];_state.label=3;case 3:return attempt++,[3,1];case 4:return this._finish(cmd,outcome),[2]}})}).call(this)},_proto._request=function(cmd,signal){return _async_to_generator$c(function(){var data,url,response,result,error1;return _ts_generator$c(this,function(_state){switch(_state.label){case 0:(data=new FormData).append("deviceSerial",cmd.deviceSerial),data.append("channelNo",cmd.channelNo),data.append("speed",cmd.speed+""),data.append("direction",cmd.direction+""),data.append("accessToken",cmd.token),url=cmd.domain+("start"===cmd.type?"/api/lapp/device/ptz/start":"/api/lapp/device/ptz/stop"),_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,fetch(url,{method:"POST",body:data,signal:signal,keepalive:"stop"===cmd.type})];case 2:return response=_state.sent(),[3,4];case 3:return [2,{ok:false,retryable:true,error:_state.sent()}];case 4:if(response.status>=500)return [2,{ok:false,retryable:true,error:new Error("ptz "+cmd.type+" HTTP "+response.status)}];_state.label=5;case 5:return _state.trys.push([5,7,,8]),[4,response.json()];case 6:return result=_state.sent(),[2,{ok:isSuccess(result),retryable:false,result:result}];case 7:return error1=_state.sent(),[2,{ok:false,retryable:(left=error1,right=SyntaxError,!(null!=right&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)),error:error1}];case 8:return [2]}var left,right;})})()},_proto._finish=function(cmd,outcome){var _outcome_error;outcome.ok||this._logger.error("云台调用异常",cmd.type,null!=(_outcome_error=outcome.error)?_outcome_error:outcome.result);var resultCb=cmd.resultCb;if(cmd.resultCb=null,!this._destroyed&&"result"in outcome){try{this._onCommandResult(cmd,outcome.result);}catch(err){this._logger.error("command result handler error",err);}try{null==resultCb||resultCb(outcome.result);}catch(err){this._logger.error("onDirection result callback error",err);}}},_create_class$1$7(BasePtz,[{key:"_activePressId",get:function(){var _ref,_this__press;return null!=(_ref=null==(_this__press=this._press)?void 0:_this__press.id)?_ref:null}}]),BasePtz}();function _set_prototype_of$1$5(o,p){return _set_prototype_of$1$5=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$1$5(o,p)}var PTZ_MOBILE_DIRECTION_UI={0:[0,180],1:[2,0],2:[1,90],3:[3,270]},PTZ_MOBILE_ERROR_CODES=[60005,60002,60003,60004],gradient=function(deg,color){return "linear-gradient("+deg+"deg, "+color+" 0%, rgba(100,143,252,0.00) 50%)"},MobilePtz=function(BasePtz){function MobilePtz(container,options){var _this;return (_this=BasePtz.call(this,container,options)||this)._$wrap=null,_this._$icons=[],_this._render(),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$1$5(subClass,superClass);}(MobilePtz,BasePtz);var _proto=MobilePtz.prototype;return _proto.destroy=function(){this._destroyed||(BasePtz.prototype.destroy.call(this),this.$content&&this.$content.remove(),this.$content=null,this._$wrap=null,this._$icons=[]);},_proto._render=function(){var _this=this;this.$content=document.createElement("div"),this.$content.classList.add("ez-mobile-ptz-content"),this.$content.innerHTML='\n      <div class="ez-mobile-ptz-wrap">\n        <div class="ez-mobile-ptz-container">\n          <div class="ez-mobile-ptz-center ez-mobile-ptz-center"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-top ez-mobile-ptz-default"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-left ez-mobile-ptz-default"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-bottom ez-mobile-ptz-default"></div>\n          <div class="ez-mobile-ptz-icon ez-mobile-ptz-right ez-mobile-ptz-default"></div>\n        </div>\n      </div>\n    ',this.$container.appendChild(this.$content),this._$wrap=this.$content.querySelector(".ez-mobile-ptz-wrap"),this._$icons=Array.from(this.$content.querySelectorAll(".ez-mobile-ptz-icon")),this._$wrap&&this._bindPress(this._$wrap,{onStart:function(x,y){return _this._onStart(x,y)},onEnd:function(){return _this._resetUI()}});},_proto._onCommandResult=function(cmd,rt){if(PTZ_MOBILE_ERROR_CODES.includes(+(null==rt?void 0:rt.code))){var activeId=this._activePressId;null!==activeId&&activeId!==cmd.pressId||this._$wrap&&(this._$wrap.style.backgroundImage=gradient(PTZ_MOBILE_DIRECTION_UI[cmd.direction][1],"#f45656"));}},_proto._onStart=function(x,y){var direction,_this=this,$wrap=this._$wrap,rect=$wrap.getBoundingClientRect(),left=x-(rect.left+rect.width/2),top=y-(rect.top+rect.height/2);direction=Math.abs(left)>Math.abs(top)?left>0?3:2:top>0?1:0;var _PTZ_MOBILE_DIRECTION_UI_direction=PTZ_MOBILE_DIRECTION_UI[direction],iconIndex=_PTZ_MOBILE_DIRECTION_UI_direction[0],deg=_PTZ_MOBILE_DIRECTION_UI_direction[1];return this._$icons.forEach(function($icon,i){return _this._setIconActive($icon,i===iconIndex)}),$wrap.style.backgroundImage=gradient(deg,"#c0ddf1"),{direction:direction,speed:1,info:{direction:direction,speed:this.speed}}},_proto._resetUI=function(){var _this=this;this._$wrap&&(this._$wrap.style.backgroundImage=""),this._$icons.forEach(function($icon){return _this._setIconActive($icon,false)});},_proto._setIconActive=function($icon,active){$icon.classList.remove(active?"ez-mobile-ptz-default":"ez-mobile-ptz-active"),$icon.classList.add(active?"ez-mobile-ptz-active":"ez-mobile-ptz-default");},MobilePtz}(BasePtz);function _create_class$i(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _set_prototype_of$t(o,p){return _set_prototype_of$t=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$t(o,p)}var PTZ_AREA_MAP={1:[0,180],2:[6,225],3:[3,270],4:[7,315],5:[1,0],6:[5,45],7:[2,90],8:[4,135]},PTZ_AREA_MAP_ROTATE={1:[2,90],2:[4,135],3:[0,180],4:[6,225],5:[3,270],6:[7,315],7:[1,0],8:[5,45]},PTZ_ERROR_CODES=[6e4,60001,60002,60003,60004,60005,60006,10002],PTZ_BUTTONS=[["zoom-add","zoom","add",8],["zoom-sub","zoom","sub",9],["focal-add","focal","add",10],["focal-sub","focal","sub",11]];var Ptz$1=function(BasePtz){function Ptz(container,options){var _this;return void 0===options&&(options={}),(_this=BasePtz.call(this,container,options)||this)._isRotate=false,_this._clearTimer=null,_this._$wrapper=document.createElement("div"),_this._$wrapper.className="ez-ptz-container-wrap",_this._$directionCircleContainer=document.createElement("div"),_this._$directionCircleContainer.classList.add("ez-ptz-container"),_this._$directionCircleContainer.innerHTML='\n        <div class="ez-ptz-main ez-ptz-direction-center"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-top" data-direction="0"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-top-left" data-direction="4"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-left" data-direction="2"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-left-bottom" data-direction="5"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-bottom" data-direction="1"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-bottom-right" data-direction="7"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-right" data-direction="3"></div>\n        <div class="ez-ptz-icon ez-ptz-direction-right-top" data-direction="6"></div>\n    ',_this._$wrapper.appendChild(_this._$directionCircleContainer),_this._$speedContainer=document.createElement("div"),_this._$speedContainer.classList.add("ez-ptz-speed-container"),_this._$speedContainer.innerHTML='\n        <div class="ez-ptz-speed-progress" title="'+_this.locale.PTZ_SPEED+'">\n          <div class="ez-ptz-speed-progress-line">\n            <div class="ez-ptz-speed-progress-line-dot '+(1===_this.speed?"ez-ptz-speed-active":"")+'" data-id="slow" data-index="1" data-value="1"></div>\n            <div class="ez-ptz-speed-progress-line-dot '+(3===_this.speed?"ez-ptz-speed-active":"")+'" data-id="mid" data-index="2" data-value="3"></div>\n            <div class="ez-ptz-speed-progress-line-dot '+(7===_this.speed?"ez-ptz-speed-active":"")+'" data-id="fast" data-index="3" data-value="7"></div>\n          </div>\n          <div class="ez-ptz-speed-progress-points">\n            <div class="ez-ptz-speed-progress-points-slow">\n            '+_this.locale.PTZ_SLOW+'\n            </div>\n            <div class="ez-ptz-speed-progress-points-mid">\n            '+_this.locale.PTZ_MID+'\n            </div>\n            <div class="ez-ptz-speed-progress-points-fast">\n              '+_this.locale.PTZ_FAST+"\n            </div>\n          </div>\n        </div>\n    ",_this._$wrapper.appendChild(_this._$speedContainer),_this._$btnContainer=document.createElement("div"),_this._$btnContainer.classList.add("ez-ptz-btn-container"),_this._$btnContainer.innerHTML='\n        <div class="ez-ptz-btn-zoom" title="'+_this.locale.DEVICE_ZOOM+'" style="user-select: none;">\n          <div class="ez-ptz-btn-zoom-add" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M563.2 198.4c179.2 0 326.4 147.2 326.4 326.4s-147.2 326.4-326.4 326.4S230.4 704 230.4 524.8s147.2-326.4 332.8-326.4z m0 64c-147.2 0-262.4 115.2-262.4 262.4s115.2 262.4 262.4 262.4 262.4-115.2 262.4-262.4S704 262.4 563.2 262.4z" fill="#ffffff"></path>\n              <path d="M691.2 556.8H428.8c-19.2 0-32-12.8-32-32s12.8-32 32-32h262.4c19.2 0 32 12.8 32 32s-12.8 32-32 32z" fill="#ffffff">\n              </path>\n              <path d="M556.8 691.2c-19.2 0-32-12.8-32-32V396.8c0-19.2 12.8-32 32-32s32 12.8 32 32v262.4c0 19.2-12.8 32-32 32z" fill="#ffffff"></path>\n            </svg>\n          </div>\n          <div class="ez-ptz-btn-zoom-sub" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M569.6 838.4c-172.8 0-307.2-140.8-307.2-307.2s140.8-307.2 307.2-307.2 307.2 140.8 307.2 307.2-140.8 307.2-307.2 307.2z m0-64c134.4 0 249.6-108.8 249.6-249.6S704 281.6 569.6 281.6 320 396.8 320 531.2s108.8 243.2 249.6 243.2z" fill="#ffffff"></path>\n              <path d="M691.2 563.2H448c-19.2 0-32-12.8-32-32s12.8-38.4 32-38.4h249.6c19.2 0 32 12.8 32 32s-19.2 38.4-38.4 38.4z" fill="#ffffff"></path>\n            </svg>\n          </div>\n        </div>\n        <div class="ez-ptz-btn-focal" title="'+_this.locale.DEVICE_FOCUS+'" style="user-select: none;">\n          <div class="ez-ptz-btn-focal-add" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M646.4 825.6H320c-44.8 0-83.2-38.4-83.2-83.2V409.6c0-44.8 38.4-83.2 83.2-83.2h326.4c44.8 0 83.2 38.4 83.2 83.2v326.4c0 51.2-38.4 89.6-83.2 89.6zM320 390.4c-12.8 0-19.2 6.4-19.2 19.2v326.4c0 12.8 6.4 19.2 19.2 19.2h326.4c12.8 0 19.2-6.4 19.2-19.2V409.6c0-12.8-6.4-19.2-19.2-19.2H320z" fill="#ffffff"></path>\n              <path d="M396.8 358.4V281.6c0-25.6 25.6-51.2 51.2-51.2h326.4c25.6 0 51.2 25.6 51.2 51.2v326.4c0 25.6-25.6 51.2-51.2 51.2H704l-6.4-268.8" fill="#ffffff"></path>\n            </svg>\n          </div>\n          <div class="ez-ptz-btn-focal-sub" style="user-select: none;">\n            <svg viewBox="0 0 1088 1024" version="1.1" width="20" height="20">\n              <path d="M320 358.4h326.4c25.6 0 51.2 25.6 51.2 51.2v326.4c0 25.6-25.6 51.2-51.2 51.2H320c-25.6 0-51.2-25.6-51.2-51.2V409.6c0-25.6 25.6-51.2 51.2-51.2z" fill="#ffffff"></path>\n              <path d="M774.4 697.6H704c-19.2 0-32-12.8-32-32s12.8-32 32-32h70.4c12.8 0 19.2-6.4 19.2-19.2V281.6c0-12.8-6.4-19.2-19.2-19.2H448c-12.8 0-19.2 6.4-19.2 19.2v70.4c0 19.2-12.8 32-32 32s-32-12.8-32-25.6V281.6c0-44.8 38.4-83.2 83.2-83.2h326.4c44.8 0 83.2 38.4 83.2 83.2v326.4c0 51.2-38.4 89.6-83.2 89.6z" fill="#ffffff"></path>\n            </svg>\n          </div>\n        </div>\n      ',_this._$wrapper.appendChild(_this._$btnContainer),container.appendChild(_this._$wrapper),_this._bindPress(_this._$directionCircleContainer,{onStart:function(x,y){return _this._onDirectionStart(x,y)},onEnd:function(){return _this._paintDirection(null)}}),PTZ_BUTTONS.forEach(function(param){var cls=param[0],btn=param[1],option=param[2],direction=param[3],$btn=_this._$btnContainer.querySelector(".ez-ptz-btn-"+cls);$btn&&_this._bindPress($btn,{onStart:function(){return {direction:direction,speed:_this.speed,info:{btn:btn,option:option}}}});}),_this._listen(_this._$speedContainer,"click",function(e){return _this._onSwitchSpeed(e)}),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$t(subClass,superClass);}(Ptz,BasePtz);var _proto=Ptz.prototype;return _proto.destroy=function(){this._destroyed||(BasePtz.prototype.destroy.call(this),this._clearTimer&&(clearTimeout(this._clearTimer),this._clearTimer=null),this._$wrapper&&this._$wrapper.remove(),this._$wrapper=null,this._$directionCircleContainer=null,this._$speedContainer=null,this._$btnContainer=null);},_proto._onCommandResult=function(cmd,rt){var _rt_result,_this=this;if("direction"===cmd.tag){var code=+((null==rt?void 0:rt.code)||(null==rt||null==(_rt_result=rt.result)?void 0:_rt_result.code));if(PTZ_ERROR_CODES.includes(code)){var activeId=this._activePressId;null!==activeId&&activeId!==cmd.pressId||(this._paintDirection(cmd.info.backDeg,"#f45656"),null===activeId&&(this._clearTimer=setTimeout(function(){_this._clearTimer=null,_this._paintDirection(null);},1e3)));}}},_proto._onDirectionStart=function(x,y){var rect=this._$directionCircleContainer.getBoundingClientRect(),areaId=function(x,y){var rad=Math.atan2(y,x);rad<0&&(rad+=2*Math.PI);var deg=rad*(180/Math.PI)-225-12.5;return deg<0&&(deg+=360),Math.floor(deg/45)+1}(x-(rect.left+rect.width/2),y-(rect.top+rect.height/2)),_areaId=(this.isRotate?PTZ_AREA_MAP_ROTATE:PTZ_AREA_MAP)[areaId],direction=_areaId[0],backDeg=_areaId[1];return this._paintDirection(backDeg,"#4277FF"),{direction:direction,speed:this.speed,tag:"direction",info:{areaId:areaId,direction:direction,backDeg:backDeg,isRotate:this.isRotate,speed:this.speed}}},_proto._paintDirection=function(backDeg,color){ void 0===color&&(color="#4277FF"),this._clearTimer&&(clearTimeout(this._clearTimer),this._clearTimer=null);var $el=this._$directionCircleContainer;$el&&($el.style.backgroundImage=null===backDeg?"":"linear-gradient("+backDeg+"deg, "+color+" 0%, rgba(100,143,252,0.00) 30%)");},_proto._onSwitchSpeed=function(e){var target=e.target,list=Array.from(this._$speedContainer.querySelectorAll(".ez-ptz-speed-progress-line-dot"));if(list.includes(target)&&!target.classList.contains("ez-ptz-speed-active")){list.forEach(function(item){item===target?item.classList.add("ez-ptz-speed-active"):item.classList.remove("ez-ptz-speed-active");});var value=target.getAttribute("data-value"),index=target.getAttribute("data-index");this.speed=+value,null==this.options.onSpeedChange||this.options.onSpeedChange.call(this.options,+index);}},_create_class$i(Ptz,[{key:"isRotate",get:function(){return this._isRotate},set:function(isRotate){this._isRotate=isRotate;}}]),Ptz}(BasePtz);
 
 	function _defineProperties$5(target, props) {
 	    for(var i = 0; i < props.length; i++){
@@ -10710,17 +10767,17 @@
 	    if (protoProps) _defineProperties$5(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _extends$r() {
-	    _extends$r = Object.assign || function assign(target) {
+	function _extends$s() {
+	    _extends$s = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$r.apply(this, arguments);
+	    return _extends$s.apply(this, arguments);
 	}
-	function _inherits$m(subClass, superClass) {
+	function _inherits$n(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -10731,23 +10788,27 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$q(subClass, superClass);
+	    if (superClass) _set_prototype_of$s(subClass, superClass);
 	}
-	function _set_prototype_of$q(o, p) {
-	    _set_prototype_of$q = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$s(o, p) {
+	    _set_prototype_of$s = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$q(o, p);
+	    return _set_prototype_of$s(o, p);
+	}
+	function _type_of$d(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 	}
 	/**
 	 * 云台控件
 	 * @category Control
 	 */ var Ptz = /*#__PURE__*/ function(Control) {
-	    _inherits$m(Ptz, Control);
+	    _inherits$n(Ptz, Control);
 	    function Ptz(options) {
 	        var _this;
-	        _this = Control.call(this, _extends$r({}, options, {
+	        _this = Control.call(this, _extends$s({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'ptz'
@@ -10790,7 +10851,7 @@
 	            this.$turntable.classList.add("" + PREFIX_CLASS$1 + "-ptz-turntable");
 	            this.$panel.appendChild(this.$turntable);
 	            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-	            this._ptzControl = new Ptz$1(this.$turntable, _extends$r({}, this._options, {
+	            this._ptzControl = new Ptz$1(this.$turntable, _extends$s({}, this._options, {
 	                onSpeedChange: this._onSpeedChange.bind(this),
 	                onDirection: this._onDirection.bind(this)
 	            }));
@@ -10799,23 +10860,38 @@
 	    };
 	    _proto.renderMobileExtend = function renderMobileExtend($container) {
 	        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-	        if (!this._ptzControl1) this._ptzControl1 = new MobilePtz($container, _extends$r({}, this._options, {
+	        if (!this._ptzControl1) this._ptzControl1 = new MobilePtz($container, _extends$s({}, this._options, {
 	            onSpeedChange: this._onSpeedChange.bind(this),
 	            onDirection: this._onDirection.bind(this)
 	        }));
 	    };
 	    _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = {};
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$d(options)) !== 'object') return;
+	        Control.prototype.updateOptions.call(this, options);
+	        this._options = _extends$s({}, this._options, options);
+	        // 只把底层云台认识的服务配置透传下去，避免把 urlInfo / props 等主题字段写进面板配置
+	        var next = {};
+	        [
+	            'accessToken',
+	            'channelNo',
+	            'deviceSerial',
+	            'token',
+	            'env'
+	        ].forEach(function(key) {
+	            if (key in options) next[key] = options[key];
+	        });
 	        if (this._ptzControl) {
-	            this._ptzControl.updateOptions(options);
+	            this._ptzControl.updateOptions(next);
 	        }
 	        if (this._ptzControl1) {
 	            // 修复：此前误写成 this._ptzControl，移动端扩展区域的云台拿不到新凭据，
 	            // 换 accessToken 或切设备后移动端云台会继续用旧值请求
-	            this._ptzControl1.updateOptions(options);
+	            this._ptzControl1.updateOptions(next);
 	        }
 	    };
 	    _proto._onSpeedChange = function _onSpeedChange(speed) {
-	        this.emit(EVENTS$3.control.ptzSpeedChange, speed);
+	        this.emit(EVENTS$1.control.ptzSpeedChange, speed);
 	        this._options.onSpeedChange == null ? void 0 : this._options.onSpeedChange.call(this._options, speed);
 	    };
 	    _proto._onDirection = function _onDirection(requestData) {
@@ -10824,7 +10900,7 @@
 	            var _responseResult_result;
 	            var code = +(responseResult.code || (responseResult == null ? void 0 : (_responseResult_result = responseResult.result) == null ? void 0 : _responseResult_result.code));
 	            if (requestData.type === 'start' && code !== 200) {
-	                _this.emit(EVENTS$3.control.ptzError, {
+	                _this.emit(EVENTS$1.control.ptzError, {
 	                    code: code,
 	                    // prettier-ignore
 	                    localeKey: requestData.btn === 'zoom' && code === 60000 ? 'NOT_SUPPORT_DEVICE_ZOOM' : requestData.btn === 'focal' && code === 60006 ? 'NOT_SUPPORT_FOCUS' : '38' + code,
@@ -10912,17 +10988,17 @@
 	    if (protoProps) _defineProperties$4(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _extends$q() {
-	    _extends$q = Object.assign || function assign(target) {
+	function _extends$r() {
+	    _extends$r = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$q.apply(this, arguments);
+	    return _extends$r.apply(this, arguments);
 	}
-	function _inherits$l(subClass, superClass) {
+	function _inherits$m(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -10933,14 +11009,14 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$p(subClass, superClass);
+	    if (superClass) _set_prototype_of$r(subClass, superClass);
 	}
-	function _set_prototype_of$p(o, p) {
-	    _set_prototype_of$p = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$r(o, p) {
+	    _set_prototype_of$r = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$p(o, p);
+	    return _set_prototype_of$r(o, p);
 	}
 	var RECORD_DEFAULT_OPTIONS = {
 	    maxDuration: 3600
@@ -10954,10 +11030,10 @@
 	 *  2. 录制时间很短可能会因为浏览器的限制或没有I帧而无法生成有效的视频文件
 	 * @category Control
 	 */ var Record = /*#__PURE__*/ function(Control) {
-	    _inherits$l(Record, Control);
+	    _inherits$m(Record, Control);
 	    function Record(options) {
 	        var _this;
-	        _this = Control.call(this, _extends$q({}, options, {
+	        _this = Control.call(this, _extends$r({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'record'
@@ -11048,7 +11124,7 @@
 	                    } else {
 	                        this._destroyTimer();
 	                    }
-	                    this.emit(EVENTS$3.control.recordingChange, this._active);
+	                    this.emit(EVENTS$1.control.recordingChange, this._active);
 	                }
 	            }
 	        }
@@ -11056,7 +11132,7 @@
 	    return Record;
 	}(Control);
 
-	function asyncGeneratorStep$a(gen, resolve, reject, _next, _throw, key, arg) {
+	function asyncGeneratorStep$b(gen, resolve, reject, _next, _throw, key, arg) {
 	    try {
 	        var info = gen[key](arg);
 	        var value = info.value;
@@ -11067,16 +11143,16 @@
 	    if (info.done) resolve(value);
 	    else Promise.resolve(value).then(_next, _throw);
 	}
-	function _async_to_generator$a(fn) {
+	function _async_to_generator$b(fn) {
 	    return function() {
 	        var self = this, args = arguments;
 	        return new Promise(function(resolve, reject) {
 	            var gen = fn.apply(self, args);
 	            function _next(value) {
-	                asyncGeneratorStep$a(gen, resolve, reject, _next, _throw, "next", value);
+	                asyncGeneratorStep$b(gen, resolve, reject, _next, _throw, "next", value);
 	            }
 	            function _throw(err) {
-	                asyncGeneratorStep$a(gen, resolve, reject, _next, _throw, "throw", err);
+	                asyncGeneratorStep$b(gen, resolve, reject, _next, _throw, "throw", err);
 	            }
 	            _next(undefined);
 	        });
@@ -11095,17 +11171,17 @@
 	    if (protoProps) _defineProperties$3(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
-	function _extends$p() {
-	    _extends$p = Object.assign || function assign(target) {
+	function _extends$q() {
+	    _extends$q = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$p.apply(this, arguments);
+	    return _extends$q.apply(this, arguments);
 	}
-	function _inherits$k(subClass, superClass) {
+	function _inherits$l(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -11116,16 +11192,16 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$o(subClass, superClass);
+	    if (superClass) _set_prototype_of$q(subClass, superClass);
 	}
-	function _set_prototype_of$o(o, p) {
-	    _set_prototype_of$o = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$q(o, p) {
+	    _set_prototype_of$q = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$o(o, p);
+	    return _set_prototype_of$q(o, p);
 	}
-	function _ts_generator$a(thisArg, body) {
+	function _ts_generator$b(thisArg, body) {
 	    var f, y, t, _ = {
 	        label: 0,
 	        sent: function() {
@@ -11233,23 +11309,23 @@
 	 *
 	 * @category Control
 	 */ var Talk = /*#__PURE__*/ function(Control) {
-	    _inherits$k(Talk, Control);
+	    _inherits$l(Talk, Control);
 	    function Talk(options) {
 	        var _this;
-	        _this = Control.call(this, _extends$p({}, options, {
+	        _this = Control.call(this, _extends$q({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'talk'
 	        })) || this, _this._value = 0;
 	        _this._options = options;
 	        _this._render();
-	        _this.on(EVENTS$3.talkingChange, function(talking) {
+	        _this.on(EVENTS$1.talkingChange, function(talking) {
 	            if (_this.active !== talking) {
 	                _this.active = talking;
 	                _this._render();
 	            }
 	        });
-	        _this.on(EVENTS$3.talkVolumeChange, function(value) {
+	        _this.on(EVENTS$1.talkVolumeChange, function(value) {
 	            var _this__options_onChange, _this__options;
 	            _this.value = value;
 	            (_this__options = _this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options, value);
@@ -11270,7 +11346,7 @@
 	            this._value = 0;
 	            this.active = false;
 	            this._render();
-	            this.emit(EVENTS$3.control.talkingChange, false);
+	            this.emit(EVENTS$1.control.talkingChange, false);
 	            Control.prototype.reset.call(this, hide);
 	        }
 	    };
@@ -11288,11 +11364,11 @@
 	        var _this = this, _superprop_get__onControlClick = function _superprop_get__onControlClick() {
 	            return Control.prototype._onControlClick;
 	        };
-	        return _async_to_generator$a(function() {
-	            return _ts_generator$a(this, function(_state) {
+	        return _async_to_generator$b(function() {
+	            return _ts_generator$b(this, function(_state) {
 	                _superprop_get__onControlClick().call(_this, e);
 	                this.active = !this.active;
-	                this.emit(EVENTS$3.control.talkingChange, this.active);
+	                this.emit(EVENTS$1.control.talkingChange, this.active);
 	                this._render();
 	                return [
 	                    2
@@ -11348,7 +11424,7 @@
 	* Copyright (c) 2026-11-15 16:43:07 Ezviz-OpenBiz
 	* Released under the MIT License.
 	*/
-	var DOMAIN="https://open.ys7.com",INTERPOLATION_PATTERN=/\{\{\s*(\w+)\s*\}\}/g;function asyncGeneratorStep$9(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$9(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$9(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$9(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$1$5(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$1$4(){return _extends$1$4=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$1$4.apply(this,arguments)}function _ts_generator$9(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var OPTION_KEYS=["deviceSerial","channelNo","accessToken","token","env"];function pickServiceOptions(options){var picked={};return options?(OPTION_KEYS.forEach(function(key){key in options&&(picked[key]=options[key]);}),picked):picked}var Services$1=function(){function Services(options){this._options={},this._controllers=[],this.updateOptions(options);}var _proto=Services.prototype;return _proto.updateOptions=function(options){options&&(this._options=_extends$1$4({},this._options,pickServiceOptions(options)));},_proto.url=function(path){return /^https?:\/\//i.test(path)?path:this.domain+(path.startsWith("/")?"":"/")+path},_proto.request=function(){return _async_to_generator$9(function(url,options,setSignal){var customHeaders,rest,headers,init,controller;return _ts_generator$9(this,function(_state){switch(_state.label){case 0:void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),customHeaders=options.headers,rest=function(source,excluded){if(null==source)return {};var key,i,target={},sourceKeys=Object.getOwnPropertyNames(source);for(i=0;i<sourceKeys.length;i++)key=sourceKeys[i],excluded.indexOf(key)>=0||Object.prototype.propertyIsEnumerable.call(source,key)&&(target[key]=source[key]);return target}(options,["headers"]),headers=null===customHeaders?void 0:_extends$1$4({},this.headers,function(headers){var record={};return headers?(Array.isArray(headers)?headers.forEach(function(param){var key=param[0],value=param[1];return record[key]=value}):"function"==typeof headers.forEach?headers.forEach(function(value,key){return record[key]=value}):Object.assign(record,headers),record):record}(customHeaders)),init=_extends$1$4({},rest,{headers:headers}),setSignal&&(controller=new AbortController,init.signal=controller.signal,this._controllers.push(controller)),_state.label=1;case 1:return _state.trys.push([1,,3,4]),[4,fetch(this.url(url),init)];case 2:return [2,_state.sent()];case 3:return controller&&(this._controllers=this._controllers.filter(function(item){return item!==controller})),[7];case 4:return [2]}})}).apply(this,arguments)},_proto.get=function(){return _async_to_generator$9(function(url,options,setSignal){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"GET"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.post=function(){return _async_to_generator$9(function(url,options,setSignal){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"POST"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.put=function(){return _async_to_generator$9(function(url,options,setSignal){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"PUT"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.delete=function(){return _async_to_generator$9(function(url,options,setSignal){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"DELETE"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.abortAll=function(){var controllers=this._controllers;this._controllers=[],controllers.forEach(function(controller){return controller.abort("abort fetch")});},_proto.destroy=function(){this.abortAll();},_create_class$1$5(Services,[{key:"options",get:function(){return _extends$1$4({},this._options)}},{key:"deviceSerial",get:function(){return this._options.deviceSerial}},{key:"channelNo",get:function(){return this._options.channelNo}},{key:"domain",get:function(){var _this__options_env;return ((null==(_this__options_env=this._options.env)?void 0:_this__options_env.domain)||this._options.domain||DOMAIN).replace(/\/+$/,"")}},{key:"accessToken",get:function(){var _this__options_accessToken;return null!=(_this__options_accessToken=this._options.accessToken)?_this__options_accessToken:""}},{key:"token",get:function(){return this._options.token}},{key:"pending",get:function(){return this._controllers.length}},{key:"headers",get:function(){var _this__options=this._options,accessToken=_this__options.accessToken,deviceSerial=_this__options.deviceSerial,channelNo=_this__options.channelNo,headers={clientType:"ezuikit"};return accessToken&&(headers.accessToken=accessToken),deviceSerial&&(headers.deviceSerial=deviceSerial),null!=channelNo&&""!==channelNo&&(headers.localIndex=String(channelNo)),headers}}]),Services}();function _array_like_to_array$4(arr,len){(null==len||len>arr.length)&&(len=arr.length);for(var i=0,arr2=new Array(len);i<len;i++)arr2[i]=arr[i];return arr2}function _create_for_of_iterator_helper_loose$4(o,allowArrayLike){var it="undefined"!=typeof Symbol&&o[Symbol.iterator]||o["@@iterator"];if(it)return (it=it.call(o)).next.bind(it);if(Array.isArray(o)||(it=function(o,minLen){if(!o)return;if("string"==typeof o)return _array_like_to_array$4(o,minLen);var n=Object.prototype.toString.call(o).slice(8,-1);"Object"===n&&o.constructor&&(n=o.constructor.name);if("Map"===n||"Set"===n)return Array.from(n);if("Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n))return _array_like_to_array$4(o,minLen)}(o))||allowArrayLike){it&&(o=it);var i=0;return function(){return i>=o.length?{done:true}:{done:false,value:o[i++]}}}throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function isRecord(value){return "object"==(void 0===value?"undefined":(obj=value)&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj)&&null!==value&&!Array.isArray(value);var obj;}function mergeTranslations(){for(var _len=arguments.length,sources=new Array(_len),_key=0;_key<_len;_key++)sources[_key]=arguments[_key];var result={};return sources.forEach(function(source){if(source){var record=source;Object.keys(record).forEach(function(key){var value=record[key],current=result[key];result[key]=isRecord(value)?mergeTranslations(isRecord(current)?current:void 0,value):value;});}}),result}function prefixLocales(locales,prefix){var result={};if(!locales)return result;var path=prefix?prefix.split(".").filter(Boolean):[];return Object.keys(locales).forEach(function(language){var messages=mergeTranslations(locales[language]);result[language]=path.reduceRight(function(inner,key){var _obj;return (_obj={})[key]=inner,_obj},messages);}),result}function getByPath(source,path){for(var _step,current=source,_iterator=_create_for_of_iterator_helper_loose$4(path.split("."));!(_step=_iterator()).done;){var key=_step.value;if(!isRecord(current)||!(key in current))return;current=current[key];}return current}function interpolate(text,variables){return variables?text.replace(INTERPOLATION_PATTERN,function(match,name){return name in variables?String(variables[name]):match}):text}function createControlLogger(name,logger){var root=null!=logger?logger:Logger();return "function"==typeof root.context?root.context(name):root}function _create_class$e(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$o(){return _extends$o=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$o.apply(this,arguments)}function _inherits$j(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$n(subClass,superClass);}function _set_prototype_of$n(o,p){return _set_prototype_of$n=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$n(o,p)}function _type_of$2(obj){return obj&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj}function removeConflictingArrays(existing,incoming){if("object"===(void 0===existing?"undefined":_type_of$2(existing))&&null!==existing){var target=existing;Object.keys(incoming).forEach(function(key){if(key in target){var next=incoming[key],prev=target[key];Array.isArray(next)||Array.isArray(prev)?delete target[key]:"object"===(void 0===next?"undefined":_type_of$2(next))&&null!==next&&removeConflictingArrays(prev,next);}});}}function constructableBase(Base){function ConstructableBase(){for(var _len=arguments.length,args=new Array(_len),_key=0;_key<_len;_key++)args[_key]=arguments[_key];var _ref,left,right,target=null!=(left=this,_ref=(null!=(right=ConstructableBase)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)?this.constructor:void 0)?_ref:this.constructor;return Reflect.construct(Base,args,target)}return ConstructableBase.prototype=Base.prototype,Object.setPrototypeOf(ConstructableBase,Base),ConstructableBase}function isControlCore(value){return "object"===(void 0===value?"undefined":_type_of$2(value))&&null!==value&&true===value.__ezuikitControlCore__}function ControlCoreMixin(Base){var ControlCoreBase=function(_constructableBase){function ControlCoreBase(){for(var _len=arguments.length,args=new Array(_len),_key=0;_key<_len;_key++)args[_key]=arguments[_key];var _this,_ref,_opts_prefixLocaleKey,_config_fallbackLanguage,_opts_i18n,_opts_language,options=args[0],config=args[1],rest=args.slice(2);(_this=_constructableBase.call.apply(_constructableBase,[].concat([this],rest))||this)._coreFallbackMessages={};var opts=null!=options?options:{};_this.name=config.name,_this.logger=createControlLogger(config.name,opts.logger),_this.prefixLocaleKey=null!=(_ref=null!=(_opts_prefixLocaleKey=opts.prefixLocaleKey)?_opts_prefixLocaleKey:config.prefixLocaleKey)?_ref:"",_this._coreFallbackLanguage=null!=(_config_fallbackLanguage=config.fallbackLanguage)?_config_fallbackLanguage:"zh";var serviceOptions=_extends$o({},pickServiceOptions(config.defaults),pickServiceOptions(opts));return _this.services=config.createServices?config.createServices(serviceOptions):new Services$1(serviceOptions),_this.isExternalI18n=!!opts.i18n,_this.i18n=null!=(_opts_i18n=opts.i18n)?_opts_i18n:new I18n({},{defaultLocale:null!=(_opts_language=opts.language)?_opts_language:"zh"}),_this.appendLocales(config.locales,opts.locales),_this}_inherits$j(ControlCoreBase,_constructableBase);var _proto=ControlCoreBase.prototype;return _proto.localeKey=function(key){return this.prefixLocaleKey?this.prefixLocaleKey+"."+key:key},_proto.t=function(key,variables){var fallback=getByPath(this._coreFallbackMessages,key),fallbackText="string"==typeof fallback||"number"==typeof fallback?String(fallback):void 0;if(!this.i18n.getCurrentTranslation()&&void 0!==fallbackText)return interpolate(fallbackText,variables);var value=this.i18n.t(this.localeKey(key),void 0===fallbackText?variables:_extends$o({},variables,{defaultvalue:fallbackText}));return String(value)},_proto.appendLocales=function(){for(var _this=this,_len=arguments.length,locales=new Array(_len),_key=0;_key<_len;_key++)locales[_key]=arguments[_key];var merged={};locales.forEach(function(item){_this._coreFallbackMessages=mergeTranslations(_this._coreFallbackMessages,null==item?void 0:item[_this._coreFallbackLanguage]);var prefixed=prefixLocales(item,_this.prefixLocaleKey);Object.keys(prefixed).forEach(function(language){merged[language]=mergeTranslations(merged[language],prefixed[language]);});}),0!==Object.keys(merged).length&&(Object.keys(merged).forEach(function(language){return removeConflictingArrays(_this.i18n.translations[language],merged[language])}),this.i18n.appendTranslations(merged));},_proto.updateServiceOptions=function(options){this.services.updateOptions(options);},_create_class$e(ControlCoreBase,[{key:"language",get:function(){return this.i18n.locale}},{key:"messages",get:function(){var current=this.i18n.getCurrentTranslation(),scoped=this.prefixLocaleKey?getByPath(current,this.prefixLocaleKey):current;return mergeTranslations(this._coreFallbackMessages,"object"===(void 0===scoped?"undefined":_type_of$2(scoped))&&null!==scoped?scoped:void 0)}}]),ControlCoreBase}(constructableBase(Base));return Object.defineProperty(ControlCoreBase.prototype,"__ezuikitControlCore__",{value:true}),ControlCoreBase}var ControlCore=function(_ControlCoreMixin){function ControlCore(){return _ControlCoreMixin.apply(this,arguments)||this}return _inherits$j(ControlCore,_ControlCoreMixin),ControlCore}(ControlCoreMixin(function(){}));
+	var DOMAIN$1="https://open.ys7.com",INTERPOLATION_PATTERN$1=/\{\{\s*(\w+)\s*\}\}/g;function asyncGeneratorStep$a(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$a(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$a(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$a(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$1$6(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$1$5(){return _extends$1$5=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$1$5.apply(this,arguments)}function _ts_generator$a(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var OPTION_KEYS$1=["deviceSerial","channelNo","accessToken","token","env"];function pickServiceOptions$1(options){var picked={};return options?(OPTION_KEYS$1.forEach(function(key){key in options&&(picked[key]=options[key]);}),picked):picked}var Services$2=function(){function Services(options){this._options={},this._controllers=[],this.updateOptions(options);}var _proto=Services.prototype;return _proto.updateOptions=function(options){options&&(this._options=_extends$1$5({},this._options,pickServiceOptions$1(options)));},_proto.url=function(path){return /^https?:\/\//i.test(path)?path:this.domain+(path.startsWith("/")?"":"/")+path},_proto.request=function(){return _async_to_generator$a(function(url,options,setSignal){var customHeaders,rest,headers,init,controller;return _ts_generator$a(this,function(_state){switch(_state.label){case 0:void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),customHeaders=options.headers,rest=function(source,excluded){if(null==source)return {};var key,i,target={},sourceKeys=Object.getOwnPropertyNames(source);for(i=0;i<sourceKeys.length;i++)key=sourceKeys[i],excluded.indexOf(key)>=0||Object.prototype.propertyIsEnumerable.call(source,key)&&(target[key]=source[key]);return target}(options,["headers"]),headers=null===customHeaders?void 0:_extends$1$5({},this.headers,function(headers){var record={};return headers?(Array.isArray(headers)?headers.forEach(function(param){var key=param[0],value=param[1];return record[key]=value}):"function"==typeof headers.forEach?headers.forEach(function(value,key){return record[key]=value}):Object.assign(record,headers),record):record}(customHeaders)),init=_extends$1$5({},rest,{headers:headers}),setSignal&&(controller=new AbortController,init.signal=controller.signal,this._controllers.push(controller)),_state.label=1;case 1:return _state.trys.push([1,,3,4]),[4,fetch(this.url(url),init)];case 2:return [2,_state.sent()];case 3:return controller&&(this._controllers=this._controllers.filter(function(item){return item!==controller})),[7];case 4:return [2]}})}).apply(this,arguments)},_proto.get=function(){return _async_to_generator$a(function(url,options,setSignal){return _ts_generator$a(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$5({},options,{method:"GET"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.post=function(){return _async_to_generator$a(function(url,options,setSignal){return _ts_generator$a(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$5({},options,{method:"POST"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.put=function(){return _async_to_generator$a(function(url,options,setSignal){return _ts_generator$a(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$5({},options,{method:"PUT"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.delete=function(){return _async_to_generator$a(function(url,options,setSignal){return _ts_generator$a(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$5({},options,{method:"DELETE"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.abortAll=function(){var controllers=this._controllers;this._controllers=[],controllers.forEach(function(controller){return controller.abort("abort fetch")});},_proto.destroy=function(){this.abortAll();},_create_class$1$6(Services,[{key:"options",get:function(){return _extends$1$5({},this._options)}},{key:"deviceSerial",get:function(){return this._options.deviceSerial}},{key:"channelNo",get:function(){return this._options.channelNo}},{key:"domain",get:function(){var _this__options_env;return ((null==(_this__options_env=this._options.env)?void 0:_this__options_env.domain)||this._options.domain||DOMAIN$1).replace(/\/+$/,"")}},{key:"accessToken",get:function(){var _this__options_accessToken;return null!=(_this__options_accessToken=this._options.accessToken)?_this__options_accessToken:""}},{key:"token",get:function(){return this._options.token}},{key:"pending",get:function(){return this._controllers.length}},{key:"headers",get:function(){var _this__options=this._options,accessToken=_this__options.accessToken,deviceSerial=_this__options.deviceSerial,channelNo=_this__options.channelNo,headers={clientType:"ezuikit"};return accessToken&&(headers.accessToken=accessToken),deviceSerial&&(headers.deviceSerial=deviceSerial),null!=channelNo&&""!==channelNo&&(headers.localIndex=String(channelNo)),headers}}]),Services}();function _array_like_to_array$4(arr,len){(null==len||len>arr.length)&&(len=arr.length);for(var i=0,arr2=new Array(len);i<len;i++)arr2[i]=arr[i];return arr2}function _create_for_of_iterator_helper_loose$4(o,allowArrayLike){var it="undefined"!=typeof Symbol&&o[Symbol.iterator]||o["@@iterator"];if(it)return (it=it.call(o)).next.bind(it);if(Array.isArray(o)||(it=function(o,minLen){if(!o)return;if("string"==typeof o)return _array_like_to_array$4(o,minLen);var n=Object.prototype.toString.call(o).slice(8,-1);"Object"===n&&o.constructor&&(n=o.constructor.name);if("Map"===n||"Set"===n)return Array.from(n);if("Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n))return _array_like_to_array$4(o,minLen)}(o))||allowArrayLike){it&&(o=it);var i=0;return function(){return i>=o.length?{done:true}:{done:false,value:o[i++]}}}throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function isRecord$1(value){return "object"==(void 0===value?"undefined":(obj=value)&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj)&&null!==value&&!Array.isArray(value);var obj;}function mergeTranslations$1(){for(var _len=arguments.length,sources=new Array(_len),_key=0;_key<_len;_key++)sources[_key]=arguments[_key];var result={};return sources.forEach(function(source){if(source){var record=source;Object.keys(record).forEach(function(key){var value=record[key],current=result[key];result[key]=isRecord$1(value)?mergeTranslations$1(isRecord$1(current)?current:void 0,value):value;});}}),result}function prefixLocales$1(locales,prefix){var result={};if(!locales)return result;var path=prefix?prefix.split(".").filter(Boolean):[];return Object.keys(locales).forEach(function(language){var messages=mergeTranslations$1(locales[language]);result[language]=path.reduceRight(function(inner,key){var _obj;return (_obj={})[key]=inner,_obj},messages);}),result}function getByPath$1(source,path){for(var _step,current=source,_iterator=_create_for_of_iterator_helper_loose$4(path.split("."));!(_step=_iterator()).done;){var key=_step.value;if(!isRecord$1(current)||!(key in current))return;current=current[key];}return current}function interpolate$1(text,variables){return variables?text.replace(INTERPOLATION_PATTERN$1,function(match,name){return name in variables?String(variables[name]):match}):text}function createControlLogger$1(name,logger){var root=null!=logger?logger:Logger();return "function"==typeof root.context?root.context(name):root}function _create_class$e(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$p(){return _extends$p=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$p.apply(this,arguments)}function _inherits$k(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$p(subClass,superClass);}function _set_prototype_of$p(o,p){return _set_prototype_of$p=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$p(o,p)}function _type_of$c(obj){return obj&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj}function removeConflictingArrays$1(existing,incoming){if("object"===(void 0===existing?"undefined":_type_of$c(existing))&&null!==existing){var target=existing;Object.keys(incoming).forEach(function(key){if(key in target){var next=incoming[key],prev=target[key];Array.isArray(next)||Array.isArray(prev)?delete target[key]:"object"===(void 0===next?"undefined":_type_of$c(next))&&null!==next&&removeConflictingArrays$1(prev,next);}});}}function constructableBase$1(Base){function ConstructableBase(){for(var _len=arguments.length,args=new Array(_len),_key=0;_key<_len;_key++)args[_key]=arguments[_key];var _ref,left,right,target=null!=(left=this,_ref=(null!=(right=ConstructableBase)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)?this.constructor:void 0)?_ref:this.constructor;return Reflect.construct(Base,args,target)}return ConstructableBase.prototype=Base.prototype,Object.setPrototypeOf(ConstructableBase,Base),ConstructableBase}function isControlCore(value){return "object"===(void 0===value?"undefined":_type_of$c(value))&&null!==value&&true===value.__ezuikitControlCore__}function ControlCoreMixin$1(Base){var ControlCoreBase=function(_constructableBase){function ControlCoreBase(){for(var _len=arguments.length,args=new Array(_len),_key=0;_key<_len;_key++)args[_key]=arguments[_key];var _this,_ref,_opts_prefixLocaleKey,_config_fallbackLanguage,_opts_i18n,_opts_language,options=args[0],config=args[1],rest=args.slice(2);(_this=_constructableBase.call.apply(_constructableBase,[].concat([this],rest))||this)._coreFallbackMessages={};var opts=null!=options?options:{};_this.name=config.name,_this.logger=createControlLogger$1(config.name,opts.logger),_this.prefixLocaleKey=null!=(_ref=null!=(_opts_prefixLocaleKey=opts.prefixLocaleKey)?_opts_prefixLocaleKey:config.prefixLocaleKey)?_ref:"",_this._coreFallbackLanguage=null!=(_config_fallbackLanguage=config.fallbackLanguage)?_config_fallbackLanguage:"zh";var serviceOptions=_extends$p({},pickServiceOptions$1(config.defaults),pickServiceOptions$1(opts));return _this.services=config.createServices?config.createServices(serviceOptions):new Services$2(serviceOptions),_this.isExternalI18n=!!opts.i18n,_this.i18n=null!=(_opts_i18n=opts.i18n)?_opts_i18n:new I18n({},{defaultLocale:null!=(_opts_language=opts.language)?_opts_language:"zh"}),_this.appendLocales(config.locales,opts.locales),_this}_inherits$k(ControlCoreBase,_constructableBase);var _proto=ControlCoreBase.prototype;return _proto.localeKey=function(key){return this.prefixLocaleKey?this.prefixLocaleKey+"."+key:key},_proto.t=function(key,variables){var fallback=getByPath$1(this._coreFallbackMessages,key),fallbackText="string"==typeof fallback||"number"==typeof fallback?String(fallback):void 0;if(!this.i18n.getCurrentTranslation()&&void 0!==fallbackText)return interpolate$1(fallbackText,variables);var value=this.i18n.t(this.localeKey(key),void 0===fallbackText?variables:_extends$p({},variables,{defaultvalue:fallbackText}));return String(value)},_proto.appendLocales=function(){for(var _this=this,_len=arguments.length,locales=new Array(_len),_key=0;_key<_len;_key++)locales[_key]=arguments[_key];var merged={};locales.forEach(function(item){_this._coreFallbackMessages=mergeTranslations$1(_this._coreFallbackMessages,null==item?void 0:item[_this._coreFallbackLanguage]);var prefixed=prefixLocales$1(item,_this.prefixLocaleKey);Object.keys(prefixed).forEach(function(language){merged[language]=mergeTranslations$1(merged[language],prefixed[language]);});}),0!==Object.keys(merged).length&&(Object.keys(merged).forEach(function(language){return removeConflictingArrays$1(_this.i18n.translations[language],merged[language])}),this.i18n.appendTranslations(merged));},_proto.updateServiceOptions=function(options){this.services.updateOptions(options);},_create_class$e(ControlCoreBase,[{key:"language",get:function(){return this.i18n.locale}},{key:"messages",get:function(){var current=this.i18n.getCurrentTranslation(),scoped=this.prefixLocaleKey?getByPath$1(current,this.prefixLocaleKey):current;return mergeTranslations$1(this._coreFallbackMessages,"object"===(void 0===scoped?"undefined":_type_of$c(scoped))&&null!==scoped?scoped:void 0)}}]),ControlCoreBase}(constructableBase$1(Base));return Object.defineProperty(ControlCoreBase.prototype,"__ezuikitControlCore__",{value:true}),ControlCoreBase}var ControlCore=function(_ControlCoreMixin){function ControlCore(){return _ControlCoreMixin.apply(this,arguments)||this}return _inherits$k(ControlCore,_ControlCoreMixin),ControlCore}(ControlCoreMixin$1(function(){}));
 
 	/*
 	* @ezuikit/control-drawer v0.0.3
@@ -11362,16 +11438,16 @@
 	* Copyright (c) 2026-11-15 22:50:30 Ezviz-OpenBiz
 	* Released under the MIT License.
 	*/
-	var __$MESSAGE_DEFAULT_OPTIONS$__={duration:3e3,maxCount:0,position:"top",zIndex:1e3,showIcon:true};function _extends$n(){return _extends$n=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$n.apply(this,arguments)}var _MESSAGE_TYPE_ICONS_={info:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M464 336a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm72 112h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V456c0-4.4-3.6-8-8-8z"/></svg>',success:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 0 1-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg>',warn:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 0 1 0-96 48.01 48.01 0 0 1 0 96z"/></svg>',error:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm165.4 618.2l-66-.3L512 563.4l-99.3 118.4-66.1.3c-4.4 0-8-3.5-8-8 0-1.9.7-3.7 1.9-5.2l130.1-155L340.5 359a8.32 8.32 0 0 1-1.9-5.2c0-4.4 3.6-8 8-8l66.1.3L512 464.6l99.3-118.4 66-.3c4.4 0 8 3.5 8 8 0 1.9-.7 3.7-1.9 5.2L553.5 514l130 155c1.2 1.5 1.9 3.3 1.9 5.2 0 4.4-3.6 8-8 8z"/></svg>'},__MESSAGE__uid__=0,Message=function(){function Message(container,options){this._$root=null,this._$notificationRoot=null,this._items=[],this._notificationItems=[],this._notificationZIndex=0,this._destroyed=false,this.options=Object.assign({},__$MESSAGE_DEFAULT_OPTIONS$__,null!=options?options:{}),this._container=this._resolveContainer(container),this._render();}var _proto=Message.prototype;return _proto.info=function(content,options){return this._open(_extends$n({},options,{type:"info",content:content}))},_proto.success=function(content,options){return this._open(_extends$n({},options,{type:"success",content:content}))},_proto.warn=function(content,options){return this._open(_extends$n({},options,{type:"warn",content:content}))},_proto.error=function(content,options){return this._open(_extends$n({},options,{type:"error",content:content}))},_proto.notification=function(content,options){return this._open(_extends$n({},options,{type:"notification",content:content}))},_proto.open=function(options){return this._open(options)},_proto.full=function(content,options){return this._open(_extends$n({},options,{full:true,content:content}))},_proto.close=function(id){var _this=this;if(void 0===id)this._items.slice().forEach(function(item){return _this._removeItem(item)});else {var item=this._items.find(function(it){return it.id===id});item&&this._removeItem(item);}},_proto.clear=function(){this.close();},_proto.updateOptions=function(options){this._destroyed||(this.options=Object.assign(this.options,options),this._$root&&(this._$root.className=this._buildRootClass(),this._attach(),"number"==typeof this.options.zIndex&&(this._$root.style.zIndex=""+this.options.zIndex)));},_proto.destroy=function(){var _this=this;if(!this._destroyed){var _this__$root_parentNode;if(this._destroyed=true,this._items.slice().forEach(function(item){return _this._clearItemTimer(item)}),this._items=[],this._notificationItems=[],this._$root)null==(_this__$root_parentNode=this._$root.parentNode)||_this__$root_parentNode.removeChild(this._$root),this._$root=null;this._$notificationRoot=null;}},_proto._resolveContainer=function(container){return "string"==typeof container?document.getElementById(container)||this._query(container)||document.body:container||document.body},_proto._query=function(selector){try{return document.querySelector(selector)}catch(unused){return null}},_proto._position=function(){var position=this.options.position;return "left"===position||"right"===position||"bottom"===position?position:"top"},_proto._buildRootClass=function(){var cls=["emessage","emessage-"+this._position()];return this.options.className&&this.options.className.split(/\s+/).forEach(function(c){c&&cls.push(c);}),cls.join(" ")},_proto._render=function(){var _this_options_zIndex,root=document.createElement("div");root.className=this._buildRootClass(),root.style.zIndex=""+(null!=(_this_options_zIndex=this.options.zIndex)?_this_options_zIndex:1e3);var notifications=document.createElement("div");notifications.className="emessage-notifications",notifications.setAttribute("aria-live","polite"),notifications.setAttribute("aria-relevant","additions removals"),root.appendChild(notifications),this._$notificationRoot=notifications,this._$root=root,this._attach();},_proto._attach=function(){var root=this._$root;if(root){this._container===document.body?root.classList.add("emessage-fixed"):root.classList.remove("emessage-fixed"),root.parentNode!==this._container&&this._container.appendChild(root);}},_proto._open=function(options){var _options_type,_options_content,_options_full,_ref,_options_duration,_this=this;if(this._destroyed||!this._$root)return "";var left,right,_this__$notificationRoot,type=null!=(_options_type=options.type)?_options_type:"info",isNotification="notification"===type,content=null!=(_options_content=options.content)?_options_content:"",icon="notification"===type?void 0:Message._icons[type],cloneIcon=(left=icon,null!=(right=HTMLElement)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?!!right[Symbol.hasInstance](left):left instanceof right),full=null!=(_options_full=options.full)&&_options_full,duration=null!=(_ref=null!=(_options_duration=options.duration)?_options_duration:this.options.duration)?_ref:3e3,el=this._createItemElement(type,content,full,icon,cloneIcon),item={id:"emessage-msg-"+ ++__MESSAGE__uid__,type:type,content:content,duration:duration,timer:null,el:el,full:full,onClose:options.onClose},closeButton=el.querySelector(".emessage-close");(null==closeButton||closeButton.addEventListener("click",function(){return _this._removeItem(item)}),isNotification)?(el.style.zIndex=""+ ++this._notificationZIndex,null==(_this__$notificationRoot=this._$notificationRoot)||_this__$notificationRoot.insertBefore(el,this._$notificationRoot.firstChild),this._notificationItems.push(item)):this._$root.appendChild(el);return this._items.push(item),this._trim(isNotification),duration>0&&(item.timer=window.setTimeout(function(){return _this._removeItem(item)},duration)),null==this.options.onOpen||this.options.onOpen.call(this.options,item),item.id},_proto._createItemElement=function(type,content,full,customIcon,cloneCustomIcon){ void 0===cloneCustomIcon&&(cloneCustomIcon=false);var prefix="emessage",el=document.createElement("div");if(el.className="emessage-item emessage-item-"+type,full&&el.classList.add(prefix+"-item-full"),el.setAttribute("role","alert"),"notification"!==type&&false!==this.options.showIcon){var icon=document.createElement("span");if(icon.className=prefix+"-icon","string"==typeof customIcon){icon.classList.add(prefix+"-icon-custom");var image=document.createElement("img");image.src=customIcon,image.alt="",image.setAttribute("aria-hidden","true"),icon.appendChild(image);}else customIcon?(icon.classList.add(prefix+"-icon-custom"),icon.appendChild(cloneCustomIcon?customIcon.cloneNode(true):customIcon)):icon.innerHTML=_MESSAGE_TYPE_ICONS_[type];el.appendChild(icon);}var contentEl=document.createElement("span");if(contentEl.className=prefix+"-content","string"==typeof content?contentEl.innerHTML=content:content&&contentEl.appendChild(content),el.appendChild(contentEl),full||"notification"===type){var closeButton=document.createElement("span");closeButton.className=prefix+"-close",closeButton.setAttribute("aria-label","关闭消息"),closeButton.innerHTML='<svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" focusable="false" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',el.appendChild(closeButton);}return el},_proto._removeItem=function(item){var idx=this._items.indexOf(item);if(-1!==idx){if(this._items.splice(idx,1),"notification"===item.type){var notificationIndex=this._notificationItems.indexOf(item);-1!==notificationIndex&&this._notificationItems.splice(notificationIndex,1);}this._clearItemTimer(item);var el=item.el;el.classList.add("emessage-item-leave"),window.setTimeout(function(){var _el_parentNode;null==(_el_parentNode=el.parentNode)||_el_parentNode.removeChild(el);},200),null==this.options.onClose||this.options.onClose.call(this.options,item),null==item.onClose||item.onClose.call(item);}},_proto._clearItemTimer=function(item){null!==item.timer&&(clearTimeout(item.timer),item.timer=null);},_proto._trim=function(isNotification){var _this_options_maxCount,_this=this,max=null!=(_this_options_maxCount=this.options.maxCount)?_this_options_maxCount:0;if(!(max<=0))for(var getItems=function(){return isNotification?_this._notificationItems:_this._items.filter(function(item){return "notification"!==item.type})},items=getItems();items.length>max;)this._removeItem(items[0]),items=getItems();},Message.setIcons=function(icons){Message._icons=_extends$n({},icons);},Message}();Message.VERSION="0.0.2",Message._icons={};
+	var __$MESSAGE_DEFAULT_OPTIONS$__={duration:3e3,maxCount:0,position:"top",zIndex:1e3,showIcon:true};function _extends$o(){return _extends$o=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$o.apply(this,arguments)}var _MESSAGE_TYPE_ICONS_={info:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M464 336a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm72 112h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V456c0-4.4-3.6-8-8-8z"/></svg>',success:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 0 1-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z"/></svg>',warn:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48.01 48.01 0 0 1 0-96 48.01 48.01 0 0 1 0 96z"/></svg>',error:'<svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm165.4 618.2l-66-.3L512 563.4l-99.3 118.4-66.1.3c-4.4 0-8-3.5-8-8 0-1.9.7-3.7 1.9-5.2l130.1-155L340.5 359a8.32 8.32 0 0 1-1.9-5.2c0-4.4 3.6-8 8-8l66.1.3L512 464.6l99.3-118.4 66-.3c4.4 0 8 3.5 8 8 0 1.9-.7 3.7-1.9 5.2L553.5 514l130 155c1.2 1.5 1.9 3.3 1.9 5.2 0 4.4-3.6 8-8 8z"/></svg>'},__MESSAGE__uid__=0,Message=function(){function Message(container,options){this._$root=null,this._$notificationRoot=null,this._items=[],this._notificationItems=[],this._notificationZIndex=0,this._destroyed=false,this.options=Object.assign({},__$MESSAGE_DEFAULT_OPTIONS$__,null!=options?options:{}),this._container=this._resolveContainer(container),this._render();}var _proto=Message.prototype;return _proto.info=function(content,options){return this._open(_extends$o({},options,{type:"info",content:content}))},_proto.success=function(content,options){return this._open(_extends$o({},options,{type:"success",content:content}))},_proto.warn=function(content,options){return this._open(_extends$o({},options,{type:"warn",content:content}))},_proto.error=function(content,options){return this._open(_extends$o({},options,{type:"error",content:content}))},_proto.notification=function(content,options){return this._open(_extends$o({},options,{type:"notification",content:content}))},_proto.open=function(options){return this._open(options)},_proto.full=function(content,options){return this._open(_extends$o({},options,{full:true,content:content}))},_proto.close=function(id){var _this=this;if(void 0===id)this._items.slice().forEach(function(item){return _this._removeItem(item)});else {var item=this._items.find(function(it){return it.id===id});item&&this._removeItem(item);}},_proto.clear=function(){this.close();},_proto.updateOptions=function(options){this._destroyed||(this.options=Object.assign(this.options,options),this._$root&&(this._$root.className=this._buildRootClass(),this._attach(),"number"==typeof this.options.zIndex&&(this._$root.style.zIndex=""+this.options.zIndex)));},_proto.destroy=function(){var _this=this;if(!this._destroyed){var _this__$root_parentNode;if(this._destroyed=true,this._items.slice().forEach(function(item){return _this._clearItemTimer(item)}),this._items=[],this._notificationItems=[],this._$root)null==(_this__$root_parentNode=this._$root.parentNode)||_this__$root_parentNode.removeChild(this._$root),this._$root=null;this._$notificationRoot=null;}},_proto._resolveContainer=function(container){return "string"==typeof container?document.getElementById(container)||this._query(container)||document.body:container||document.body},_proto._query=function(selector){try{return document.querySelector(selector)}catch(unused){return null}},_proto._position=function(){var position=this.options.position;return "left"===position||"right"===position||"bottom"===position?position:"top"},_proto._buildRootClass=function(){var cls=["emessage","emessage-"+this._position()];return this.options.className&&this.options.className.split(/\s+/).forEach(function(c){c&&cls.push(c);}),cls.join(" ")},_proto._render=function(){var _this_options_zIndex,root=document.createElement("div");root.className=this._buildRootClass(),root.style.zIndex=""+(null!=(_this_options_zIndex=this.options.zIndex)?_this_options_zIndex:1e3);var notifications=document.createElement("div");notifications.className="emessage-notifications",notifications.setAttribute("aria-live","polite"),notifications.setAttribute("aria-relevant","additions removals"),root.appendChild(notifications),this._$notificationRoot=notifications,this._$root=root,this._attach();},_proto._attach=function(){var root=this._$root;if(root){this._container===document.body?root.classList.add("emessage-fixed"):root.classList.remove("emessage-fixed"),root.parentNode!==this._container&&this._container.appendChild(root);}},_proto._open=function(options){var _options_type,_options_content,_options_full,_ref,_options_duration,_this=this;if(this._destroyed||!this._$root)return "";var left,right,_this__$notificationRoot,type=null!=(_options_type=options.type)?_options_type:"info",isNotification="notification"===type,content=null!=(_options_content=options.content)?_options_content:"",icon="notification"===type?void 0:Message._icons[type],cloneIcon=(left=icon,null!=(right=HTMLElement)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?!!right[Symbol.hasInstance](left):left instanceof right),full=null!=(_options_full=options.full)&&_options_full,duration=null!=(_ref=null!=(_options_duration=options.duration)?_options_duration:this.options.duration)?_ref:3e3,el=this._createItemElement(type,content,full,icon,cloneIcon),item={id:"emessage-msg-"+ ++__MESSAGE__uid__,type:type,content:content,duration:duration,timer:null,el:el,full:full,onClose:options.onClose},closeButton=el.querySelector(".emessage-close");(null==closeButton||closeButton.addEventListener("click",function(){return _this._removeItem(item)}),isNotification)?(el.style.zIndex=""+ ++this._notificationZIndex,null==(_this__$notificationRoot=this._$notificationRoot)||_this__$notificationRoot.insertBefore(el,this._$notificationRoot.firstChild),this._notificationItems.push(item)):this._$root.appendChild(el);return this._items.push(item),this._trim(isNotification),duration>0&&(item.timer=window.setTimeout(function(){return _this._removeItem(item)},duration)),null==this.options.onOpen||this.options.onOpen.call(this.options,item),item.id},_proto._createItemElement=function(type,content,full,customIcon,cloneCustomIcon){ void 0===cloneCustomIcon&&(cloneCustomIcon=false);var prefix="emessage",el=document.createElement("div");if(el.className="emessage-item emessage-item-"+type,full&&el.classList.add(prefix+"-item-full"),el.setAttribute("role","alert"),"notification"!==type&&false!==this.options.showIcon){var icon=document.createElement("span");if(icon.className=prefix+"-icon","string"==typeof customIcon){icon.classList.add(prefix+"-icon-custom");var image=document.createElement("img");image.src=customIcon,image.alt="",image.setAttribute("aria-hidden","true"),icon.appendChild(image);}else customIcon?(icon.classList.add(prefix+"-icon-custom"),icon.appendChild(cloneCustomIcon?customIcon.cloneNode(true):customIcon)):icon.innerHTML=_MESSAGE_TYPE_ICONS_[type];el.appendChild(icon);}var contentEl=document.createElement("span");if(contentEl.className=prefix+"-content","string"==typeof content?contentEl.innerHTML=content:content&&contentEl.appendChild(content),el.appendChild(contentEl),full||"notification"===type){var closeButton=document.createElement("span");closeButton.className=prefix+"-close",closeButton.setAttribute("aria-label","关闭消息"),closeButton.innerHTML='<svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" focusable="false" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',el.appendChild(closeButton);}return el},_proto._removeItem=function(item){var idx=this._items.indexOf(item);if(-1!==idx){if(this._items.splice(idx,1),"notification"===item.type){var notificationIndex=this._notificationItems.indexOf(item);-1!==notificationIndex&&this._notificationItems.splice(notificationIndex,1);}this._clearItemTimer(item);var el=item.el;el.classList.add("emessage-item-leave"),window.setTimeout(function(){var _el_parentNode;null==(_el_parentNode=el.parentNode)||_el_parentNode.removeChild(el);},200),null==this.options.onClose||this.options.onClose.call(this.options,item),null==item.onClose||item.onClose.call(item);}},_proto._clearItemTimer=function(item){null!==item.timer&&(clearTimeout(item.timer),item.timer=null);},_proto._trim=function(isNotification){var _this_options_maxCount,_this=this,max=null!=(_this_options_maxCount=this.options.maxCount)?_this_options_maxCount:0;if(!(max<=0))for(var getItems=function(){return isNotification?_this._notificationItems:_this._items.filter(function(item){return "notification"!==item.type})},items=getItems();items.length>max;)this._removeItem(items[0]),items=getItems();},Message.setIcons=function(icons){Message._icons=_extends$o({},icons);},Message}();Message.VERSION="0.0.2",Message._icons={};
 
 	/*
 	* @ezuikit/control-broadcast v1.0.0-beta.5
 	* Copyright (c) 2026-11-16 13:36:15 Ezviz-OpenBiz
 	* Released under the MIT License.
 	*/
-	var DEFAULT_OPTIONS={channelNo:"1",env:{domain:DOMAIN},language:"zh"},API_queryVoiceList="/api/lapp/voice/query",API_sendVoiceOnce="/api/lapp/voice/sendonce",API_sendVoice="/api/lapp/voice/send",SVG_NS="http://www.w3.org/2000/svg",WAVE_DISPLAY_SIZE_width=80,WAVE_DISPLAY_SIZE_height=40,WAVE_OPACITIES=[.1,.3,.4,.5,.8,.5,.4,.3,.1],WAVE_FRAMES=[[13.9,19.9,31.8,43.8,66.9,43.8,31.8,19.9,13.9],[15.5,21.3,31.3,43,63.8,43.3,31,19.4,14.2],[17.6,23.7,30.4,41.5,58,42.3,29.4,18.3,14.9],[19.6,26.5,29.4,40,51.5,41.3,27.7,17,15.6],[21.9,29.3,28.3,38.5,45,40.3,26,15.8,16.5],[24.2,31.9,27.3,37,38.9,39.3,24.4,14.7,17.2],[25.9,34.1,26,35.8,33.5,38.4,22.9,13.7,17.9],[27.9,36.1,25.8,34.6,28.9,37.6,21.7,12.8,18.6],[29.5,37.6,25.2,33.8,25.4,37.1,20.8,12.1,19.6],[30.6,38.6,24.8,33.3,23.1,36.8,20.1,11.7,20.2],[31.6,38.9,24.7,33,22.3,36.6,19.9,11.5,20.6],[30.6,38.6,24.8,33.3,23.1,36.8,20.1,11.7,21.2],[29.5,37.6,25.2,33.8,25.4,37.1,20.8,12.1,21.6],[27.9,36.1,25.8,34.6,28.9,37.6,21.7,12.8,21.9],[25.9,34.1,26,35.8,33.5,38.4,22.9,13.7,22.2],[24.2,31.9,27.3,37,38.9,39.3,24.4,14.7,22.2],[21.9,29.3,28.3,38.5,45,40.3,26,15.8,22.2],[19.6,26.5,29.4,40,51.5,41.3,27.7,17,21.9],[17.6,23.7,30.4,41.5,58,42.3,29.4,18.3,21.6],[15.5,21.3,31.3,43,63.8,43.3,31,19.4,21.2]],MIC_ERROR_CODES={NotAllowedError:"denied",PermissionDeniedError:"denied",SecurityError:"insecure",NotFoundError:"notFound",DevicesNotFoundError:"notFound",NotReadableError:"busy",TrackStartError:"busy",AbortError:"busy",OverconstrainedError:"overconstrained",ConstraintNotSatisfiedError:"overconstrained"},MIC_ERROR_MESSAGES={unsupported:"micUnsupported",insecure:"micInsecure",denied:"micPermissionDenied",notFound:"micNotFound",busy:"micBusy",overconstrained:"micOverconstrained",unknown:"micUnknown"};function asyncGeneratorStep$5$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _construct$2(Parent,args,Class){return _construct$2=_is_native_reflect_construct$2()?Reflect.construct:function(Parent,args,Class){var a=[null];a.push.apply(a,args);var instance=new(Function.bind.apply(Parent,a));return Class&&_set_prototype_of$3$2(instance,Class.prototype),instance},_construct$2.apply(null,arguments)}function _get_prototype_of$2(o){return _get_prototype_of$2=Object.setPrototypeOf?Object.getPrototypeOf:function(o){return o.__proto__||Object.getPrototypeOf(o)},_get_prototype_of$2(o)}function _is_native_reflect_construct$2(){try{var result=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],function(){}));}catch(_){}return (_is_native_reflect_construct$2=function(){return !!result})()}function _set_prototype_of$3$2(o,p){return _set_prototype_of$3$2=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$3$2(o,p)}function _ts_generator$5$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _wrap_native_super$2(Class){var _cache="function"==typeof Map?new Map:void 0;return _wrap_native_super$2=function(Class){if(null===Class||(fn=Class,-1===Function.toString.call(fn).indexOf("[native code]")))return Class;var fn;if("function"!=typeof Class)throw new TypeError("Super expression must either be null or a function");if(void 0!==_cache){if(_cache.has(Class))return _cache.get(Class);_cache.set(Class,Wrapper);}function Wrapper(){return _construct$2(Class,arguments,_get_prototype_of$2(this).constructor)}return Wrapper.prototype=Object.create(Class.prototype,{constructor:{value:Wrapper,enumerable:false,writable:true,configurable:true}}),_set_prototype_of$3$2(Wrapper,Class)},_wrap_native_super$2(Class)}var MicrophoneError=function(Error1){function MicrophoneError(code,cause){var _this;return (_this=Error1.call(this,"Microphone error: "+code)||this).name="MicrophoneError",_this.code=code,_this.cause=cause,_this}return function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$3$2(subClass,superClass);}(MicrophoneError,Error1),MicrophoneError}(_wrap_native_super$2(Error));function toMicrophoneError(error){var _ref,_MIC_ERROR_CODES_name,left,right;if(left=error,null!=(right=MicrophoneError)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)return error;var name=null!=(_ref=null==error?void 0:error.name)?_ref:"";return new MicrophoneError(null!=(_MIC_ERROR_CODES_name=MIC_ERROR_CODES[name])?_MIC_ERROR_CODES_name:"unknown",error)}function getMicrophoneStream(audio){return void 0===audio&&(audio=true),(fn=function(){var _navigator_mediaDevices;return _ts_generator$5$1(this,function(_state){switch(_state.label){case 0:if("undefined"!=typeof window&&"isSecureContext"in window&&!window.isSecureContext)throw new MicrophoneError("insecure");if("undefined"==typeof navigator||"function"!=typeof(null==(_navigator_mediaDevices=navigator.mediaDevices)?void 0:_navigator_mediaDevices.getUserMedia))throw new MicrophoneError("unsupported");_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,navigator.mediaDevices.getUserMedia({audio:audio})];case 2:return [2,_state.sent()];case 3:throw toMicrophoneError(_state.sent());case 4:return [2]}})},function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$5$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$5$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})})();var fn;}function _array_like_to_array$3(arr,len){(null==len||len>arr.length)&&(len=arr.length);for(var i=0,arr2=new Array(len);i<len;i++)arr2[i]=arr[i];return arr2}function asyncGeneratorStep$4$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$4$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$4$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$4$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _construct$1(Parent,args,Class){return _construct$1=_is_native_reflect_construct$1()?Reflect.construct:function(Parent,args,Class){var a=[null];a.push.apply(a,args);var instance=new(Function.bind.apply(Parent,a));return Class&&_set_prototype_of$2$2(instance,Class.prototype),instance},_construct$1.apply(null,arguments)}function _create_for_of_iterator_helper_loose$3(o,allowArrayLike){var it="undefined"!=typeof Symbol&&o[Symbol.iterator]||o["@@iterator"];if(it)return (it=it.call(o)).next.bind(it);if(Array.isArray(o)||(it=function(o,minLen){if(!o)return;if("string"==typeof o)return _array_like_to_array$3(o,minLen);var n=Object.prototype.toString.call(o).slice(8,-1);"Object"===n&&o.constructor&&(n=o.constructor.name);if("Map"===n||"Set"===n)return Array.from(n);if("Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n))return _array_like_to_array$3(o,minLen)}(o))||allowArrayLike){it&&(o=it);var i=0;return function(){return i>=o.length?{done:true}:{done:false,value:o[i++]}}}throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function _get_prototype_of$1(o){return _get_prototype_of$1=Object.setPrototypeOf?Object.getPrototypeOf:function(o){return o.__proto__||Object.getPrototypeOf(o)},_get_prototype_of$1(o)}function _is_native_reflect_construct$1(){try{var result=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],function(){}));}catch(_){}return (_is_native_reflect_construct$1=function(){return !!result})()}function _set_prototype_of$2$2(o,p){return _set_prototype_of$2$2=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$2$2(o,p)}function _ts_generator$4$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _wrap_native_super$1(Class){var _cache="function"==typeof Map?new Map:void 0;return _wrap_native_super$1=function(Class){if(null===Class||(fn=Class,-1===Function.toString.call(fn).indexOf("[native code]")))return Class;var fn;if("function"!=typeof Class)throw new TypeError("Super expression must either be null or a function");if(void 0!==_cache){if(_cache.has(Class))return _cache.get(Class);_cache.set(Class,Wrapper);}function Wrapper(){return _construct$1(Class,arguments,_get_prototype_of$1(this).constructor)}return Wrapper.prototype=Object.create(Class.prototype,{constructor:{value:Wrapper,enumerable:false,writable:true,configurable:true}}),_set_prototype_of$2$2(Wrapper,Class)},_wrap_native_super$1(Class)}var RecordTooShortError=function(Error1){function RecordTooShortError(minDuration,duration){var _this;return (_this=Error1.call(this,"Recording is too short: "+duration.toFixed(2)+"s < "+minDuration+"s")||this).name="RecordTooShortError",_this.minDuration=minDuration,_this.duration=duration,_this}return function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$2$2(subClass,superClass);}(RecordTooShortError,Error1),RecordTooShortError}(_wrap_native_super$1(Error));var VoiceRecorder=function(){function VoiceRecorder(options){var _options_logger;void 0===options&&(options={}),this.audioContext=null,this.source=null,this.processor=null,this.stream=null,this.chunks=[],this.startTime=0,this.recording=false,this.options={minDuration:options.minDuration||3,maxDuration:options.maxDuration||59,sampleRate:options.sampleRate||16e3,channelCount:options.channelCount||1},this.logger=null!=(_options_logger=options.logger)?_options_logger:createControlLogger("Broadcast");}var _proto=VoiceRecorder.prototype;return _proto.start=function(){return _async_to_generator$4$1(function(){var _this,_,AudioContextCls,maxSamples,samples,error;return _ts_generator$4$1(this,function(_state){switch(_state.label){case 0:if(_this=this,this.recording)return this.logger.warn("[VoiceRecorder] Already recording, ignoring duplicate start"),[2];_state.label=1;case 1:return _state.trys.push([1,3,,4]),_=this,[4,this.openStream()];case 2:if(_.stream=_state.sent(),!(AudioContextCls=window.AudioContext||window.webkitAudioContext))throw new MicrophoneError("unsupported");return this.audioContext=this.createAudioContext(AudioContextCls),this.source=this.audioContext.createMediaStreamSource(this.stream),this.processor=this.audioContext.createScriptProcessor(4096,1,1),this.chunks=[],maxSamples=this.options.maxDuration*this.audioContext.sampleRate,samples=0,this.processor.onaudioprocess=function(event){if(_this.recording&&!(samples>=maxSamples)){var data=event.inputBuffer.getChannelData(0);_this.chunks.push(new Float32Array(data)),samples+=data.length;}},this.source.connect(this.processor),this.processor.connect(this.audioContext.destination),this.startTime=Date.now(),this.recording=true,this.logger.log("[VoiceRecorder] Recording started, sample rate",this.audioContext.sampleRate),[3,4];case 3:throw error=_state.sent(),this.cleanup(),error;case 4:return [2]}})}).call(this)},_proto.stop=function(){return _async_to_generator$4$1(function(){var _ref,_this_audioContext,duration,sourceRate,chunks,targetRate,samples,blob;return _ts_generator$4$1(this,function(_state){if(!this.recording)return this.logger.warn("[VoiceRecorder] Recorder is not recording"),[2,new Blob([],{type:"audio/wav"})];if(duration=(Date.now()-this.startTime)/1e3,sourceRate=null!=(_ref=null==(_this_audioContext=this.audioContext)?void 0:_this_audioContext.sampleRate)?_ref:this.options.sampleRate,chunks=this.chunks,this.cleanup(),duration<this.options.minDuration)throw new RecordTooShortError(this.options.minDuration,duration);return targetRate=Math.min(sourceRate,this.options.sampleRate),samples=function(samples,fromRate,toRate){if(toRate>=fromRate)return samples;for(var ratio=fromRate/toRate,length=Math.round(samples.length/ratio),result=new Float32Array(length),from=0,i=0;i<length;i++){for(var to=Math.min(samples.length,Math.round((i+1)*ratio)),sum=0,j=from;j<to;j++)sum+=samples[j];result[i]=to>from?sum/(to-from):0,from=to;}return result}(function(chunks){for(var _step,length=chunks.reduce(function(acc,chunk){return acc+chunk.length},0),merged=new Float32Array(length),offset=0,_iterator=_create_for_of_iterator_helper_loose$3(chunks);!(_step=_iterator()).done;){var chunk=_step.value;merged.set(chunk,offset),offset+=chunk.length;}return merged}(chunks),sourceRate,targetRate),blob=function(samples,sampleRate){var buffer=new ArrayBuffer(44+2*samples.length),view=new DataView(buffer),writeString=function(offset,value){for(var i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};writeString(0,"RIFF"),view.setUint32(4,36+2*samples.length,true),writeString(8,"WAVE"),writeString(12,"fmt "),view.setUint32(16,16,true),view.setUint16(20,1,true),view.setUint16(22,1,true),view.setUint32(24,sampleRate,true),view.setUint32(28,2*sampleRate,true),view.setUint16(32,2,true),view.setUint16(34,16,true),writeString(36,"data"),view.setUint32(40,2*samples.length,true);for(var i=0,offset=44;i<samples.length;i++,offset+=2){var s=Math.max(-1,Math.min(1,samples[i]));view.setInt16(offset,s<0?32768*s:32767*s,true);}return new Blob([buffer],{type:"audio/wav"})}(samples,targetRate),this.logger.log("[VoiceRecorder] Recording stopped",{duration:duration.toFixed(2)+"s",size:(blob.size/1024).toFixed(2)+"KB",sampleRate:targetRate}),[2,blob]})}).call(this)},_proto.cancel=function(){this.recording&&this.logger.log("[VoiceRecorder] Recording cancelled"),this.cleanup();},_proto.destroy=function(){this.cleanup();},_proto.getDuration=function(){return this.recording?(Date.now()-this.startTime)/1e3:0},_proto.isRecording=function(){return this.recording},_proto.openStream=function(){return _async_to_generator$4$1(function(){var error;return _ts_generator$4$1(this,function(_state){switch(_state.label){case 0:return !/iPad|iPhone|iPod/.test(navigator.userAgent)||window.MSStream?[3,2]:[4,getMicrophoneStream(true)];case 1:case 3:case 5:return [2,_state.sent()];case 2:return _state.trys.push([2,4,,7]),[4,getMicrophoneStream({sampleRate:this.options.sampleRate,channelCount:this.options.channelCount,echoCancellation:true,noiseSuppression:true,autoGainControl:true})];case 4:return error=_state.sent(),left=error,(null!=(right=MicrophoneError)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)&&"overconstrained"===error.code?(this.logger.warn("[VoiceRecorder] Microphone does not satisfy the recording constraints, falling back to default constraints"),[4,getMicrophoneStream(true)]):[3,6];case 6:throw error;case 7:return [2]}var left,right;})}).call(this)},_proto.createAudioContext=function(AudioContextCls){try{return new AudioContextCls({sampleRate:this.options.sampleRate})}catch(error){return this.logger.warn("[VoiceRecorder] Cannot create AudioContext with the target sample rate, falling back to the default sample rate",error),new AudioContextCls}},_proto.cleanup=function(){this.recording=false,this.processor&&(this.processor.onaudioprocess=null,this.processor.disconnect(),this.processor=null),this.source&&(this.source.disconnect(),this.source=null),this.audioContext&&(this.audioContext.close().catch(function(){}),this.audioContext=null),this.stream&&(this.stream.getTracks().forEach(function(track){return track.stop()}),this.stream=null),this.chunks=[];},VoiceRecorder}();function asyncGeneratorStep$3$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$3$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$3$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$3$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _construct(Parent,args,Class){return _construct=_is_native_reflect_construct()?Reflect.construct:function(Parent,args,Class){var a=[null];a.push.apply(a,args);var instance=new(Function.bind.apply(Parent,a));return Class&&_set_prototype_of$1$3(instance,Class.prototype),instance},_construct.apply(null,arguments)}function _create_class$4$1(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _get_prototype_of(o){return _get_prototype_of=Object.setPrototypeOf?Object.getPrototypeOf:function(o){return o.__proto__||Object.getPrototypeOf(o)},_get_prototype_of(o)}function _is_native_reflect_construct(){try{var result=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],function(){}));}catch(_){}return (_is_native_reflect_construct=function(){return !!result})()}function _set_prototype_of$1$3(o,p){return _set_prototype_of$1$3=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$1$3(o,p)}function _ts_generator$3$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _wrap_native_super(Class){var _cache="function"==typeof Map?new Map:void 0;return _wrap_native_super=function(Class){if(null===Class||(fn=Class,-1===Function.toString.call(fn).indexOf("[native code]")))return Class;var fn;if("function"!=typeof Class)throw new TypeError("Super expression must either be null or a function");if(void 0!==_cache){if(_cache.has(Class))return _cache.get(Class);_cache.set(Class,Wrapper);}function Wrapper(){return _construct(Class,arguments,_get_prototype_of(this).constructor)}return Wrapper.prototype=Object.create(Class.prototype,{constructor:{value:Wrapper,enumerable:false,writable:true,configurable:true}}),_set_prototype_of$1$3(Wrapper,Class)},_wrap_native_super(Class)}var BroadcastApiError=function(Error1){function BroadcastApiError(message,code,cause){var _this;return void 0===code&&(code=""),(_this=Error1.call(this,message)||this).name="BroadcastApiError",_this.code=code,_this.cause=cause,_this}return function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$1$3(subClass,superClass);}(BroadcastApiError,Error1),BroadcastApiError}(_wrap_native_super(Error)),BroadcastServices=function(){function BroadcastServices(source){this.core=isControlCore(source)?source:new ControlCore(source,{name:"Broadcast"});}var _proto=BroadcastServices.prototype;return _proto.updateOptions=function(options){this.core.updateServiceOptions(options);},_proto.post=function(url,body,fallbackMsg){return _async_to_generator$3$1(function(){var res,error,_res_code;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return _state.trys.push([0,3,,4]),[4,this.core.services.post(url,{body:body,headers:null})];case 1:return [4,_state.sent().json()];case 2:return res=_state.sent(),[3,4];case 3:throw error=_state.sent(),new BroadcastApiError((null==error?void 0:error.message)||fallbackMsg,"",error);case 4:if(200!==+res.code)throw new BroadcastApiError(res.msg||fallbackMsg,String(null!=(_res_code=res.code)?_res_code:""),res);return [2,res]}})}).call(this)},_proto.queryVoiceList=function(){return _async_to_generator$3$1(function(params){var _params_pageSize,_params_pageStart,_this_core_services_token_httpToken,_this_core_services_token,data,res;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return void 0===params&&(params={}),(data=new FormData).append("accessToken",this.core.services.accessToken||(null==(_this_core_services_token=this.core.services.token)||null==(_this_core_services_token_httpToken=_this_core_services_token.httpToken)?void 0:_this_core_services_token_httpToken.url)||""),params.voiceName&&data.append("voiceName",params.voiceName),void 0!==params.pageStart&&data.append("pageStart",String(params.pageStart)),void 0!==params.pageSize&&data.append("pageSize",String(params.pageSize)),[4,this.post(API_queryVoiceList,data,"语音列表查询失败")];case 1:return res=_state.sent(),[2,{data:Array.isArray(res.data)?res.data:[],page:res.page||{total:0,size:null!=(_params_pageSize=params.pageSize)?_params_pageSize:10,page:null!=(_params_pageStart=params.pageStart)?_params_pageStart:0}}]}})}).apply(this,arguments)},_proto.sendVoiceOnce=function(voiceFile,channelNo){return _async_to_generator$3$1(function(){var _ref,_this_core_services_token_deviceToken,_this_core_services_token,_this_core_services_options,_this_core_services_options_deviceSerial,deviceSerial,defaultChannelNo,file,data;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return _this_core_services_options=this.core.services.options,_this_core_services_options_deviceSerial=_this_core_services_options.deviceSerial,deviceSerial=void 0===_this_core_services_options_deviceSerial?"":_this_core_services_options_deviceSerial,defaultChannelNo=_this_core_services_options.channelNo,file="undefined"!=typeof File&&(left=voiceFile,null!=(right=File)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)&&/\.wav$/i.test(voiceFile.name)?voiceFile:new File([voiceFile],"voice_"+Date.now()+".wav",{type:"audio/wav"}),(data=new FormData).append("accessToken",this.core.services.accessToken||(null==(_this_core_services_token=this.core.services.token)||null==(_this_core_services_token_deviceToken=_this_core_services_token.deviceToken)?void 0:_this_core_services_token_deviceToken.video)||""),data.append("deviceSerial",deviceSerial),data.append("channelNo",String(null!=(_ref=null!=channelNo?channelNo:defaultChannelNo)?_ref:1)),data.append("voiceFile",file),[4,this.post(API_sendVoiceOnce,data,"临时语音下发失败")];case 1:return [2,_state.sent()]}var left,right;})}).call(this)},_proto.sendVoice=function(fileUrl,channelNo){return _async_to_generator$3$1(function(){var _ref,_this_core_services_token_deviceToken,_this_core_services_token,_this_core_services_options,_this_core_services_options_deviceSerial,deviceSerial,defaultChannelNo,data;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return _this_core_services_options=this.core.services.options,_this_core_services_options_deviceSerial=_this_core_services_options.deviceSerial,deviceSerial=void 0===_this_core_services_options_deviceSerial?"":_this_core_services_options_deviceSerial,defaultChannelNo=_this_core_services_options.channelNo,(data=new FormData).append("accessToken",this.core.services.accessToken||(null==(_this_core_services_token=this.core.services.token)||null==(_this_core_services_token_deviceToken=_this_core_services_token.deviceToken)?void 0:_this_core_services_token_deviceToken.video)||""),data.append("deviceSerial",deviceSerial),data.append("channelNo",String(null!=(_ref=null!=channelNo?channelNo:defaultChannelNo)?_ref:1)),data.append("fileUrl",fileUrl),[4,this.post(API_sendVoice,data,"语音文件下发失败")];case 1:return [2,_state.sent()]}})}).call(this)},_proto.abortAll=function(){this.core.services.abortAll();},_create_class$4$1(BroadcastServices,[{key:"options",get:function(){return this.core.services.options}}]),BroadcastServices}();function _instanceof$1(left,right){return null!=right&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?!!right[Symbol.hasInstance](left):left instanceof right}function toRecordErrorInfo(error,fallback,t){return _instanceof$1(error,MicrophoneError)?{type:"permission",code:error.code,msg:t(MIC_ERROR_MESSAGES[error.code]),error:error}:_instanceof$1(error,RecordTooShortError)?{type:"record",code:"tooShort",msg:t("recordTooShort",{time:error.minDuration}),error:error}:{type:"record",code:fallback,msg:t("recordFailed"),error:error}}function getApiErrorMessage(error,fallback,t){return _instanceof$1(error,BroadcastApiError)&&error.code?error.message:t(fallback)}var locales$1={zh:{title:"广播喊话",defaultVoice:"默认语音",pressToTalk:"按住说话",clickToTalk:"点击录音",sendVoice:"下发语音",recording:"录音中",stopRecording:"停止录音",loading:"加载中...",noVoice:"暂无语音数据",recordingRemaining:"还可录制 {{time}} 秒",releaseToStop:"松开结束录制",clickToStop:"再次点击按钮结束录制",voiceSentSuccess:"语音下发成功",recordComplete:"录音完成",voiceSendFailed:"语音下发失败",voiceListFailed:"语音列表加载失败",recordFailed:"录音失败",recordTooShort:"录音时长不足 {{time}} 秒",micUnsupported:"当前浏览器不支持录音",micInsecure:"麦克风仅能在 HTTPS 或 localhost 下使用",micPermissionDenied:"麦克风权限被拒绝，请在浏览器设置中允许",micNotFound:"未检测到麦克风设备",micBusy:"麦克风被占用或无法启动",micOverconstrained:"麦克风不支持当前录音参数",micUnknown:"麦克风启动失败"},en:{title:"Voice Broadcast",defaultVoice:"Default Voice",pressToTalk:"Press to Talk",clickToTalk:"Click to Record",sendVoice:"Send Voice",recording:"Recording",stopRecording:"Stop Recording",loading:"Loading...",noVoice:"No voice data",recordingRemaining:"{{time}}s remaining",releaseToStop:"Release to stop",clickToStop:"Click again to stop",voiceSentSuccess:"Voice sent successfully",recordComplete:"Recording completed",voiceSendFailed:"Failed to send voice",voiceListFailed:"Failed to load voice list",recordFailed:"Recording failed",recordTooShort:"Recording is too short (min {{time}}s)",micUnsupported:"Recording is not supported in this browser",micInsecure:"Microphone is only available over HTTPS or on localhost",micPermissionDenied:"Microphone permission denied, please allow it in browser settings",micNotFound:"No microphone found",micBusy:"Microphone is in use or cannot be started",micOverconstrained:"Microphone does not support the recording settings",micUnknown:"Failed to start microphone"}},BROADCAST_CORE_CONFIG={name:"Broadcast",prefixLocaleKey:"broadcast",locales:locales$1};function asyncGeneratorStep$2$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$2$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$2$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$2$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$3$2(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _ts_generator$2$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var RecordController=function(){function RecordController(options){this.currentState="idle",this.session=0,this.pendingStop=false,this.cappedRecording=null,this.maxDurationTimer=null,this.voiceRecorder=null,this.destroyed=false,this.options=options;}var _proto=RecordController.prototype;return _proto.start=function(){return _async_to_generator$2$1(function(){var _this,_this_options,hooks,maxDuration,logger,session,recorder,error;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:if(_this=this,"idle"!==this.currentState||this.destroyed)return [2,false];_this_options=this.options,hooks=_this_options.hooks,maxDuration=_this_options.maxDuration,logger=_this_options.logger,session=++this.session,this.currentState="starting",this.pendingStop=false,this.cappedRecording=null,hooks.onStarting(),recorder=this.getRecorder(),_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,recorder.start()];case 2:return _state.sent(),[3,4];case 3:return error=_state.sent(),session!==this.session?[2,false]:(this.currentState="idle",hooks.onReset(),hooks.onError(error,"startFailed"),[2,false]);case 4:return session!==this.session?(recorder.cancel(),[2,false]):(this.currentState="recording",this.maxDurationTimer=window.setTimeout(function(){_this.handleMaxDuration(session);},1e3*maxDuration),logger.log("[RecordController] Recording started"),hooks.onStart(),this.pendingStop?(this.pendingStop=false,[4,this.stop()]):[3,6]);case 5:_state.sent(),_state.label=6;case 6:return [2,true]}})}).call(this)},_proto.stop=function(){return _async_to_generator$2$1(function(){var _this_options,hooks,logger,session,capped,audio,_tmp;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:return "starting"===this.currentState?(this.pendingStop=true,[2]):"recording"!==this.currentState&&"capped"!==this.currentState?[2]:(_this_options=this.options,hooks=_this_options.hooks,logger=_this_options.logger,session=this.session,capped="capped"===this.currentState,this.currentState="stopping",this.clearMaxDurationTimer(),hooks.onReset(),capped?[4,this.cappedRecording]:[3,2]);case 1:return _tmp=_state.sent(),[3,4];case 2:return [4,this.stopRecorder()];case 3:_tmp=_state.sent(),_state.label=4;case 4:return audio=_tmp,this.cappedRecording=null,session!==this.session?[2]:(this.currentState="idle",audio?0===audio.size?(logger.warn("[RecordController] Recording data is empty, not sending"),[2]):(logger.log("[RecordController] Recording stopped"),hooks.onComplete(audio,capped),[2]):[2])}})}).call(this)},_proto.cancel=function(){var _this_voiceRecorder;"idle"!==this.currentState&&(this.session++,this.currentState="idle",this.pendingStop=false,this.cappedRecording=null,this.clearMaxDurationTimer(),this.options.hooks.onReset(),null==(_this_voiceRecorder=this.voiceRecorder)||_this_voiceRecorder.cancel(),this.options.logger.log("[RecordController] Recording cancelled"));},_proto.destroy=function(){var _this_voiceRecorder;this.cancel(),this.destroyed=true,null==(_this_voiceRecorder=this.voiceRecorder)||_this_voiceRecorder.destroy(),this.voiceRecorder=null;},_proto.handleMaxDuration=function(session){return _async_to_generator$2$1(function(){var _this_options,hooks,logger,recording,audio;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:return session!==this.session||"recording"!==this.currentState?[2]:(_this_options=this.options,hooks=_this_options.hooks,logger=_this_options.logger,this.maxDurationTimer=null,this.currentState="capped",hooks.onMaxDuration(),logger.log("[RecordController] Max recording duration reached, stopped capturing and buffered the recording"),recording=this.stopRecorder(),this.cappedRecording=recording,[4,recording]);case 1:return audio=_state.sent(),session!==this.session?[2]:(audio?hooks.onCapped(audio):"capped"===this.currentState&&(this.currentState="idle",this.cappedRecording=null,hooks.onReset()),[2])}})}).call(this)},_proto.getRecorder=function(){if(!this.voiceRecorder){var _this_options=this.options,minDuration=_this_options.minDuration,maxDuration=_this_options.maxDuration,sampleRate=_this_options.sampleRate,logger=_this_options.logger,createRecorder=_this_options.createRecorder,recorderOptions={minDuration:minDuration,maxDuration:maxDuration,sampleRate:sampleRate,logger:logger};this.voiceRecorder=createRecorder?createRecorder(recorderOptions):new VoiceRecorder(recorderOptions);}return this.voiceRecorder},_proto.stopRecorder=function(){return _async_to_generator$2$1(function(){var error;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:if(!this.voiceRecorder)return [2,null];_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,this.voiceRecorder.stop()];case 2:return [2,_state.sent()];case 3:return error=_state.sent(),this.options.hooks.onError(error,"stopFailed"),[2,null];case 4:return [2]}})}).call(this)},_proto.clearMaxDurationTimer=function(){null!==this.maxDurationTimer&&(clearTimeout(this.maxDurationTimer),this.maxDurationTimer=null);},_create_class$3$2(RecordController,[{key:"state",get:function(){return this.currentState}},{key:"recorder",get:function(){return this.voiceRecorder}}]),RecordController}();function asyncGeneratorStep$1$2(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _ts_generator$1$2(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var VoiceListLoader=function(){function VoiceListLoader(services,options){var _options_pageSize,_options_maxPages;void 0===options&&(options={}),this.requestId=0,this.services=services,this.pageSize=null!=(_options_pageSize=options.pageSize)?_options_pageSize:50,this.maxPages=null!=(_options_maxPages=options.maxPages)?_options_maxPages:100;}var _proto=VoiceListLoader.prototype;return _proto.load=function(onPage){return (fn=function(){var requestId,list,pageStart,_list,_result_page,result,error,total;return _ts_generator$1$2(this,function(_state){switch(_state.label){case 0:requestId=++this.requestId,list=[],pageStart=0,_state.label=1;case 1:if(!(pageStart<this.maxPages))return [3,7];result=void 0,_state.label=2;case 2:return _state.trys.push([2,4,,5]),[4,this.services.queryVoiceList({pageStart:pageStart,pageSize:this.pageSize})];case 3:return result=_state.sent(),[3,5];case 4:return error=_state.sent(),requestId!==this.requestId?[2,{status:"cancelled"}]:[2,{status:"failed",list:list,pageStart:pageStart,error:error}];case 5:if(requestId!==this.requestId)return [2,{status:"cancelled"}];if((_list=list).push.apply(_list,[].concat(result.data)),null==onPage||onPage([].concat(list),result),total=Number(null==(_result_page=result.page)?void 0:_result_page.total)||0,list.length>=total||0===result.data.length)return [3,7];_state.label=6;case 6:return pageStart++,[3,1];case 7:return [2,{status:"done",list:list}]}})},function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$1$2(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$1$2(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}).call(this);var fn;},_proto.cancel=function(){this.requestId++;},VoiceListLoader}();function _create_class$2$2(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}var num=function(value){return String(Math.round(100*value)/100)};var Wave=function(){function Wave(options){var _options_interval,_options_width,_options_height;void 0===options&&(options={}),this.frame=0,this.timer=null,this.interval=null!=(_options_interval=options.interval)?_options_interval:50;var svg=document.createElementNS(SVG_NS,"svg");options.className&&svg.setAttribute("class",options.className),svg.setAttribute("viewBox","0 0 200 100"),svg.setAttribute("width",String(null!=(_options_width=options.width)?_options_width:WAVE_DISPLAY_SIZE_width)),svg.setAttribute("height",String(null!=(_options_height=options.height)?_options_height:WAVE_DISPLAY_SIZE_height)),svg.setAttribute("aria-hidden","true"),svg.setAttribute("focusable","false"),this.bars=WAVE_OPACITIES.map(function(opacity){var path=document.createElementNS(SVG_NS,"path");return path.setAttribute("style","fill:#FFFFFF;fill-opacity:"+opacity+";stroke:none"),svg.appendChild(path),path}),this.element=svg,this.render();}var _proto=Wave.prototype;return _proto.open=function(){var _this=this;null===this.timer&&(this.timer=window.setInterval(function(){_this.frame=(_this.frame+1)%WAVE_FRAMES.length,_this.render();},this.interval));},_proto.close=function(){null!==this.timer&&(clearInterval(this.timer),this.timer=null);},_proto.reset=function(){this.frame=0,this.render();},_proto.destroy=function(){this.close(),this.element.remove();},_proto.render=function(){var heights=WAVE_FRAMES[this.frame];this.bars.forEach(function(bar,index){return bar.setAttribute("d",function(index,height){var h=Math.max(height,8),top=46.25-h/2;return "M"+num(35.5+15*index)+" "+num(top+4)+"a4 4 0 0 1 8 0v"+num(h-8)+"a4 4 0 0 1 -8 0z"}(index,heights[index]))});},_create_class$2$2(Wave,[{key:"playing",get:function(){return null!==this.timer}},{key:"currentFrame",get:function(){return this.frame}}]),Wave}();function _create_class$1$4(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}var RecordingPrompt=function(){function RecordingPrompt(options){this.countdownTimer=null,this.remaining=0,this.shown=false,this.options=options,this.element=document.createElement("div"),this.element.className="ebroadcast-recording",this.element.setAttribute("role","status");var box=document.createElement("div");box.className="ebroadcast-recording-box",this.wave=new Wave({className:"ebroadcast-recording-wave"}),this.hint=document.createElement("span"),this.hint.className="ebroadcast-recording-hint",this.hint.setAttribute("aria-live","off"),box.append(this.wave.element,this.hint),this.element.appendChild(box);}var _proto=RecordingPrompt.prototype;return _proto.show=function(){this.shown||(this.shown=true,this.wave.close(),this.wave.reset(),this.remaining=this.options.maxDuration,this.updateHint(),this.element.classList.add("ebroadcast-recording-visible"));},_proto.start=function(){var _this=this;this.shown&&(this.wave.open(),this.stopCountdown(),this.countdownTimer=window.setInterval(function(){_this.remaining--,_this.updateHint(),_this.remaining<=0&&_this.stopCountdown();},1e3));},_proto.freeze=function(){this.wave.close();},_proto.hide=function(){this.shown=false,this.stopCountdown(),this.wave.close(),this.element.classList.remove("ebroadcast-recording-visible");},_proto.destroy=function(){this.hide(),this.wave.destroy(),this.element.remove();},_proto.stopCountdown=function(){null!==this.countdownTimer&&(clearInterval(this.countdownTimer),this.countdownTimer=null);},_proto.updateHint=function(){var _this_options=this.options,isMobile=_this_options.isMobile,t=_this_options.t,remaining=Math.max(0,this.remaining);this.hint.textContent=remaining>0?t("recordingRemaining",{time:remaining}):t(isMobile?"releaseToStop":"clickToStop");},_create_class$1$4(RecordingPrompt,[{key:"visible",get:function(){return this.shown}}]),RecordingPrompt}(),TalkButton=function(){function TalkButton(options){var _this=this;this.lastTouchTime=0,this.handleTouchStart=function(e){e.cancelable&&e.preventDefault(),e.stopPropagation();var now=Date.now();now-_this.lastTouchTime<300||(_this.lastTouchTime=now,_this.options.onStart());},this.handleTouchEnd=function(e){e.cancelable&&e.preventDefault(),e.stopPropagation(),_this.options.onStop();},this.handleTouchCancel=function(){_this.options.onStop();},this.handleClick=function(e){e.preventDefault(),_this.options.isActive()?_this.options.onStop():_this.options.onStart();},this.options=options,this.element=document.createElement("div"),this.element.className="ebroadcast-footer",this.button=document.createElement("button"),this.button.className="ebroadcast-talk-btn",this.button.type="button",this.text=document.createElement("span"),this.text.className="ebroadcast-talk-text",this.button.appendChild(this.text),this.element.appendChild(this.button),this.setRecording(false),options.isMobile?(this.button.addEventListener("touchstart",this.handleTouchStart,{passive:false}),this.button.addEventListener("touchend",this.handleTouchEnd,{passive:false}),this.button.addEventListener("touchcancel",this.handleTouchCancel)):this.button.addEventListener("click",this.handleClick);}var _proto=TalkButton.prototype;return _proto.setRecording=function(recording){var _this_options=this.options,isMobile=_this_options.isMobile,t=_this_options.t;this.button.classList.toggle("ebroadcast-talk-btn-recording",recording),this.text.textContent=t(recording?isMobile?"recording":"stopRecording":isMobile?"pressToTalk":"clickToTalk");},_proto.destroy=function(){this.button.removeEventListener("touchstart",this.handleTouchStart),this.button.removeEventListener("touchend",this.handleTouchEnd),this.button.removeEventListener("touchcancel",this.handleTouchCancel),this.button.removeEventListener("click",this.handleClick);},TalkButton}(),Tip=function(){function Tip(container){this.message=new Message(container,{className:"ebroadcast-tip",position:"bottom",duration:2e3,maxCount:1,zIndex:3});}var _proto=Tip.prototype;return _proto.success=function(text){text&&this.message.success(Tip.toTextNode(text));},_proto.error=function(text){text&&this.message.error(Tip.toTextNode(text));},_proto.destroy=function(){this.message.destroy();},Tip.toTextNode=function(text){var span=document.createElement("span");return span.textContent=text,span},Tip}();function div(className,text){ void 0===text&&(text="");var el=document.createElement("div");return el.className=className,text&&(el.textContent=text),el}var VoiceListView=function(){function VoiceListView(options){var _this=this;this.list=[],this.handleClick=function(e){var item=e.target.closest(".ebroadcast-voice-item");if(item){var index=parseInt(item.getAttribute("data-index")||"-1",10),voice=_this.list[index];voice&&(_this.listElement.querySelectorAll(".ebroadcast-voice-item-selected").forEach(function(el){return el.classList.remove("ebroadcast-voice-item-selected")}),item.classList.add("ebroadcast-voice-item-selected"),_this.onSelect(voice,index));}},this.onSelect=options.onSelect;var t=options.t,tabs=div("ebroadcast-tabs");tabs.appendChild(div("ebroadcast-tab ebroadcast-tab-active",t("defaultVoice"))),this.content=div("ebroadcast-content"),this.listElement=div("ebroadcast-voice-list"),this.content.appendChild(this.listElement),this.loadingElement=div("ebroadcast-loading",t("loading")),this.emptyElement=div("ebroadcast-empty",t("noVoice")),this.errorElement=div("ebroadcast-error"),[this.loadingElement,this.emptyElement,this.errorElement].forEach(function(el){return el.style.display="none"}),this.elements=[tabs,this.content,this.loadingElement,this.emptyElement,this.errorElement],this.listElement.addEventListener("click",this.handleClick);}var _proto=VoiceListView.prototype;return _proto.render=function(list){if(this.list=list,this.setLoading(false),this.setError(""),0===list.length)return this.listElement.innerHTML="",this.content.style.display="none",void(this.emptyElement.style.display="flex");this.content.style.display="",this.emptyElement.style.display="none",this.listElement.innerHTML=list.map(function(voice,index){var value,name=(value=voice.voiceName,String(null!=value?value:"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"));return '<div class="ebroadcast-voice-item" data-index="'+index+'"><div class="ebroadcast-voice-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></div><div class="ebroadcast-voice-text" title="'+name+'">'+name+"</div></div>"}).join("");},_proto.setLoading=function(loading){this.loadingElement.style.display=loading?"flex":"none",loading?(this.emptyElement.style.display="none",this.errorElement.style.display="none",this.content.style.display="none"):this.list.length>0&&(this.content.style.display="");},_proto.setError=function(message){this.errorElement.textContent=message,this.errorElement.style.display=message?"flex":"none",message?(this.loadingElement.style.display="none",this.emptyElement.style.display="none",this.content.style.display="none"):this.list.length>0&&(this.content.style.display="");},_proto.destroy=function(){this.listElement.removeEventListener("click",this.handleClick),this.list=[];},VoiceListView}();function asyncGeneratorStep$8(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$8(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$8(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$8(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$c(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _instanceof$2(left,right){return null!=right&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?!!right[Symbol.hasInstance](left):left instanceof right}function _set_prototype_of$m(o,p){return _set_prototype_of$m=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$m(o,p)}function _ts_generator$8(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var Broadcast$1=function(_ControlCoreMixin){function Broadcast(container,options){var _contentRoot,_this,broadcastOptions=Object.assign({},DEFAULT_OPTIONS,options),contentRoot=document.createElement("div");contentRoot.className="ebroadcast-content-root";var direction,placement="top"===(direction=broadcastOptions.direction)||"bottom"===direction||"left"===direction||"right"===direction?direction:"right",drawerOptions={content:contentRoot,placement:placement,showHeader:true,showClose:true,maskClosable:true,closeOnEscape:true,className:"ebroadcast-drawer"};"left"===placement||"right"===placement?drawerOptions.width="80%":drawerOptions.height="80%",(_this=_ControlCoreMixin.call(this,broadcastOptions,BROADCAST_CORE_CONFIG,container||document.body,drawerOptions)||this).destroyed=false,_this.setTitle(_this.t("title"));var t=function(key,variables){return _this.t(key,variables)};_this.translate=t;var isMobile=!!broadcastOptions.isMobile;return _this.broadcastOptions=broadcastOptions,_this.list=broadcastOptions.voiceList||[],_this.voiceServices=new BroadcastServices(_this),_this.voiceListLoader=new VoiceListLoader(_this.voiceServices),_this.listView=new VoiceListView({t:t,onSelect:function(voice){_this.logger.log("Voice selected:",voice.voiceName),_this.sendVoice(voice.fileUrl);}}),_this.talkButton=new TalkButton({isMobile:isMobile,t:t,onStart:function(){_this.startRecord();},onStop:function(){_this.stopRecord();},isActive:function(){return "idle"!==_this.recordController.state}}),_this.recordingPrompt=new RecordingPrompt({isMobile:isMobile,maxDuration:59,t:t}),(_contentRoot=contentRoot).append.apply(_contentRoot,[].concat(_this.listView.elements,[_this.talkButton.element,_this.recordingPrompt.element])),_this.tip=new Tip(contentRoot),_this.recordController=new RecordController({minDuration:3,maxDuration:59,sampleRate:16e3,logger:_this.logger,hooks:{onStarting:function(){_this.recordingPrompt.show(),_this.talkButton.setRecording(true);},onStart:function(){_this.recordingPrompt.start(),_this.invoke("onRecordStart");},onMaxDuration:function(){return _this.recordingPrompt.freeze()},onCapped:function(audio){return _this.invoke("onRecordComplete",audio)},onReset:function(){_this.recordingPrompt.hide(),_this.talkButton.setRecording(false);},onComplete:function(audio,capped){_this.invoke("onRecordStop"),capped||_this.invoke("onRecordComplete",audio),_this.sendVoiceOnce(audio);},onError:function(error,fallback){return _this.reportRecordError(error,fallback)}}}),_this.options.onOpenChange=function(open){return _this.handleOpenChange(open)},_this.list.length>0?_this.listView.render(_this.list):_this.listView.setLoading(true),_this.logger.log("1.0.0-beta.5 init, isMobile:",isMobile),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$m(subClass,superClass);}(Broadcast,_ControlCoreMixin);var _proto=Broadcast.prototype;return _proto.close=function(){this.open=false;},_proto.loadVoiceList=function(){this.queryVoiceList();},_proto.startRecord=function(){return _async_to_generator$8(function(){return _ts_generator$8(this,function(_state){switch(_state.label){case 0:return [4,this.recordController.start()];case 1:return [2,_state.sent()]}})}).call(this)},_proto.stopRecord=function(){return _async_to_generator$8(function(){return _ts_generator$8(this,function(_state){switch(_state.label){case 0:return [4,this.recordController.stop()];case 1:return _state.sent(),[2]}})}).call(this)},_proto.requestMicrophonePermission=function(){return _async_to_generator$8(function(){var error,info;return _ts_generator$8(this,function(_state){switch(_state.label){case 0:return _state.trys.push([0,2,,3]),[4,getMicrophoneStream()];case 1:return _state.sent().getTracks().forEach(function(track){return track.stop()}),this.logger.log("Microphone permission granted"),[2,true];case 2:return error=_state.sent(),info=toRecordErrorInfo(error,"startFailed",this.translate),this.logger.error(info.msg,error),this.invoke("onError",info),[2,false];case 3:return [2]}})}).call(this)},_proto.showSuccess=function(message){this.destroyed||(this.logger.log("Success:",message),this.tip.success(message));},_proto.showError=function(message){this.destroyed||(this.logger.error("Error:",message),this.tip.error(message));},_proto.updateOptions=function(options){this.broadcastOptions=Object.assign(this.broadcastOptions,options),this.updateServiceOptions(options),this.logger.log("Options updated",Object.keys(options));},_proto.destroy=function(){this.destroyed||(this.logger.log("Destroying"),this.close(),this.recordController.destroy(),this.destroyed=true,this.voiceListLoader.cancel(),this.voiceServices.abortAll(),this.tip.destroy(),this.recordingPrompt.destroy(),this.talkButton.destroy(),this.listView.destroy(),_ControlCoreMixin.prototype.destroy.call(this),this.list=[],this.logger.log("Destroyed"));},_proto.invoke=function(name){for(var _len=arguments.length,args=new Array(_len>1?_len-1:0),_key=1;_key<_len;_key++)args[_key-1]=arguments[_key];var callback=this.broadcastOptions[name];if("function"==typeof callback)try{callback.apply(void 0,[].concat(args));}catch(error){this.logger.error('Callback "'+name+'" threw an error:',error);}},_proto.hasCallback=function(name){return "function"==typeof this.broadcastOptions[name]},_proto.handleApiFailure=function(api,error,msg){if(this.destroyed)return  false;this.logger.error("API "+api+" call failed",error);var code=_instanceof$2(error,BroadcastApiError)?error.code:"",data=_instanceof$2(error,BroadcastApiError)?error.cause:error;return this.invoke("onApiResult",{api:api,success:false,code:code,msg:msg,data:data}),true},_proto.handleOpenChange=function(open){open?(0===this.list.length&&this.loadVoiceList(),this.invoke("onOpen"),this.logger.log("Broadcast panel opened")):(this.recordController.cancel(),this.invoke("onClose"),this.logger.log("Broadcast panel closed"));},_proto.queryVoiceList=function(){return _async_to_generator$8(function(){var _this,result,msg;return _ts_generator$8(this,function(_state){switch(_state.label){case 0:return _this=this,this.destroyed?[2]:(this.logger.log("Loading voice list via API"),this.listView.setLoading(true),[4,this.voiceListLoader.load(function(list,page){_this.setVoiceList(list),_this.invoke("onApiResult",{api:"queryVoiceList",success:true,code:"200",msg:"",data:page});})]);case 1:return "cancelled"===(result=_state.sent()).status||this.destroyed?[2]:"failed"===result.status?(msg=getApiErrorMessage(result.error,"voiceListFailed",this.translate),this.handleApiFailure("queryVoiceList",result.error,msg)?(0===result.pageStart?this.listView.setError(msg):(this.showError(msg),this.invoke("onVoiceListChange",[].concat(result.list))),[2]):[2]):(this.logger.log("Voice list loaded",result.list.length),this.invoke("onVoiceListChange",[].concat(result.list)),[2])}})}).call(this)},_proto.setVoiceList=function(list){this.list=Array.isArray(list)?list:[],this.listView.render(this.list);},_proto.reportRecordError=function(error,fallback){if(!this.destroyed){var info=toRecordErrorInfo(error,fallback,this.translate);this.logger.error("Recording error ("+info.code+")",error),this.showError(info.msg),this.invoke("onError",info);}},_proto.sendVoiceOnce=function(voiceFile){var _this=this,_this_broadcastOptions=this.broadcastOptions,deviceSerial=_this_broadcastOptions.deviceSerial,channelNo=_this_broadcastOptions.channelNo;this.invoke("onVoiceRecorded",{voiceFile:voiceFile,deviceSerial:deviceSerial,channelNo:channelNo}),this.hasCallback("onRequestSendVoiceOnce")?this.invoke("onRequestSendVoiceOnce",{voiceFile:voiceFile,deviceSerial:deviceSerial,channelNo:channelNo}):this.sendByApi("sendVoiceOnce",function(){return _async_to_generator$8(function(){return _ts_generator$8(this,function(_state){switch(_state.label){case 0:return [4,this.voiceServices.sendVoiceOnce(voiceFile,channelNo)];case 1:return [2,_state.sent()]}})}).call(_this)});},_proto.sendVoice=function(fileUrl){var _this=this,_this_broadcastOptions=this.broadcastOptions,deviceSerial=_this_broadcastOptions.deviceSerial,channelNo=_this_broadcastOptions.channelNo;this.logger.log("Requesting to send default voice",fileUrl),this.hasCallback("onRequestSendVoice")?this.invoke("onRequestSendVoice",{fileUrl:fileUrl,deviceSerial:deviceSerial,channelNo:channelNo}):this.sendByApi("sendVoice",function(){return _async_to_generator$8(function(){return _ts_generator$8(this,function(_state){switch(_state.label){case 0:return [4,this.voiceServices.sendVoice(fileUrl,channelNo)];case 1:return [2,_state.sent()]}})}).call(_this)});},_proto.sendByApi=function(api,request){return _async_to_generator$8(function(){var res,msg,error,msg1;return _ts_generator$8(this,function(_state){switch(_state.label){case 0:this.logger.log("Calling API "+api),_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,request()];case 2:return res=_state.sent(),this.destroyed?[2]:(msg=this.t("voiceSentSuccess"),this.showSuccess(msg),this.invoke("onApiResult",{api:api,success:true,code:"200",msg:msg,data:res}),[3,4]);case 3:return error=_state.sent(),msg1=getApiErrorMessage(error,"voiceSendFailed",this.translate),this.handleApiFailure(api,error,msg1)&&this.showError(msg1),[3,4];case 4:return [2]}})}).call(this)},_create_class$c(Broadcast,[{key:"voiceList",get:function(){return [].concat(this.list)}}]),Broadcast}(ControlCoreMixin(Drawer));Broadcast$1.VERSION="1.0.0-beta.5",Broadcast$1.locales=locales$1;
+	var DEFAULT_OPTIONS={channelNo:"1",env:{domain:DOMAIN$1},language:"zh"},API_queryVoiceList="/api/lapp/voice/query",API_sendVoiceOnce="/api/lapp/voice/sendonce",API_sendVoice="/api/lapp/voice/send",SVG_NS="http://www.w3.org/2000/svg",WAVE_DISPLAY_SIZE_width=80,WAVE_DISPLAY_SIZE_height=40,WAVE_OPACITIES=[.1,.3,.4,.5,.8,.5,.4,.3,.1],WAVE_FRAMES=[[13.9,19.9,31.8,43.8,66.9,43.8,31.8,19.9,13.9],[15.5,21.3,31.3,43,63.8,43.3,31,19.4,14.2],[17.6,23.7,30.4,41.5,58,42.3,29.4,18.3,14.9],[19.6,26.5,29.4,40,51.5,41.3,27.7,17,15.6],[21.9,29.3,28.3,38.5,45,40.3,26,15.8,16.5],[24.2,31.9,27.3,37,38.9,39.3,24.4,14.7,17.2],[25.9,34.1,26,35.8,33.5,38.4,22.9,13.7,17.9],[27.9,36.1,25.8,34.6,28.9,37.6,21.7,12.8,18.6],[29.5,37.6,25.2,33.8,25.4,37.1,20.8,12.1,19.6],[30.6,38.6,24.8,33.3,23.1,36.8,20.1,11.7,20.2],[31.6,38.9,24.7,33,22.3,36.6,19.9,11.5,20.6],[30.6,38.6,24.8,33.3,23.1,36.8,20.1,11.7,21.2],[29.5,37.6,25.2,33.8,25.4,37.1,20.8,12.1,21.6],[27.9,36.1,25.8,34.6,28.9,37.6,21.7,12.8,21.9],[25.9,34.1,26,35.8,33.5,38.4,22.9,13.7,22.2],[24.2,31.9,27.3,37,38.9,39.3,24.4,14.7,22.2],[21.9,29.3,28.3,38.5,45,40.3,26,15.8,22.2],[19.6,26.5,29.4,40,51.5,41.3,27.7,17,21.9],[17.6,23.7,30.4,41.5,58,42.3,29.4,18.3,21.6],[15.5,21.3,31.3,43,63.8,43.3,31,19.4,21.2]],MIC_ERROR_CODES={NotAllowedError:"denied",PermissionDeniedError:"denied",SecurityError:"insecure",NotFoundError:"notFound",DevicesNotFoundError:"notFound",NotReadableError:"busy",TrackStartError:"busy",AbortError:"busy",OverconstrainedError:"overconstrained",ConstraintNotSatisfiedError:"overconstrained"},MIC_ERROR_MESSAGES={unsupported:"micUnsupported",insecure:"micInsecure",denied:"micPermissionDenied",notFound:"micNotFound",busy:"micBusy",overconstrained:"micOverconstrained",unknown:"micUnknown"};function asyncGeneratorStep$5$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _construct$2(Parent,args,Class){return _construct$2=_is_native_reflect_construct$2()?Reflect.construct:function(Parent,args,Class){var a=[null];a.push.apply(a,args);var instance=new(Function.bind.apply(Parent,a));return Class&&_set_prototype_of$3$2(instance,Class.prototype),instance},_construct$2.apply(null,arguments)}function _get_prototype_of$2(o){return _get_prototype_of$2=Object.setPrototypeOf?Object.getPrototypeOf:function(o){return o.__proto__||Object.getPrototypeOf(o)},_get_prototype_of$2(o)}function _is_native_reflect_construct$2(){try{var result=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],function(){}));}catch(_){}return (_is_native_reflect_construct$2=function(){return !!result})()}function _set_prototype_of$3$2(o,p){return _set_prototype_of$3$2=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$3$2(o,p)}function _ts_generator$5$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _wrap_native_super$2(Class){var _cache="function"==typeof Map?new Map:void 0;return _wrap_native_super$2=function(Class){if(null===Class||(fn=Class,-1===Function.toString.call(fn).indexOf("[native code]")))return Class;var fn;if("function"!=typeof Class)throw new TypeError("Super expression must either be null or a function");if(void 0!==_cache){if(_cache.has(Class))return _cache.get(Class);_cache.set(Class,Wrapper);}function Wrapper(){return _construct$2(Class,arguments,_get_prototype_of$2(this).constructor)}return Wrapper.prototype=Object.create(Class.prototype,{constructor:{value:Wrapper,enumerable:false,writable:true,configurable:true}}),_set_prototype_of$3$2(Wrapper,Class)},_wrap_native_super$2(Class)}var MicrophoneError=function(Error1){function MicrophoneError(code,cause){var _this;return (_this=Error1.call(this,"Microphone error: "+code)||this).name="MicrophoneError",_this.code=code,_this.cause=cause,_this}return function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$3$2(subClass,superClass);}(MicrophoneError,Error1),MicrophoneError}(_wrap_native_super$2(Error));function toMicrophoneError(error){var _ref,_MIC_ERROR_CODES_name,left,right;if(left=error,null!=(right=MicrophoneError)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)return error;var name=null!=(_ref=null==error?void 0:error.name)?_ref:"";return new MicrophoneError(null!=(_MIC_ERROR_CODES_name=MIC_ERROR_CODES[name])?_MIC_ERROR_CODES_name:"unknown",error)}function getMicrophoneStream(audio){return void 0===audio&&(audio=true),(fn=function(){var _navigator_mediaDevices;return _ts_generator$5$1(this,function(_state){switch(_state.label){case 0:if("undefined"!=typeof window&&"isSecureContext"in window&&!window.isSecureContext)throw new MicrophoneError("insecure");if("undefined"==typeof navigator||"function"!=typeof(null==(_navigator_mediaDevices=navigator.mediaDevices)?void 0:_navigator_mediaDevices.getUserMedia))throw new MicrophoneError("unsupported");_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,navigator.mediaDevices.getUserMedia({audio:audio})];case 2:return [2,_state.sent()];case 3:throw toMicrophoneError(_state.sent());case 4:return [2]}})},function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$5$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$5$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})})();var fn;}function _array_like_to_array$3(arr,len){(null==len||len>arr.length)&&(len=arr.length);for(var i=0,arr2=new Array(len);i<len;i++)arr2[i]=arr[i];return arr2}function asyncGeneratorStep$4$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$4$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$4$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$4$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _construct$1(Parent,args,Class){return _construct$1=_is_native_reflect_construct$1()?Reflect.construct:function(Parent,args,Class){var a=[null];a.push.apply(a,args);var instance=new(Function.bind.apply(Parent,a));return Class&&_set_prototype_of$2$2(instance,Class.prototype),instance},_construct$1.apply(null,arguments)}function _create_for_of_iterator_helper_loose$3(o,allowArrayLike){var it="undefined"!=typeof Symbol&&o[Symbol.iterator]||o["@@iterator"];if(it)return (it=it.call(o)).next.bind(it);if(Array.isArray(o)||(it=function(o,minLen){if(!o)return;if("string"==typeof o)return _array_like_to_array$3(o,minLen);var n=Object.prototype.toString.call(o).slice(8,-1);"Object"===n&&o.constructor&&(n=o.constructor.name);if("Map"===n||"Set"===n)return Array.from(n);if("Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n))return _array_like_to_array$3(o,minLen)}(o))||allowArrayLike){it&&(o=it);var i=0;return function(){return i>=o.length?{done:true}:{done:false,value:o[i++]}}}throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function _get_prototype_of$1(o){return _get_prototype_of$1=Object.setPrototypeOf?Object.getPrototypeOf:function(o){return o.__proto__||Object.getPrototypeOf(o)},_get_prototype_of$1(o)}function _is_native_reflect_construct$1(){try{var result=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],function(){}));}catch(_){}return (_is_native_reflect_construct$1=function(){return !!result})()}function _set_prototype_of$2$2(o,p){return _set_prototype_of$2$2=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$2$2(o,p)}function _ts_generator$4$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _wrap_native_super$1(Class){var _cache="function"==typeof Map?new Map:void 0;return _wrap_native_super$1=function(Class){if(null===Class||(fn=Class,-1===Function.toString.call(fn).indexOf("[native code]")))return Class;var fn;if("function"!=typeof Class)throw new TypeError("Super expression must either be null or a function");if(void 0!==_cache){if(_cache.has(Class))return _cache.get(Class);_cache.set(Class,Wrapper);}function Wrapper(){return _construct$1(Class,arguments,_get_prototype_of$1(this).constructor)}return Wrapper.prototype=Object.create(Class.prototype,{constructor:{value:Wrapper,enumerable:false,writable:true,configurable:true}}),_set_prototype_of$2$2(Wrapper,Class)},_wrap_native_super$1(Class)}var RecordTooShortError=function(Error1){function RecordTooShortError(minDuration,duration){var _this;return (_this=Error1.call(this,"Recording is too short: "+duration.toFixed(2)+"s < "+minDuration+"s")||this).name="RecordTooShortError",_this.minDuration=minDuration,_this.duration=duration,_this}return function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$2$2(subClass,superClass);}(RecordTooShortError,Error1),RecordTooShortError}(_wrap_native_super$1(Error));var VoiceRecorder=function(){function VoiceRecorder(options){var _options_logger;void 0===options&&(options={}),this.audioContext=null,this.source=null,this.processor=null,this.stream=null,this.chunks=[],this.startTime=0,this.recording=false,this.options={minDuration:options.minDuration||3,maxDuration:options.maxDuration||59,sampleRate:options.sampleRate||16e3,channelCount:options.channelCount||1},this.logger=null!=(_options_logger=options.logger)?_options_logger:createControlLogger$1("Broadcast");}var _proto=VoiceRecorder.prototype;return _proto.start=function(){return _async_to_generator$4$1(function(){var _this,_,AudioContextCls,maxSamples,samples,error;return _ts_generator$4$1(this,function(_state){switch(_state.label){case 0:if(_this=this,this.recording)return this.logger.warn("[VoiceRecorder] Already recording, ignoring duplicate start"),[2];_state.label=1;case 1:return _state.trys.push([1,3,,4]),_=this,[4,this.openStream()];case 2:if(_.stream=_state.sent(),!(AudioContextCls=window.AudioContext||window.webkitAudioContext))throw new MicrophoneError("unsupported");return this.audioContext=this.createAudioContext(AudioContextCls),this.source=this.audioContext.createMediaStreamSource(this.stream),this.processor=this.audioContext.createScriptProcessor(4096,1,1),this.chunks=[],maxSamples=this.options.maxDuration*this.audioContext.sampleRate,samples=0,this.processor.onaudioprocess=function(event){if(_this.recording&&!(samples>=maxSamples)){var data=event.inputBuffer.getChannelData(0);_this.chunks.push(new Float32Array(data)),samples+=data.length;}},this.source.connect(this.processor),this.processor.connect(this.audioContext.destination),this.startTime=Date.now(),this.recording=true,this.logger.log("[VoiceRecorder] Recording started, sample rate",this.audioContext.sampleRate),[3,4];case 3:throw error=_state.sent(),this.cleanup(),error;case 4:return [2]}})}).call(this)},_proto.stop=function(){return _async_to_generator$4$1(function(){var _ref,_this_audioContext,duration,sourceRate,chunks,targetRate,samples,blob;return _ts_generator$4$1(this,function(_state){if(!this.recording)return this.logger.warn("[VoiceRecorder] Recorder is not recording"),[2,new Blob([],{type:"audio/wav"})];if(duration=(Date.now()-this.startTime)/1e3,sourceRate=null!=(_ref=null==(_this_audioContext=this.audioContext)?void 0:_this_audioContext.sampleRate)?_ref:this.options.sampleRate,chunks=this.chunks,this.cleanup(),duration<this.options.minDuration)throw new RecordTooShortError(this.options.minDuration,duration);return targetRate=Math.min(sourceRate,this.options.sampleRate),samples=function(samples,fromRate,toRate){if(toRate>=fromRate)return samples;for(var ratio=fromRate/toRate,length=Math.round(samples.length/ratio),result=new Float32Array(length),from=0,i=0;i<length;i++){for(var to=Math.min(samples.length,Math.round((i+1)*ratio)),sum=0,j=from;j<to;j++)sum+=samples[j];result[i]=to>from?sum/(to-from):0,from=to;}return result}(function(chunks){for(var _step,length=chunks.reduce(function(acc,chunk){return acc+chunk.length},0),merged=new Float32Array(length),offset=0,_iterator=_create_for_of_iterator_helper_loose$3(chunks);!(_step=_iterator()).done;){var chunk=_step.value;merged.set(chunk,offset),offset+=chunk.length;}return merged}(chunks),sourceRate,targetRate),blob=function(samples,sampleRate){var buffer=new ArrayBuffer(44+2*samples.length),view=new DataView(buffer),writeString=function(offset,value){for(var i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};writeString(0,"RIFF"),view.setUint32(4,36+2*samples.length,true),writeString(8,"WAVE"),writeString(12,"fmt "),view.setUint32(16,16,true),view.setUint16(20,1,true),view.setUint16(22,1,true),view.setUint32(24,sampleRate,true),view.setUint32(28,2*sampleRate,true),view.setUint16(32,2,true),view.setUint16(34,16,true),writeString(36,"data"),view.setUint32(40,2*samples.length,true);for(var i=0,offset=44;i<samples.length;i++,offset+=2){var s=Math.max(-1,Math.min(1,samples[i]));view.setInt16(offset,s<0?32768*s:32767*s,true);}return new Blob([buffer],{type:"audio/wav"})}(samples,targetRate),this.logger.log("[VoiceRecorder] Recording stopped",{duration:duration.toFixed(2)+"s",size:(blob.size/1024).toFixed(2)+"KB",sampleRate:targetRate}),[2,blob]})}).call(this)},_proto.cancel=function(){this.recording&&this.logger.log("[VoiceRecorder] Recording cancelled"),this.cleanup();},_proto.destroy=function(){this.cleanup();},_proto.getDuration=function(){return this.recording?(Date.now()-this.startTime)/1e3:0},_proto.isRecording=function(){return this.recording},_proto.openStream=function(){return _async_to_generator$4$1(function(){var error;return _ts_generator$4$1(this,function(_state){switch(_state.label){case 0:return !/iPad|iPhone|iPod/.test(navigator.userAgent)||window.MSStream?[3,2]:[4,getMicrophoneStream(true)];case 1:case 3:case 5:return [2,_state.sent()];case 2:return _state.trys.push([2,4,,7]),[4,getMicrophoneStream({sampleRate:this.options.sampleRate,channelCount:this.options.channelCount,echoCancellation:true,noiseSuppression:true,autoGainControl:true})];case 4:return error=_state.sent(),left=error,(null!=(right=MicrophoneError)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)&&"overconstrained"===error.code?(this.logger.warn("[VoiceRecorder] Microphone does not satisfy the recording constraints, falling back to default constraints"),[4,getMicrophoneStream(true)]):[3,6];case 6:throw error;case 7:return [2]}var left,right;})}).call(this)},_proto.createAudioContext=function(AudioContextCls){try{return new AudioContextCls({sampleRate:this.options.sampleRate})}catch(error){return this.logger.warn("[VoiceRecorder] Cannot create AudioContext with the target sample rate, falling back to the default sample rate",error),new AudioContextCls}},_proto.cleanup=function(){this.recording=false,this.processor&&(this.processor.onaudioprocess=null,this.processor.disconnect(),this.processor=null),this.source&&(this.source.disconnect(),this.source=null),this.audioContext&&(this.audioContext.close().catch(function(){}),this.audioContext=null),this.stream&&(this.stream.getTracks().forEach(function(track){return track.stop()}),this.stream=null),this.chunks=[];},VoiceRecorder}();function asyncGeneratorStep$3$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$3$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$3$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$3$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _construct(Parent,args,Class){return _construct=_is_native_reflect_construct()?Reflect.construct:function(Parent,args,Class){var a=[null];a.push.apply(a,args);var instance=new(Function.bind.apply(Parent,a));return Class&&_set_prototype_of$1$4(instance,Class.prototype),instance},_construct.apply(null,arguments)}function _create_class$4$1(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _get_prototype_of(o){return _get_prototype_of=Object.setPrototypeOf?Object.getPrototypeOf:function(o){return o.__proto__||Object.getPrototypeOf(o)},_get_prototype_of(o)}function _is_native_reflect_construct(){try{var result=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],function(){}));}catch(_){}return (_is_native_reflect_construct=function(){return !!result})()}function _set_prototype_of$1$4(o,p){return _set_prototype_of$1$4=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$1$4(o,p)}function _ts_generator$3$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}function _wrap_native_super(Class){var _cache="function"==typeof Map?new Map:void 0;return _wrap_native_super=function(Class){if(null===Class||(fn=Class,-1===Function.toString.call(fn).indexOf("[native code]")))return Class;var fn;if("function"!=typeof Class)throw new TypeError("Super expression must either be null or a function");if(void 0!==_cache){if(_cache.has(Class))return _cache.get(Class);_cache.set(Class,Wrapper);}function Wrapper(){return _construct(Class,arguments,_get_prototype_of(this).constructor)}return Wrapper.prototype=Object.create(Class.prototype,{constructor:{value:Wrapper,enumerable:false,writable:true,configurable:true}}),_set_prototype_of$1$4(Wrapper,Class)},_wrap_native_super(Class)}var BroadcastApiError=function(Error1){function BroadcastApiError(message,code,cause){var _this;return void 0===code&&(code=""),(_this=Error1.call(this,message)||this).name="BroadcastApiError",_this.code=code,_this.cause=cause,_this}return function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$1$4(subClass,superClass);}(BroadcastApiError,Error1),BroadcastApiError}(_wrap_native_super(Error)),BroadcastServices=function(){function BroadcastServices(source){this.core=isControlCore(source)?source:new ControlCore(source,{name:"Broadcast"});}var _proto=BroadcastServices.prototype;return _proto.updateOptions=function(options){this.core.updateServiceOptions(options);},_proto.post=function(url,body,fallbackMsg){return _async_to_generator$3$1(function(){var res,error,_res_code;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return _state.trys.push([0,3,,4]),[4,this.core.services.post(url,{body:body,headers:null})];case 1:return [4,_state.sent().json()];case 2:return res=_state.sent(),[3,4];case 3:throw error=_state.sent(),new BroadcastApiError((null==error?void 0:error.message)||fallbackMsg,"",error);case 4:if(200!==+res.code)throw new BroadcastApiError(res.msg||fallbackMsg,String(null!=(_res_code=res.code)?_res_code:""),res);return [2,res]}})}).call(this)},_proto.queryVoiceList=function(){return _async_to_generator$3$1(function(params){var _params_pageSize,_params_pageStart,_this_core_services_token_httpToken,_this_core_services_token,data,res;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return void 0===params&&(params={}),(data=new FormData).append("accessToken",this.core.services.accessToken||(null==(_this_core_services_token=this.core.services.token)||null==(_this_core_services_token_httpToken=_this_core_services_token.httpToken)?void 0:_this_core_services_token_httpToken.url)||""),params.voiceName&&data.append("voiceName",params.voiceName),void 0!==params.pageStart&&data.append("pageStart",String(params.pageStart)),void 0!==params.pageSize&&data.append("pageSize",String(params.pageSize)),[4,this.post(API_queryVoiceList,data,"语音列表查询失败")];case 1:return res=_state.sent(),[2,{data:Array.isArray(res.data)?res.data:[],page:res.page||{total:0,size:null!=(_params_pageSize=params.pageSize)?_params_pageSize:10,page:null!=(_params_pageStart=params.pageStart)?_params_pageStart:0}}]}})}).apply(this,arguments)},_proto.sendVoiceOnce=function(voiceFile,channelNo){return _async_to_generator$3$1(function(){var _ref,_this_core_services_token_deviceToken,_this_core_services_token,_this_core_services_options,_this_core_services_options_deviceSerial,deviceSerial,defaultChannelNo,file,data;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return _this_core_services_options=this.core.services.options,_this_core_services_options_deviceSerial=_this_core_services_options.deviceSerial,deviceSerial=void 0===_this_core_services_options_deviceSerial?"":_this_core_services_options_deviceSerial,defaultChannelNo=_this_core_services_options.channelNo,file="undefined"!=typeof File&&(left=voiceFile,null!=(right=File)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)&&/\.wav$/i.test(voiceFile.name)?voiceFile:new File([voiceFile],"voice_"+Date.now()+".wav",{type:"audio/wav"}),(data=new FormData).append("accessToken",this.core.services.accessToken||(null==(_this_core_services_token=this.core.services.token)||null==(_this_core_services_token_deviceToken=_this_core_services_token.deviceToken)?void 0:_this_core_services_token_deviceToken.video)||""),data.append("deviceSerial",deviceSerial),data.append("channelNo",String(null!=(_ref=null!=channelNo?channelNo:defaultChannelNo)?_ref:1)),data.append("voiceFile",file),[4,this.post(API_sendVoiceOnce,data,"临时语音下发失败")];case 1:return [2,_state.sent()]}var left,right;})}).call(this)},_proto.sendVoice=function(fileUrl,channelNo){return _async_to_generator$3$1(function(){var _ref,_this_core_services_token_deviceToken,_this_core_services_token,_this_core_services_options,_this_core_services_options_deviceSerial,deviceSerial,defaultChannelNo,data;return _ts_generator$3$1(this,function(_state){switch(_state.label){case 0:return _this_core_services_options=this.core.services.options,_this_core_services_options_deviceSerial=_this_core_services_options.deviceSerial,deviceSerial=void 0===_this_core_services_options_deviceSerial?"":_this_core_services_options_deviceSerial,defaultChannelNo=_this_core_services_options.channelNo,(data=new FormData).append("accessToken",this.core.services.accessToken||(null==(_this_core_services_token=this.core.services.token)||null==(_this_core_services_token_deviceToken=_this_core_services_token.deviceToken)?void 0:_this_core_services_token_deviceToken.video)||""),data.append("deviceSerial",deviceSerial),data.append("channelNo",String(null!=(_ref=null!=channelNo?channelNo:defaultChannelNo)?_ref:1)),data.append("fileUrl",fileUrl),[4,this.post(API_sendVoice,data,"语音文件下发失败")];case 1:return [2,_state.sent()]}})}).call(this)},_proto.abortAll=function(){this.core.services.abortAll();},_create_class$4$1(BroadcastServices,[{key:"options",get:function(){return this.core.services.options}}]),BroadcastServices}();function _instanceof$1(left,right){return null!=right&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?!!right[Symbol.hasInstance](left):left instanceof right}function toRecordErrorInfo(error,fallback,t){return _instanceof$1(error,MicrophoneError)?{type:"permission",code:error.code,msg:t(MIC_ERROR_MESSAGES[error.code]),error:error}:_instanceof$1(error,RecordTooShortError)?{type:"record",code:"tooShort",msg:t("recordTooShort",{time:error.minDuration}),error:error}:{type:"record",code:fallback,msg:t("recordFailed"),error:error}}function getApiErrorMessage(error,fallback,t){return _instanceof$1(error,BroadcastApiError)&&error.code?error.message:t(fallback)}var locales$1={zh:{title:"广播喊话",defaultVoice:"默认语音",pressToTalk:"按住说话",clickToTalk:"点击录音",sendVoice:"下发语音",recording:"录音中",stopRecording:"停止录音",loading:"加载中...",noVoice:"暂无语音数据",recordingRemaining:"还可录制 {{time}} 秒",releaseToStop:"松开结束录制",clickToStop:"再次点击按钮结束录制",voiceSentSuccess:"语音下发成功",recordComplete:"录音完成",voiceSendFailed:"语音下发失败",voiceListFailed:"语音列表加载失败",recordFailed:"录音失败",recordTooShort:"录音时长不足 {{time}} 秒",micUnsupported:"当前浏览器不支持录音",micInsecure:"麦克风仅能在 HTTPS 或 localhost 下使用",micPermissionDenied:"麦克风权限被拒绝，请在浏览器设置中允许",micNotFound:"未检测到麦克风设备",micBusy:"麦克风被占用或无法启动",micOverconstrained:"麦克风不支持当前录音参数",micUnknown:"麦克风启动失败"},en:{title:"Voice Broadcast",defaultVoice:"Default Voice",pressToTalk:"Press to Talk",clickToTalk:"Click to Record",sendVoice:"Send Voice",recording:"Recording",stopRecording:"Stop Recording",loading:"Loading...",noVoice:"No voice data",recordingRemaining:"{{time}}s remaining",releaseToStop:"Release to stop",clickToStop:"Click again to stop",voiceSentSuccess:"Voice sent successfully",recordComplete:"Recording completed",voiceSendFailed:"Failed to send voice",voiceListFailed:"Failed to load voice list",recordFailed:"Recording failed",recordTooShort:"Recording is too short (min {{time}}s)",micUnsupported:"Recording is not supported in this browser",micInsecure:"Microphone is only available over HTTPS or on localhost",micPermissionDenied:"Microphone permission denied, please allow it in browser settings",micNotFound:"No microphone found",micBusy:"Microphone is in use or cannot be started",micOverconstrained:"Microphone does not support the recording settings",micUnknown:"Failed to start microphone"}},BROADCAST_CORE_CONFIG={name:"Broadcast",prefixLocaleKey:"broadcast",locales:locales$1};function asyncGeneratorStep$2$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$2$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$2$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$2$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$3$2(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _ts_generator$2$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var RecordController=function(){function RecordController(options){this.currentState="idle",this.session=0,this.pendingStop=false,this.cappedRecording=null,this.maxDurationTimer=null,this.voiceRecorder=null,this.destroyed=false,this.options=options;}var _proto=RecordController.prototype;return _proto.start=function(){return _async_to_generator$2$1(function(){var _this,_this_options,hooks,maxDuration,logger,session,recorder,error;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:if(_this=this,"idle"!==this.currentState||this.destroyed)return [2,false];_this_options=this.options,hooks=_this_options.hooks,maxDuration=_this_options.maxDuration,logger=_this_options.logger,session=++this.session,this.currentState="starting",this.pendingStop=false,this.cappedRecording=null,hooks.onStarting(),recorder=this.getRecorder(),_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,recorder.start()];case 2:return _state.sent(),[3,4];case 3:return error=_state.sent(),session!==this.session?[2,false]:(this.currentState="idle",hooks.onReset(),hooks.onError(error,"startFailed"),[2,false]);case 4:return session!==this.session?(recorder.cancel(),[2,false]):(this.currentState="recording",this.maxDurationTimer=window.setTimeout(function(){_this.handleMaxDuration(session);},1e3*maxDuration),logger.log("[RecordController] Recording started"),hooks.onStart(),this.pendingStop?(this.pendingStop=false,[4,this.stop()]):[3,6]);case 5:_state.sent(),_state.label=6;case 6:return [2,true]}})}).call(this)},_proto.stop=function(){return _async_to_generator$2$1(function(){var _this_options,hooks,logger,session,capped,audio,_tmp;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:return "starting"===this.currentState?(this.pendingStop=true,[2]):"recording"!==this.currentState&&"capped"!==this.currentState?[2]:(_this_options=this.options,hooks=_this_options.hooks,logger=_this_options.logger,session=this.session,capped="capped"===this.currentState,this.currentState="stopping",this.clearMaxDurationTimer(),hooks.onReset(),capped?[4,this.cappedRecording]:[3,2]);case 1:return _tmp=_state.sent(),[3,4];case 2:return [4,this.stopRecorder()];case 3:_tmp=_state.sent(),_state.label=4;case 4:return audio=_tmp,this.cappedRecording=null,session!==this.session?[2]:(this.currentState="idle",audio?0===audio.size?(logger.warn("[RecordController] Recording data is empty, not sending"),[2]):(logger.log("[RecordController] Recording stopped"),hooks.onComplete(audio,capped),[2]):[2])}})}).call(this)},_proto.cancel=function(){var _this_voiceRecorder;"idle"!==this.currentState&&(this.session++,this.currentState="idle",this.pendingStop=false,this.cappedRecording=null,this.clearMaxDurationTimer(),this.options.hooks.onReset(),null==(_this_voiceRecorder=this.voiceRecorder)||_this_voiceRecorder.cancel(),this.options.logger.log("[RecordController] Recording cancelled"));},_proto.destroy=function(){var _this_voiceRecorder;this.cancel(),this.destroyed=true,null==(_this_voiceRecorder=this.voiceRecorder)||_this_voiceRecorder.destroy(),this.voiceRecorder=null;},_proto.handleMaxDuration=function(session){return _async_to_generator$2$1(function(){var _this_options,hooks,logger,recording,audio;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:return session!==this.session||"recording"!==this.currentState?[2]:(_this_options=this.options,hooks=_this_options.hooks,logger=_this_options.logger,this.maxDurationTimer=null,this.currentState="capped",hooks.onMaxDuration(),logger.log("[RecordController] Max recording duration reached, stopped capturing and buffered the recording"),recording=this.stopRecorder(),this.cappedRecording=recording,[4,recording]);case 1:return audio=_state.sent(),session!==this.session?[2]:(audio?hooks.onCapped(audio):"capped"===this.currentState&&(this.currentState="idle",this.cappedRecording=null,hooks.onReset()),[2])}})}).call(this)},_proto.getRecorder=function(){if(!this.voiceRecorder){var _this_options=this.options,minDuration=_this_options.minDuration,maxDuration=_this_options.maxDuration,sampleRate=_this_options.sampleRate,logger=_this_options.logger,createRecorder=_this_options.createRecorder,recorderOptions={minDuration:minDuration,maxDuration:maxDuration,sampleRate:sampleRate,logger:logger};this.voiceRecorder=createRecorder?createRecorder(recorderOptions):new VoiceRecorder(recorderOptions);}return this.voiceRecorder},_proto.stopRecorder=function(){return _async_to_generator$2$1(function(){var error;return _ts_generator$2$1(this,function(_state){switch(_state.label){case 0:if(!this.voiceRecorder)return [2,null];_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,this.voiceRecorder.stop()];case 2:return [2,_state.sent()];case 3:return error=_state.sent(),this.options.hooks.onError(error,"stopFailed"),[2,null];case 4:return [2]}})}).call(this)},_proto.clearMaxDurationTimer=function(){null!==this.maxDurationTimer&&(clearTimeout(this.maxDurationTimer),this.maxDurationTimer=null);},_create_class$3$2(RecordController,[{key:"state",get:function(){return this.currentState}},{key:"recorder",get:function(){return this.voiceRecorder}}]),RecordController}();function asyncGeneratorStep$1$2(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _ts_generator$1$2(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var VoiceListLoader=function(){function VoiceListLoader(services,options){var _options_pageSize,_options_maxPages;void 0===options&&(options={}),this.requestId=0,this.services=services,this.pageSize=null!=(_options_pageSize=options.pageSize)?_options_pageSize:50,this.maxPages=null!=(_options_maxPages=options.maxPages)?_options_maxPages:100;}var _proto=VoiceListLoader.prototype;return _proto.load=function(onPage){return (fn=function(){var requestId,list,pageStart,_list,_result_page,result,error,total;return _ts_generator$1$2(this,function(_state){switch(_state.label){case 0:requestId=++this.requestId,list=[],pageStart=0,_state.label=1;case 1:if(!(pageStart<this.maxPages))return [3,7];result=void 0,_state.label=2;case 2:return _state.trys.push([2,4,,5]),[4,this.services.queryVoiceList({pageStart:pageStart,pageSize:this.pageSize})];case 3:return result=_state.sent(),[3,5];case 4:return error=_state.sent(),requestId!==this.requestId?[2,{status:"cancelled"}]:[2,{status:"failed",list:list,pageStart:pageStart,error:error}];case 5:if(requestId!==this.requestId)return [2,{status:"cancelled"}];if((_list=list).push.apply(_list,[].concat(result.data)),null==onPage||onPage([].concat(list),result),total=Number(null==(_result_page=result.page)?void 0:_result_page.total)||0,list.length>=total||0===result.data.length)return [3,7];_state.label=6;case 6:return pageStart++,[3,1];case 7:return [2,{status:"done",list:list}]}})},function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$1$2(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$1$2(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}).call(this);var fn;},_proto.cancel=function(){this.requestId++;},VoiceListLoader}();function _create_class$2$2(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}var num=function(value){return String(Math.round(100*value)/100)};var Wave=function(){function Wave(options){var _options_interval,_options_width,_options_height;void 0===options&&(options={}),this.frame=0,this.timer=null,this.interval=null!=(_options_interval=options.interval)?_options_interval:50;var svg=document.createElementNS(SVG_NS,"svg");options.className&&svg.setAttribute("class",options.className),svg.setAttribute("viewBox","0 0 200 100"),svg.setAttribute("width",String(null!=(_options_width=options.width)?_options_width:WAVE_DISPLAY_SIZE_width)),svg.setAttribute("height",String(null!=(_options_height=options.height)?_options_height:WAVE_DISPLAY_SIZE_height)),svg.setAttribute("aria-hidden","true"),svg.setAttribute("focusable","false"),this.bars=WAVE_OPACITIES.map(function(opacity){var path=document.createElementNS(SVG_NS,"path");return path.setAttribute("style","fill:#FFFFFF;fill-opacity:"+opacity+";stroke:none"),svg.appendChild(path),path}),this.element=svg,this.render();}var _proto=Wave.prototype;return _proto.open=function(){var _this=this;null===this.timer&&(this.timer=window.setInterval(function(){_this.frame=(_this.frame+1)%WAVE_FRAMES.length,_this.render();},this.interval));},_proto.close=function(){null!==this.timer&&(clearInterval(this.timer),this.timer=null);},_proto.reset=function(){this.frame=0,this.render();},_proto.destroy=function(){this.close(),this.element.remove();},_proto.render=function(){var heights=WAVE_FRAMES[this.frame];this.bars.forEach(function(bar,index){return bar.setAttribute("d",function(index,height){var h=Math.max(height,8),top=46.25-h/2;return "M"+num(35.5+15*index)+" "+num(top+4)+"a4 4 0 0 1 8 0v"+num(h-8)+"a4 4 0 0 1 -8 0z"}(index,heights[index]))});},_create_class$2$2(Wave,[{key:"playing",get:function(){return null!==this.timer}},{key:"currentFrame",get:function(){return this.frame}}]),Wave}();function _create_class$1$5(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}var RecordingPrompt=function(){function RecordingPrompt(options){this.countdownTimer=null,this.remaining=0,this.shown=false,this.options=options,this.element=document.createElement("div"),this.element.className="ebroadcast-recording",this.element.setAttribute("role","status");var box=document.createElement("div");box.className="ebroadcast-recording-box",this.wave=new Wave({className:"ebroadcast-recording-wave"}),this.hint=document.createElement("span"),this.hint.className="ebroadcast-recording-hint",this.hint.setAttribute("aria-live","off"),box.append(this.wave.element,this.hint),this.element.appendChild(box);}var _proto=RecordingPrompt.prototype;return _proto.show=function(){this.shown||(this.shown=true,this.wave.close(),this.wave.reset(),this.remaining=this.options.maxDuration,this.updateHint(),this.element.classList.add("ebroadcast-recording-visible"));},_proto.start=function(){var _this=this;this.shown&&(this.wave.open(),this.stopCountdown(),this.countdownTimer=window.setInterval(function(){_this.remaining--,_this.updateHint(),_this.remaining<=0&&_this.stopCountdown();},1e3));},_proto.freeze=function(){this.wave.close();},_proto.hide=function(){this.shown=false,this.stopCountdown(),this.wave.close(),this.element.classList.remove("ebroadcast-recording-visible");},_proto.destroy=function(){this.hide(),this.wave.destroy(),this.element.remove();},_proto.stopCountdown=function(){null!==this.countdownTimer&&(clearInterval(this.countdownTimer),this.countdownTimer=null);},_proto.updateHint=function(){var _this_options=this.options,isMobile=_this_options.isMobile,t=_this_options.t,remaining=Math.max(0,this.remaining);this.hint.textContent=remaining>0?t("recordingRemaining",{time:remaining}):t(isMobile?"releaseToStop":"clickToStop");},_create_class$1$5(RecordingPrompt,[{key:"visible",get:function(){return this.shown}}]),RecordingPrompt}(),TalkButton=function(){function TalkButton(options){var _this=this;this.lastTouchTime=0,this.handleTouchStart=function(e){e.cancelable&&e.preventDefault(),e.stopPropagation();var now=Date.now();now-_this.lastTouchTime<300||(_this.lastTouchTime=now,_this.options.onStart());},this.handleTouchEnd=function(e){e.cancelable&&e.preventDefault(),e.stopPropagation(),_this.options.onStop();},this.handleTouchCancel=function(){_this.options.onStop();},this.handleClick=function(e){e.preventDefault(),_this.options.isActive()?_this.options.onStop():_this.options.onStart();},this.options=options,this.element=document.createElement("div"),this.element.className="ebroadcast-footer",this.button=document.createElement("button"),this.button.className="ebroadcast-talk-btn",this.button.type="button",this.text=document.createElement("span"),this.text.className="ebroadcast-talk-text",this.button.appendChild(this.text),this.element.appendChild(this.button),this.setRecording(false),options.isMobile?(this.button.addEventListener("touchstart",this.handleTouchStart,{passive:false}),this.button.addEventListener("touchend",this.handleTouchEnd,{passive:false}),this.button.addEventListener("touchcancel",this.handleTouchCancel)):this.button.addEventListener("click",this.handleClick);}var _proto=TalkButton.prototype;return _proto.setRecording=function(recording){var _this_options=this.options,isMobile=_this_options.isMobile,t=_this_options.t;this.button.classList.toggle("ebroadcast-talk-btn-recording",recording),this.text.textContent=t(recording?isMobile?"recording":"stopRecording":isMobile?"pressToTalk":"clickToTalk");},_proto.destroy=function(){this.button.removeEventListener("touchstart",this.handleTouchStart),this.button.removeEventListener("touchend",this.handleTouchEnd),this.button.removeEventListener("touchcancel",this.handleTouchCancel),this.button.removeEventListener("click",this.handleClick);},TalkButton}(),Tip=function(){function Tip(container){this.message=new Message(container,{className:"ebroadcast-tip",position:"bottom",duration:2e3,maxCount:1,zIndex:3});}var _proto=Tip.prototype;return _proto.success=function(text){text&&this.message.success(Tip.toTextNode(text));},_proto.error=function(text){text&&this.message.error(Tip.toTextNode(text));},_proto.destroy=function(){this.message.destroy();},Tip.toTextNode=function(text){var span=document.createElement("span");return span.textContent=text,span},Tip}();function div(className,text){ void 0===text&&(text="");var el=document.createElement("div");return el.className=className,text&&(el.textContent=text),el}var VoiceListView=function(){function VoiceListView(options){var _this=this;this.list=[],this.handleClick=function(e){var item=e.target.closest(".ebroadcast-voice-item");if(item){var index=parseInt(item.getAttribute("data-index")||"-1",10),voice=_this.list[index];voice&&(_this.listElement.querySelectorAll(".ebroadcast-voice-item-selected").forEach(function(el){return el.classList.remove("ebroadcast-voice-item-selected")}),item.classList.add("ebroadcast-voice-item-selected"),_this.onSelect(voice,index));}},this.onSelect=options.onSelect;var t=options.t,tabs=div("ebroadcast-tabs");tabs.appendChild(div("ebroadcast-tab ebroadcast-tab-active",t("defaultVoice"))),this.content=div("ebroadcast-content"),this.listElement=div("ebroadcast-voice-list"),this.content.appendChild(this.listElement),this.loadingElement=div("ebroadcast-loading",t("loading")),this.emptyElement=div("ebroadcast-empty",t("noVoice")),this.errorElement=div("ebroadcast-error"),[this.loadingElement,this.emptyElement,this.errorElement].forEach(function(el){return el.style.display="none"}),this.elements=[tabs,this.content,this.loadingElement,this.emptyElement,this.errorElement],this.listElement.addEventListener("click",this.handleClick);}var _proto=VoiceListView.prototype;return _proto.render=function(list){if(this.list=list,this.setLoading(false),this.setError(""),0===list.length)return this.listElement.innerHTML="",this.content.style.display="none",void(this.emptyElement.style.display="flex");this.content.style.display="",this.emptyElement.style.display="none",this.listElement.innerHTML=list.map(function(voice,index){var value,name=(value=voice.voiceName,String(null!=value?value:"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"));return '<div class="ebroadcast-voice-item" data-index="'+index+'"><div class="ebroadcast-voice-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></div><div class="ebroadcast-voice-text" title="'+name+'">'+name+"</div></div>"}).join("");},_proto.setLoading=function(loading){this.loadingElement.style.display=loading?"flex":"none",loading?(this.emptyElement.style.display="none",this.errorElement.style.display="none",this.content.style.display="none"):this.list.length>0&&(this.content.style.display="");},_proto.setError=function(message){this.errorElement.textContent=message,this.errorElement.style.display=message?"flex":"none",message?(this.loadingElement.style.display="none",this.emptyElement.style.display="none",this.content.style.display="none"):this.list.length>0&&(this.content.style.display="");},_proto.destroy=function(){this.listElement.removeEventListener("click",this.handleClick),this.list=[];},VoiceListView}();function asyncGeneratorStep$9(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$9(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$9(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$9(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$c(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _instanceof$2(left,right){return null!=right&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?!!right[Symbol.hasInstance](left):left instanceof right}function _set_prototype_of$o(o,p){return _set_prototype_of$o=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$o(o,p)}function _ts_generator$9(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var Broadcast$1=function(_ControlCoreMixin){function Broadcast(container,options){var _contentRoot,_this,broadcastOptions=Object.assign({},DEFAULT_OPTIONS,options),contentRoot=document.createElement("div");contentRoot.className="ebroadcast-content-root";var direction,placement="top"===(direction=broadcastOptions.direction)||"bottom"===direction||"left"===direction||"right"===direction?direction:"right",drawerOptions={content:contentRoot,placement:placement,showHeader:true,showClose:true,maskClosable:true,closeOnEscape:true,className:"ebroadcast-drawer"};"left"===placement||"right"===placement?drawerOptions.width="80%":drawerOptions.height="80%",(_this=_ControlCoreMixin.call(this,broadcastOptions,BROADCAST_CORE_CONFIG,container||document.body,drawerOptions)||this).destroyed=false,_this.setTitle(_this.t("title"));var t=function(key,variables){return _this.t(key,variables)};_this.translate=t;var isMobile=!!broadcastOptions.isMobile;return _this.broadcastOptions=broadcastOptions,_this.list=broadcastOptions.voiceList||[],_this.voiceServices=new BroadcastServices(_this),_this.voiceListLoader=new VoiceListLoader(_this.voiceServices),_this.listView=new VoiceListView({t:t,onSelect:function(voice){_this.logger.log("Voice selected:",voice.voiceName),_this.sendVoice(voice.fileUrl);}}),_this.talkButton=new TalkButton({isMobile:isMobile,t:t,onStart:function(){_this.startRecord();},onStop:function(){_this.stopRecord();},isActive:function(){return "idle"!==_this.recordController.state}}),_this.recordingPrompt=new RecordingPrompt({isMobile:isMobile,maxDuration:59,t:t}),(_contentRoot=contentRoot).append.apply(_contentRoot,[].concat(_this.listView.elements,[_this.talkButton.element,_this.recordingPrompt.element])),_this.tip=new Tip(contentRoot),_this.recordController=new RecordController({minDuration:3,maxDuration:59,sampleRate:16e3,logger:_this.logger,hooks:{onStarting:function(){_this.recordingPrompt.show(),_this.talkButton.setRecording(true);},onStart:function(){_this.recordingPrompt.start(),_this.invoke("onRecordStart");},onMaxDuration:function(){return _this.recordingPrompt.freeze()},onCapped:function(audio){return _this.invoke("onRecordComplete",audio)},onReset:function(){_this.recordingPrompt.hide(),_this.talkButton.setRecording(false);},onComplete:function(audio,capped){_this.invoke("onRecordStop"),capped||_this.invoke("onRecordComplete",audio),_this.sendVoiceOnce(audio);},onError:function(error,fallback){return _this.reportRecordError(error,fallback)}}}),_this.options.onOpenChange=function(open){return _this.handleOpenChange(open)},_this.list.length>0?_this.listView.render(_this.list):_this.listView.setLoading(true),_this.logger.log("1.0.0-beta.5 init, isMobile:",isMobile),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$o(subClass,superClass);}(Broadcast,_ControlCoreMixin);var _proto=Broadcast.prototype;return _proto.close=function(){this.open=false;},_proto.loadVoiceList=function(){this.queryVoiceList();},_proto.startRecord=function(){return _async_to_generator$9(function(){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return [4,this.recordController.start()];case 1:return [2,_state.sent()]}})}).call(this)},_proto.stopRecord=function(){return _async_to_generator$9(function(){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return [4,this.recordController.stop()];case 1:return _state.sent(),[2]}})}).call(this)},_proto.requestMicrophonePermission=function(){return _async_to_generator$9(function(){var error,info;return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return _state.trys.push([0,2,,3]),[4,getMicrophoneStream()];case 1:return _state.sent().getTracks().forEach(function(track){return track.stop()}),this.logger.log("Microphone permission granted"),[2,true];case 2:return error=_state.sent(),info=toRecordErrorInfo(error,"startFailed",this.translate),this.logger.error(info.msg,error),this.invoke("onError",info),[2,false];case 3:return [2]}})}).call(this)},_proto.showSuccess=function(message){this.destroyed||(this.logger.log("Success:",message),this.tip.success(message));},_proto.showError=function(message){this.destroyed||(this.logger.error("Error:",message),this.tip.error(message));},_proto.updateOptions=function(options){this.broadcastOptions=Object.assign(this.broadcastOptions,options),this.updateServiceOptions(options),this.logger.log("Options updated",Object.keys(options));},_proto.destroy=function(){this.destroyed||(this.logger.log("Destroying"),this.close(),this.recordController.destroy(),this.destroyed=true,this.voiceListLoader.cancel(),this.voiceServices.abortAll(),this.tip.destroy(),this.recordingPrompt.destroy(),this.talkButton.destroy(),this.listView.destroy(),_ControlCoreMixin.prototype.destroy.call(this),this.list=[],this.logger.log("Destroyed"));},_proto.invoke=function(name){for(var _len=arguments.length,args=new Array(_len>1?_len-1:0),_key=1;_key<_len;_key++)args[_key-1]=arguments[_key];var callback=this.broadcastOptions[name];if("function"==typeof callback)try{callback.apply(void 0,[].concat(args));}catch(error){this.logger.error('Callback "'+name+'" threw an error:',error);}},_proto.hasCallback=function(name){return "function"==typeof this.broadcastOptions[name]},_proto.handleApiFailure=function(api,error,msg){if(this.destroyed)return  false;this.logger.error("API "+api+" call failed",error);var code=_instanceof$2(error,BroadcastApiError)?error.code:"",data=_instanceof$2(error,BroadcastApiError)?error.cause:error;return this.invoke("onApiResult",{api:api,success:false,code:code,msg:msg,data:data}),true},_proto.handleOpenChange=function(open){open?(0===this.list.length&&this.loadVoiceList(),this.invoke("onOpen"),this.logger.log("Broadcast panel opened")):(this.recordController.cancel(),this.invoke("onClose"),this.logger.log("Broadcast panel closed"));},_proto.queryVoiceList=function(){return _async_to_generator$9(function(){var _this,result,msg;return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return _this=this,this.destroyed?[2]:(this.logger.log("Loading voice list via API"),this.listView.setLoading(true),[4,this.voiceListLoader.load(function(list,page){_this.setVoiceList(list),_this.invoke("onApiResult",{api:"queryVoiceList",success:true,code:"200",msg:"",data:page});})]);case 1:return "cancelled"===(result=_state.sent()).status||this.destroyed?[2]:"failed"===result.status?(msg=getApiErrorMessage(result.error,"voiceListFailed",this.translate),this.handleApiFailure("queryVoiceList",result.error,msg)?(0===result.pageStart?this.listView.setError(msg):(this.showError(msg),this.invoke("onVoiceListChange",[].concat(result.list))),[2]):[2]):(this.logger.log("Voice list loaded",result.list.length),this.invoke("onVoiceListChange",[].concat(result.list)),[2])}})}).call(this)},_proto.setVoiceList=function(list){this.list=Array.isArray(list)?list:[],this.listView.render(this.list);},_proto.reportRecordError=function(error,fallback){if(!this.destroyed){var info=toRecordErrorInfo(error,fallback,this.translate);this.logger.error("Recording error ("+info.code+")",error),this.showError(info.msg),this.invoke("onError",info);}},_proto.sendVoiceOnce=function(voiceFile){var _this=this,_this_broadcastOptions=this.broadcastOptions,deviceSerial=_this_broadcastOptions.deviceSerial,channelNo=_this_broadcastOptions.channelNo;this.invoke("onVoiceRecorded",{voiceFile:voiceFile,deviceSerial:deviceSerial,channelNo:channelNo}),this.hasCallback("onRequestSendVoiceOnce")?this.invoke("onRequestSendVoiceOnce",{voiceFile:voiceFile,deviceSerial:deviceSerial,channelNo:channelNo}):this.sendByApi("sendVoiceOnce",function(){return _async_to_generator$9(function(){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return [4,this.voiceServices.sendVoiceOnce(voiceFile,channelNo)];case 1:return [2,_state.sent()]}})}).call(_this)});},_proto.sendVoice=function(fileUrl){var _this=this,_this_broadcastOptions=this.broadcastOptions,deviceSerial=_this_broadcastOptions.deviceSerial,channelNo=_this_broadcastOptions.channelNo;this.logger.log("Requesting to send default voice",fileUrl),this.hasCallback("onRequestSendVoice")?this.invoke("onRequestSendVoice",{fileUrl:fileUrl,deviceSerial:deviceSerial,channelNo:channelNo}):this.sendByApi("sendVoice",function(){return _async_to_generator$9(function(){return _ts_generator$9(this,function(_state){switch(_state.label){case 0:return [4,this.voiceServices.sendVoice(fileUrl,channelNo)];case 1:return [2,_state.sent()]}})}).call(_this)});},_proto.sendByApi=function(api,request){return _async_to_generator$9(function(){var res,msg,error,msg1;return _ts_generator$9(this,function(_state){switch(_state.label){case 0:this.logger.log("Calling API "+api),_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,request()];case 2:return res=_state.sent(),this.destroyed?[2]:(msg=this.t("voiceSentSuccess"),this.showSuccess(msg),this.invoke("onApiResult",{api:api,success:true,code:"200",msg:msg,data:res}),[3,4]);case 3:return error=_state.sent(),msg1=getApiErrorMessage(error,"voiceSendFailed",this.translate),this.handleApiFailure(api,error,msg1)&&this.showError(msg1),[3,4];case 4:return [2]}})}).call(this)},_create_class$c(Broadcast,[{key:"voiceList",get:function(){return [].concat(this.list)}}]),Broadcast}(ControlCoreMixin$1(Drawer));Broadcast$1.VERSION="1.0.0-beta.5",Broadcast$1.locales=locales$1;
 
-	function asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, key, arg) {
+	function asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, key, arg) {
 	    try {
 	        var info = gen[key](arg);
 	        var value = info.value;
@@ -11382,32 +11458,32 @@
 	    if (info.done) resolve(value);
 	    else Promise.resolve(value).then(_next, _throw);
 	}
-	function _async_to_generator$7(fn) {
+	function _async_to_generator$8(fn) {
 	    return function() {
 	        var self = this, args = arguments;
 	        return new Promise(function(resolve, reject) {
 	            var gen = fn.apply(self, args);
 	            function _next(value) {
-	                asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, "next", value);
+	                asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, "next", value);
 	            }
 	            function _throw(err) {
-	                asyncGeneratorStep$7(gen, resolve, reject, _next, _throw, "throw", err);
+	                asyncGeneratorStep$8(gen, resolve, reject, _next, _throw, "throw", err);
 	            }
 	            _next(undefined);
 	        });
 	    };
 	}
-	function _extends$m() {
-	    _extends$m = Object.assign || function assign(target) {
+	function _extends$n() {
+	    _extends$n = Object.assign || function assign(target) {
 	        for(var i = 1; i < arguments.length; i++){
 	            var source = arguments[i];
 	            for(var key in source)if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key];
 	        }
 	        return target;
 	    };
-	    return _extends$m.apply(this, arguments);
+	    return _extends$n.apply(this, arguments);
 	}
-	function _inherits$i(subClass, superClass) {
+	function _inherits$j(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
 	        throw new TypeError("Super expression must either be null or a function");
 	    }
@@ -11418,16 +11494,16 @@
 	            configurable: true
 	        }
 	    });
-	    if (superClass) _set_prototype_of$l(subClass, superClass);
+	    if (superClass) _set_prototype_of$n(subClass, superClass);
 	}
-	function _set_prototype_of$l(o, p) {
-	    _set_prototype_of$l = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+	function _set_prototype_of$n(o, p) {
+	    _set_prototype_of$n = Object.setPrototypeOf || function setPrototypeOf(o, p) {
 	        o.__proto__ = p;
 	        return o;
 	    };
-	    return _set_prototype_of$l(o, p);
+	    return _set_prototype_of$n(o, p);
 	}
-	function _ts_generator$7(thisArg, body) {
+	function _ts_generator$8(thisArg, body) {
 	    var f, y, t, _ = {
 	        label: 0,
 	        sent: function() {
@@ -11526,8 +11602,12 @@
 	        };
 	    }
 	}
-	/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT = '60%';
-	/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH = '50%';
+	function _type_of$b(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+	}
+	/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT$2 = '60%';
+	/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH$2 = '50%';
 	/**
 	 * 沿原型链找到 Drawer 的 `updateOptions`（第一个不是 Broadcast 自身的实现），按布局重建面板 DOM。
 	 * Drawer 重建后保持开合状态，内容节点原样挂回，不影响面板内的语音列表与录音状态。
@@ -11552,11 +11632,11 @@
 	 *
 	 * @category Control
 	 */ var Broadcast = /*#__PURE__*/ function(Control) {
-	    _inherits$i(Broadcast, Control);
+	    _inherits$j(Broadcast, Control);
 	    function Broadcast(options) {
 	        var _this;
 	        var _options_props;
-	        _this = Control.call(this, _extends$m({}, options, {
+	        _this = Control.call(this, _extends$n({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'broadcast'
@@ -11567,7 +11647,7 @@
 	        _this._options = options;
 	        _this._render();
 	        // 外部（SDK）同步广播状态：打开 / 关闭面板，不再向外派发
-	        _this.on(EVENTS$3.broadcastPanelChange, function(active) {
+	        _this.on(EVENTS$1.broadcastPanelChange, function(active) {
 	            if (_this.active === active) return;
 	            _this._syncing = true;
 	            try {
@@ -11590,16 +11670,45 @@
 	        // 移动端全屏或旋转：重置面板的挂载节点和位置
 	        // 移动端非全屏挂 body、底部弹出；全屏挂播放器窗口、右侧弹出（PC 始终挂播放器窗口、右侧弹出）
 	        _this._isCurrentFullscreen = !!((_options_props = options.props) == null ? void 0 : _options_props.isCurrentFullscreen);
-	        _this.on(EVENTS$3.fullscreenChange, function(info) {
+	        _this.on(EVENTS$1.fullscreenChange, function(info) {
 	            _this._isCurrentFullscreen = !!(info == null ? void 0 : info.isCurrentFullscreen);
 	            _this._syncPanelLayout();
 	        });
-	        _this.on(EVENTS$3.orientationChange, function() {
+	        _this.on(EVENTS$1.orientationChange, function() {
 	            return _this._syncPanelLayout();
 	        });
 	        return _this;
 	    }
 	    var _proto = Broadcast.prototype;
+	    /**
+	   * 更新控件配置：播放地址 / 鉴权变化后更新面板的设备与鉴权信息
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = {};
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$b(options)) !== 'object') return;
+	        Control.prototype.updateOptions.call(this, options);
+	        this._options = _extends$n({}, this._options, options);
+	        if (options.sdkType !== undefined) {
+	            if (options.sdkType === 'base') {
+	                this.$container.style.removeProperty('display');
+	            } else {
+	                this.$container.style.display = 'none';
+	            }
+	        }
+	        if (!this._panel) return;
+	        var panelPatch = {};
+	        [
+	            'accessToken',
+	            'token',
+	            'channelNo',
+	            'deviceSerial',
+	            'env'
+	        ].forEach(function(key) {
+	            if (key in options) panelPatch[key] = options[key];
+	        });
+	        if (Object.keys(panelPatch).length) {
+	            this._panel.updateOptions(panelPatch);
+	        }
+	    };
 	    /**
 	   * 按当前端与全屏状态计算面板布局
 	   */ _proto._resolveLayout = function _resolveLayout() {
@@ -11611,12 +11720,12 @@
 	        if (this._isCurrentFullscreen) return {
 	            container: rootContainer,
 	            placement: 'right',
-	            width: MOBILE_FULLSCREEN_PANEL_WIDTH
+	            width: MOBILE_FULLSCREEN_PANEL_WIDTH$2
 	        };
 	        return {
 	            container: document.body,
 	            placement: 'bottom',
-	            height: MOBILE_PANEL_HEIGHT
+	            height: MOBILE_PANEL_HEIGHT$2
 	        };
 	    };
 	    /**
@@ -11677,19 +11786,19 @@
 	            isMobile: Utils.isMobile,
 	            direction: layout.placement,
 	            onVoiceRecorded: function onVoiceRecorded1(data) {
-	                _this.emit(EVENTS$3.control.broadcastVoiceRecorded, data);
+	                _this.emit(EVENTS$1.control.broadcastVoiceRecorded, data);
 	                onVoiceRecorded == null ? void 0 : onVoiceRecorded(data);
 	            },
 	            onRecordStart: function onRecordStart1() {
-	                _this.emit(EVENTS$3.control.broadcastRecordStart);
+	                _this.emit(EVENTS$1.control.broadcastRecordStart);
 	                onRecordStart == null ? void 0 : onRecordStart();
 	            },
 	            onRecordStop: function onRecordStop1() {
-	                _this.emit(EVENTS$3.control.broadcastRecordStop);
+	                _this.emit(EVENTS$1.control.broadcastRecordStop);
 	                onRecordStop == null ? void 0 : onRecordStop();
 	            },
 	            onRecordComplete: function onRecordComplete1(voiceFile) {
-	                _this.emit(EVENTS$3.control.broadcastRecordComplete, voiceFile);
+	                _this.emit(EVENTS$1.control.broadcastRecordComplete, voiceFile);
 	                onRecordComplete == null ? void 0 : onRecordComplete(voiceFile);
 	            },
 	            onError: onError,
@@ -11700,11 +11809,11 @@
 	                return _this._setActive(false);
 	            },
 	            onVoiceListChange: function onVoiceListChange1(list) {
-	                _this.emit(EVENTS$3.control.broadcastVoiceListChange, list);
+	                _this.emit(EVENTS$1.control.broadcastVoiceListChange, list);
 	                onVoiceListChange == null ? void 0 : onVoiceListChange(list);
 	            },
 	            onApiResult: function onApiResult1(result) {
-	                _this.emit(EVENTS$3.control.broadcastApiResult, result);
+	                _this.emit(EVENTS$1.control.broadcastApiResult, result);
 	                onApiResult == null ? void 0 : onApiResult(result);
 	            }
 	        };
@@ -11721,7 +11830,7 @@
 	        this.active = active;
 	        this._render();
 	        if (this._syncing) return;
-	        this.emit(EVENTS$3.control.broadcastPanelChange, active);
+	        this.emit(EVENTS$1.control.broadcastPanelChange, active);
 	        (_this__options = this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options, active);
 	    };
 	    _proto.reset = function reset(hide) {
@@ -11731,7 +11840,7 @@
 	            this.active = false;
 	            (_this__panel = this._panel) == null ? void 0 : _this__panel.close();
 	            this._render();
-	            this.emit(EVENTS$3.control.broadcastPanelChange, false);
+	            this.emit(EVENTS$1.control.broadcastPanelChange, false);
 	            Control.prototype.reset.call(this, hide);
 	        }
 	    };
@@ -11752,9 +11861,9 @@
 	        var _this = this, _superprop_get__onControlClick = function _superprop_get__onControlClick() {
 	            return Control.prototype._onControlClick;
 	        };
-	        return _async_to_generator$7(function() {
+	        return _async_to_generator$8(function() {
 	            var panel;
-	            return _ts_generator$7(this, function(_state) {
+	            return _ts_generator$8(this, function(_state) {
 	                _superprop_get__onControlClick().call(_this, e);
 	                panel = this._getPanel();
 	                panel.open = !this.active;
@@ -11773,11 +11882,18 @@
 	];
 
 	/*
-	* @ezuikit/control-aichat v0.1.1-beta.1
-	* Copyright (c) 2026-07-28 Ezviz-OpenBiz
+	* @ezuikit/control-core v0.1.0
+	* Copyright (c) 2026-12-21 14:27:37 Ezviz-OpenBiz
 	* Released under the MIT License.
 	*/
-	var EventEmitter=function(){function EventEmitter(){this.events=new Map;}var _proto=EventEmitter.prototype;return _proto.on=function(event,callback){this.events.has(event)||this.events.set(event,[]),this.events.get(event).push(callback);},_proto.off=function(event,callback){if(this.events.has(event)){var callbacks=this.events.get(event),index=callbacks.indexOf(callback);index>-1&&callbacks.splice(index,1);}},_proto.emit=function(event,data){this.events.has(event)&&this.events.get(event).forEach(function(callback){try{callback(data);}catch(error){}});},_proto.removeAllListeners=function(){this.events.clear();},EventEmitter}(),MessageBubble=function(){function MessageBubble(){}return MessageBubble.create=function(message){var bubble=document.createElement("div");return bubble.className="aichat-message aichat-message-"+message.type,bubble.dataset.messageId=message.id,bubble.style.animation="slideUp 0.3s ease-out","user"===message.type?this.createUserBubble(message,bubble):"ai"===message.type?this.createAIBubble(message,bubble):this.createSystemBubble(message,bubble)},MessageBubble.createUserBubble=function(message,bubble){var content=document.createElement("div");content.className="aichat-message-content aichat-user-message";var text=document.createElement("span");return text.className="aichat-message-text",text.textContent=message.content,content.appendChild(text),bubble.appendChild(content),bubble},MessageBubble.createAIBubble=function(message,bubble){var content=document.createElement("div");content.className="aichat-message-content aichat-ai-message";var text=document.createElement("div");return text.className="aichat-message-text",text.textContent=message.content,content.appendChild(text),bubble.appendChild(content),bubble},MessageBubble.createSystemBubble=function(message,bubble){var content=document.createElement("div");content.className="aichat-message-content aichat-system-message";var text=document.createElement("div");return text.className="aichat-message-text",text.textContent=message.content,content.appendChild(text),bubble.appendChild(content),bubble},MessageBubble}();function getExampleIconSvg(id){return '<svg id="'+id+'-example-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24.000000" height="24.000000" fill="none" customFrame="#000000">\n    <defs>\n      <linearGradient id="paint_linear_4" x1="8" x2="10.2857075" y1="2.22222161" y2="19.5555573" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(175.023,207.955,255)" offset="0.0810671523" stop-opacity="1" />\n        <stop stop-color="rgb(127,139,255)" offset="0.397469342" stop-opacity="1" />\n        <stop stop-color="rgb(139,136,255)" offset="0.644837737" stop-opacity="1" />\n      </linearGradient>\n      <linearGradient id="paint_linear_5" x1="3.00839019" x2="2.5785594" y1="-6.19888306e-06" y2="8.32942772" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(175.023,207.955,255)" offset="0.0810671523" stop-opacity="1" />\n        <stop stop-color="rgb(127,139,255)" offset="0.397469342" stop-opacity="1" />\n        <stop stop-color="rgb(139,136,255)" offset="0.644837737" stop-opacity="1" />\n        <stop stop-color="rgb(255,151,251)" offset="1" stop-opacity="1" />\n      </linearGradient>\n      <linearGradient id="paint_linear_6" x1="3.00837779" x2="2.04140329" y1="-5.96046448e-07" y2="6.78580904" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(175.023,207.955,255)" offset="0.0810671523" stop-opacity="1" />\n        <stop stop-color="rgb(127,139,255)" offset="0.397469342" stop-opacity="1" />\n        <stop stop-color="rgb(139,136,255)" offset="0.644837737" stop-opacity="1" />\n        <stop stop-color="rgb(255,151,251)" offset="1" stop-opacity="1" />\n      </linearGradient>\n    </defs>\n    <rect id="aichat" width="24.000000" height="24.000000" x="0.000000" y="0.000000" />\n    <g>\n      <rect width="24.000000" height="24.000000" x="0.000000" y="0.000000" opacity="0" fill="rgb(196,196,196)" transform="matrix(-1,0,0,-1,24,24)" />\n      <g>\n        <path d="M7.61705 1.26919L6.59798 4.64665C6.26524 5.74945 5.41886 6.62271 4.32701 6.98978L1.1278 8.0653C0.76442 8.18746 0.76442 8.70143 1.1278 8.82359L4.32701 9.89911C5.41886 10.2662 6.26524 11.1394 6.59798 12.2422L7.61705 15.6197C7.73149 15.999 8.26851 15.999 8.38295 15.6197L9.40202 12.2422C9.73476 11.1394 10.5811 10.2662 11.673 9.89911L14.8722 8.82359C15.2356 8.70143 15.2356 8.18746 14.8722 8.0653L11.673 6.98978C10.5811 6.62271 9.73476 5.74945 9.40202 4.64665L8.38295 1.26919C8.26851 0.889916 7.73149 0.889916 7.61705 1.26919Z" fill="url(#paint_linear_4)" fill-rule="evenodd" transform="matrix(-1,0,0,-1,20,20.9297)" />\n        <path d="M2.38422 0.803079L2.17839 1.65345C2.03839 2.23182 1.63167 2.70913 1.08284 2.93913L0.440166 3.20845C0.276566 3.27701 0.276566 3.50881 0.440166 3.57737L1.08284 3.84669C1.63167 4.07668 2.03839 4.55399 2.17839 5.13236L2.38422 5.98274C2.43359 6.18667 2.72364 6.18667 2.773 5.98274L2.97883 5.13236C3.11883 4.55399 3.52555 4.07668 4.07438 3.84669L4.71706 3.57737C4.88066 3.50881 4.88066 3.27701 4.71706 3.20845L4.07438 2.93913C3.52555 2.70913 3.11883 2.23182 2.97883 1.65345L2.773 0.803079C2.72364 0.599148 2.43359 0.599148 2.38422 0.803079Z" fill="url(#paint_linear_5)" fill-rule="evenodd" transform="matrix(-1,0,0,-1,20,10.5925)" />\n        <path d="M2.17839 1.65345L2.38422 0.803079C2.43359 0.599148 2.72364 0.599148 2.773 0.803079L2.97883 1.65345C2.99768 1.73133 3.02137 1.80738 3.04959 1.88123C3.12075 2.06748 3.22072 2.2398 3.34464 2.39248C3.40995 2.47294 3.4819 2.54795 3.55979 2.61666C3.60421 2.65584 3.65056 2.69298 3.69871 2.72791C3.8142 2.81171 3.94003 2.88283 4.07438 2.93913L4.71706 3.20845C4.88066 3.27701 4.88066 3.50881 4.71706 3.57737L4.07438 3.84669C3.94003 3.90299 3.8142 3.97411 3.69871 4.05791C3.65056 4.09284 3.60421 4.12998 3.55979 4.16916C3.4819 4.23787 3.40995 4.31287 3.34464 4.39334C3.22072 4.54601 3.12075 4.71834 3.04959 4.90458C3.02137 4.97844 2.99768 5.05448 2.97883 5.13236L2.773 5.98274C2.72364 6.18667 2.43359 6.18667 2.38422 5.98274L2.17839 5.13236C2.15954 5.05448 2.13585 4.97844 2.10763 4.90458C2.03648 4.71834 1.9365 4.54601 1.81258 4.39334C1.74727 4.31287 1.67532 4.23787 1.59743 4.16916C1.55301 4.12998 1.50666 4.09284 1.45851 4.05791C1.34302 3.97411 1.21719 3.90299 1.08284 3.84669L0.440166 3.57737C0.276566 3.50881 0.276566 3.27701 0.440166 3.20845L1.08284 2.93913C1.21719 2.88283 1.34302 2.81171 1.45851 2.72791C1.50666 2.69298 1.55301 2.65584 1.59743 2.61666C1.67532 2.54795 1.74727 2.47294 1.81258 2.39248C1.9365 2.2398 2.03648 2.06748 2.10763 1.88123C2.13585 1.80738 2.15954 1.73133 2.17839 1.65345Z" fill="url(#paint_linear_6)" fill-opacity="0" fill-rule="evenodd" transform="matrix(-1,0,0,-1,20,10.5925)" />\n      </g>\n    </g>\n  </svg>'}var _obj,VideoCard=function(){function VideoCard(){}return VideoCard.create=function(video,onPlay){var card=document.createElement("div");card.className="aichat-video-card",card.dataset.segId=video.segId,card.__video=video;var thumbnail=document.createElement("div");thumbnail.className="aichat-video-thumbnail",thumbnail.style.backgroundImage="url("+video.coverPic+")";var milliseconds,totalSeconds,hours,minutes,seconds,playBtn=document.createElement("button");if(playBtn.className="aichat-video-play-btn",playBtn.innerHTML='<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24.000000" height="24.000000" fill="none" customFrame="#000000">\n      <rect width="24.000000" height="24.000000" x="0.000000" y="0.000000" />\n      <rect width="24.000000" height="24.000000" x="0.000000" y="0.000000" fill="rgb(216,216,216)" fill-opacity="0" />\n      <rect width="23.200001" height="23.200001" x="0.400000" y="0.400000" stroke="rgb(151,151,151)" stroke-opacity="0" stroke-width="0.800000012" />\n      <path d="M24 12C24 5.37258 18.6274 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6274 5.37258 24 12 24C18.6274 24 24 18.6274 24 12ZM11.4874 16.5639L16.3363 13.3313C17.2863 12.698 17.2863 11.3021 16.3363 10.6688L11.4874 7.43618C10.4242 6.72732 8.99992 7.48955 8.99992 8.76746L8.99992 15.2326C8.99992 16.5106 10.4242 17.2728 11.4874 16.5639Z" fill="rgb(255,255,255)" fill-rule="evenodd" />\n      <path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0ZM23.2 12C23.2 10.4806 22.9067 9.02746 22.3202 7.6407C21.7535 6.30085 20.9533 5.11408 19.9196 4.0804Q19.0931 3.2539 18.1361 2.62641Q17.2978 2.07676 16.3593 1.67982Q15.4388 1.29049 14.4794 1.07345Q13.2706 0.800002 12 0.800002Q10.7295 0.800001 9.52078 1.07341L9.52075 1.07342L9.52071 1.07343Q8.56122 1.29048 7.6407 1.67982Q6.70224 2.07676 5.86392 2.62642L5.86391 2.62642Q4.90691 3.2539 4.0804 4.0804Q3.25392 4.90689 2.62645 5.86387Q2.07677 6.70221 1.67982 7.6407Q1.2905 8.56116 1.07346 9.52059L1.07345 9.52061Q0.800002 10.7294 0.800002 12Q0.800002 13.2706 1.07344 14.4793L1.07344 14.4794Q1.29049 15.4388 1.67982 16.3593Q2.07678 17.2978 2.62647 18.1362L2.6265 18.1362L2.62653 18.1363Q3.25397 19.0932 4.0804 19.9196C5.11408 20.9533 6.30084 21.7535 7.6407 22.3202Q8.56121 22.7095 9.5207 22.9266L9.52113 22.9267Q10.7297 23.2 12 23.2C13.5194 23.2 14.9725 22.9067 16.3593 22.3202C17.6992 21.7535 18.8859 20.9533 19.9196 19.9196C20.9533 18.8859 21.7535 17.6992 22.3202 16.3593Q22.7095 15.4388 22.9266 14.4792L22.9268 14.4782Q23.2 13.27 23.2 12ZM11.9312 17.2296C11.5463 17.4862 11.1271 17.6211 10.6735 17.6343C10.2485 17.6467 9.84647 17.5515 9.46746 17.3487C9.08844 17.1458 8.78621 16.8641 8.56077 16.5036Q8.40343 16.252 8.31469 15.9782L8.31456 15.9778Q8.19992 15.6238 8.19992 15.2326L8.19992 8.76746Q8.19992 8.37633 8.31456 8.02234Q8.40331 7.74828 8.56077 7.49648C8.78621 7.13596 9.08844 6.85428 9.46746 6.65144Q9.77517 6.48676 10.1031 6.41666Q10.3811 6.35724 10.6735 6.36578C11.1271 6.37901 11.5463 6.51393 11.9312 6.77054L16.7801 10.0031Q17.3144 10.3594 17.5816 10.8586Q17.8488 11.3578 17.8488 12.0001Q17.8488 12.6422 17.5817 13.1414L17.5816 13.1415Q17.3144 13.6407 16.7801 13.997L11.9312 17.2296ZM11.4874 16.5639L16.3363 13.3313C16.8113 13.0147 17.0488 12.5074 17.0488 12.0001C17.0488 11.4927 16.8113 10.9854 16.3363 10.6688L11.4874 7.43618C10.4242 6.72732 8.99992 7.48955 8.99992 8.76746L8.99992 15.2326C8.99992 16.5106 10.4242 17.2728 11.4874 16.5639Z" fill="rgb(151,166,180)" fill-opacity="0" fill-rule="evenodd" />\n    </svg>',playBtn.onclick=function(e){e.stopPropagation(),onPlay(video,e);},thumbnail.appendChild(playBtn),video.videoLong){var videoLong=document.createElement("div");videoLong.className="aichat-video-videoLong",videoLong.textContent=(milliseconds=video.videoLong,totalSeconds=Math.floor(milliseconds/1e3),hours=Math.floor(totalSeconds/3600),minutes=Math.floor(totalSeconds%3600/60),seconds=totalSeconds%60,hours.toString().padStart(2,"0")+":"+minutes.toString().padStart(2,"0")+":"+seconds.toString().padStart(2,"0")),thumbnail.appendChild(videoLong);}var trianglePlayIcon=document.createElement("div");trianglePlayIcon.className="aichat-video-triangle-play-icon",trianglePlayIcon.innerHTML='<svg id="'+"video-card"+'-triangle-play" viewBox="0 0 9.33342 12.4443" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="9.333420" height="12.444336" fill="none" customFrame="#000000">\n    <path id="Play Icon" d="M7.5535 1.99692L10.7861 6.84581C11.495 7.9091 10.7327 9.33333 9.45482 9.33333L2.98963 9.33333C1.71171 9.33333 0.949488 7.9091 1.65835 6.84581L4.89094 1.99692C5.52426 1.04695 6.92019 1.04695 7.5535 1.99692Z" fill="rgb(255,255,255)" fill-rule="evenodd" transform="matrix(0,1,-1,0,9.33333,0)" />\n    <path id="Play Icon" d="M10.7861 6.84581L7.5535 1.99692C6.92019 1.04695 5.52426 1.04695 4.89094 1.99692L1.65835 6.84581C0.949488 7.9091 1.71171 9.33333 2.98963 9.33333L9.45482 9.33333C10.7327 9.33333 11.495 7.9091 10.7861 6.84581ZM6.88786 2.44068L10.1205 7.28957C10.2091 7.42248 10.2567 7.55738 10.2633 7.69425C10.2699 7.83113 10.2355 7.96998 10.1602 8.11082C10.0848 8.25166 9.98832 8.35729 9.87076 8.4277C9.75321 8.49812 9.61456 8.53333 9.45482 8.53333L2.98963 8.53333C2.82989 8.53333 2.69124 8.49812 2.57368 8.4277C2.45613 8.35729 2.35966 8.25166 2.28429 8.11082C2.20891 7.96998 2.17453 7.83113 2.18115 7.69425C2.18777 7.55738 2.23538 7.42248 2.32399 7.28957L5.55658 2.44068C5.63575 2.32193 5.7308 2.23288 5.84174 2.1735C5.95268 2.11413 6.0795 2.08444 6.22222 2.08444C6.36494 2.08444 6.49177 2.11413 6.60271 2.1735C6.71365 2.23287 6.8087 2.32193 6.88786 2.44068Z" fill="rgb(151,166,180)" fill-opacity="0" fill-rule="evenodd" transform="matrix(0,1,-1,0,9.33333,0)" />\n  </svg>',thumbnail.appendChild(trianglePlayIcon);var playingBars=document.createElement("div");playingBars.className="aichat-video-playing-bars",playingBars.innerHTML='<span class="aichat-video-playing-bars__bar"></span><span class="aichat-video-playing-bars__bar"></span><span class="aichat-video-playing-bars__bar"></span>',thumbnail.appendChild(playingBars);var playingBadge=document.createElement("span");playingBadge.className="aichat-video-playing-badge",playingBadge.innerHTML='<span class="aichat-video-playing-badge__dot"></span><span class="aichat-video-playing-badge__text">播放中</span>',thumbnail.appendChild(playingBadge),card.appendChild(thumbnail);var setPlaying=function(playing){playing?card.classList.add("aichat-playing"):card.classList.remove("aichat-playing"),card.__isPlaying=function(){return playing};};return card.__setPlaying=setPlaying,card.__clearPlaying=function(){null!=card.__endTimer&&(window.clearTimeout(card.__endTimer),card.__endTimer=void 0),setPlaying(false);},card.__isPlaying=function(){return  false},card.onclick=function(e){onPlay(video,e);},card},VideoCard.markPlaying=function(card){var el=card,video=el.__video;if(!video)return 0;null==el.__clearPlaying||el.__clearPlaying.call(el),null==el.__setPlaying||el.__setPlaying.call(el,true);var baseMs=VideoCard._getDurationMs(video);if(baseMs>0){var totalMs=baseMs+3e3;return el.__endTimer=window.setTimeout(function(){null==el.__setPlaying||el.__setPlaying.call(el,false),el.__endTimer=void 0;},totalMs),totalMs}return 0},VideoCard.clearPlaying=function(card){null==card.__clearPlaying||card.__clearPlaying.call(card);},VideoCard.isPlaying=function(card){return !!(null==card.__isPlaying?void 0:card.__isPlaying.call(card))},VideoCard.getVideo=function(card){return card.__video},VideoCard._getDurationMs=function(video){var fromRange=VideoCard._tryDiff(video.startTime,video.endTime);if(fromRange>0)return fromRange;var raw=video.videoLong||0;return raw<=0?0:raw<1e3?1e3*raw:raw},VideoCard._tryDiff=function(start,end){if(!start||!end)return 0;var s=Date.parse(start),e=Date.parse(end);if(!isNaN(s)&&!isNaN(e)&&e>s)return e-s;var re=/^(\d{1,2}):(\d{1,2}):(\d{1,2})$/,ms=re.exec(start),me=re.exec(end);if(ms&&me){var ss=3600*+ms[1]+60*+ms[2]+ +ms[3],ee=3600*+me[1]+60*+me[2]+ +me[3];if(ee>ss)return 1e3*(ee-ss)}return 0},VideoCard.createGrid=function(videos,onPlay,columns){var _this=this;void 0===columns&&(columns=2);var grid=document.createElement("div");return grid.className="aichat-video-grid",grid.style.gridTemplateColumns="repeat("+columns+", 1fr)",videos.forEach(function(video){var card=_this.create(video,onPlay);grid.appendChild(card);}),grid},VideoCard}(),locales={zh:{welcome:{title:"Hello~",subtitle:"我是AI智能搜索",description:"您可以在下方搜索框输入指令，我可以帮你快速搜索对应的视频，如：穿黑色衣服的男人",exampleQueries:["帮我搜宝宝出现的录像","帮我搜爸爸的录像","帮我查一下宝宝摔倒的视频"],disabledTitle:"AI智能云存储未开通",disabledDescription:"请升级AI智能云存储，解锁AI识别、AI搜索、AI总结、录像摘要等权益"},features:{title:"权益",basicLabel:"普通版",aiLabel:"AI智能版",items:[{name:"普通版15项权益",basic:true,ai:true},{name:"录像AI识别",basic:false,ai:true},{name:"录像AI搜索",tag:"(文搜视频)",basic:false,ai:true},{name:"录像AI总结",basic:false,ai:true},{name:"录像内容摘要",basic:false,ai:true},{name:"精选录像AI剪辑",tag:"(即将上线)",basic:false,ai:true}]},quickActions:{search:{label:"找录像",message:"请帮我找2月11号视频中黑衣服出现的时刻"},summary:{label:"看总结",message:"请帮我找2月11号视频中黑衣服出现的总结文案"},highlights:{label:"看重点",message:"请帮我找2月11号视频中黑衣服出现的总结视频"},relevance:{label:"相关度",options:[{label:"低",level:1},{label:"中",level:2},{label:"高",level:3}],labelTpl:"相关度 {L}"}},input:{placeholder:"有人出现的录像",send:"发送"},searchResult:{found:"已帮你找到{count}条录像",viewAll:"查看全部",noResult:"未找到相关录像"},summary:{title:"今日总结",timeRange:"该数据截止至今日{time}",highlights:"重点事件",more:"共{count}条"},error:{network:"网络错误，请稍后重试",permission:"权限不足",unknown:"未知错误"},disclaimer:"内容由AI大模型生成，请仔细甄别",buttons:{close:"关闭",back:"返回",confirm:"确定",cancel:"取消",upgrade:"点击升级",upgradeHint:"请联系相关客服升级"}},en:((_obj={welcome:{title:"Hello~",subtitle:"I am AI Smart Search",description:"You can enter commands in the search box below, and I can help you quickly search for videos, such as: man in black clothes",exampleQueries:["Help me find videos of baby","Help me find videos of dad","Help me find videos of baby falling"]},features:{title:"Features",basicLabel:"Standard",aiLabel:"AI Smart",items:[{name:"Standard 15 features",basic:true,ai:true},{name:"Recording AI recognition",basic:false,ai:true},{name:"Recording AI search",tag:"(Text-to-video)",basic:false,ai:true},{name:"Recording AI summary",basic:false,ai:true},{name:"Recording content brief",basic:false,ai:true},{name:"Curated AI clips",tag:"(Coming soon)",basic:false,ai:true}]}}).features={title:"Features",basicLabel:"Standard",aiLabel:"AI Smart",items:[{name:"Standard 15 features",basic:true,ai:true},{name:"Recording AI recognition",basic:false,ai:true},{name:"Recording AI search",tag:"(text-to-video)",basic:false,ai:true},{name:"Recording AI summary",basic:false,ai:true},{name:"Recording content abstract",basic:false,ai:true},{name:"Highlights AI clip",tag:"(coming soon)",basic:false,ai:true}]},_obj.quickActions={search:"Search",summary:"Summary",highlights:"Highlights",relevance:{label:"Relevance",options:[{label:"Low",level:1},{label:"Medium",level:2},{label:"High",level:3}],labelTpl:"Relevance {L}"}},_obj.input={placeholder:"Videos with people",send:"Send"},_obj.searchResult={found:"Found {count} videos of {query}",viewAll:"View All",noResult:"No videos found"},_obj.summary={title:"Today's Summary",timeRange:"Data as of {time} today",highlights:"Highlights",more:"{count} videos"},_obj.error={network:"Network error, please try again later",permission:"Permission denied",unknown:"Unknown error"},_obj.disclaimer="Content generated by AI, please verify carefully",_obj.buttons={close:"Close",back:"Back",confirm:"Confirm",cancel:"Cancel",upgrade:"Click to upgrade",upgradeHint:"Please contact customer service to upgrade"},_obj)};var AIChatUI=function(){function AIChatUI(container,options){var lang;this.rootElement=null,this.messageContainer=null,this.inputElement=null,this.currentView="welcome",this.loadingElement=null,this.isDragging=false,this.dragStartX=0,this.dragStartY=0,this.containerStartX=0,this.containerStartY=0,this.chatSuggestedData=null,this.welcomeExamplesContainer=null,this.quickActionsContainer=null,this.fullscreenChangeHandler=null,this.originalParent=null,this._activePopover=null,this._quickActionsScrollUpdate=null,this._quickActionsResizeObserver=null,this._currentPlayingCard=null,this._currentRelevanceLevel=1,this.container=function(container){if("string"==typeof container){var element=document.getElementById(container);if(!element)throw new Error("[AIChatUI] 找不到容器: "+container);return element}return container}(container),this.options=options,this.locale=(void 0===(lang=options.language)&&(lang="zh"),locales[lang]||locales.zh),this.createUI(),this.setupFullscreenListener();}var _proto=AIChatUI.prototype;return _proto.createUI=function(){this.rootElement=document.createElement("div");var rootClasses=["aichat-root"];this.options.isMobile&&rootClasses.push("aichat-mobile-popup"),this.options.embed&&rootClasses.push("aichat-embed"),this.rootElement.className=rootClasses.join(" ");var mainContainer=document.createElement("div");mainContainer.className="aichat-container "+(this.options.isMobile?"aichat-mobile":"aichat-desktop");var chatbgSvg='<svg id="'+(this.container.id||"aichat")+'-chatbg" viewBox="0 0 300 490" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="490" fill="none">\n    <defs>\n      <linearGradient id="paint_linear_0" x1="222.096954" x2="218.085587" y1="909.999207" y2="-0.00048828125" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(226,244,255)" offset="0.009" stop-opacity="1" />\n        <stop stop-color="rgb(205,228,255)" offset="0.330" stop-opacity="1" />\n        <stop stop-color="rgb(187,225,255)" offset="0.891" stop-opacity="1" />\n      </linearGradient>\n    </defs>\n    <rect width="300" height="490" fill="url(#paint_linear_0)" />\n  </svg>',encodedSvg=encodeURIComponent(chatbgSvg);if(mainContainer.style.backgroundImage='url("data:image/svg+xml,'+encodedSvg+'")',mainContainer.style.backgroundSize="cover",mainContainer.style.backgroundPosition="center",!this.options.isMobile&&!this.options.embed){var dragHandle=document.createElement("div");dragHandle.className="aichat-drag-handle",dragHandle.addEventListener("mousedown",this.handleDragStart.bind(this)),mainContainer.appendChild(dragHandle);}var welcomeView=this.createWelcomeView();if(mainContainer.appendChild(welcomeView),this.rootElement.appendChild(mainContainer),this.options.embed)return "static"===window.getComputedStyle(this.container).position&&(this.container.style.position="relative"),void this.container.appendChild(this.rootElement);var fullscreenElement=document.fullscreenElement;fullscreenElement?(fullscreenElement.appendChild(this.rootElement),this.originalParent=document.body):document.body.appendChild(this.rootElement),this.updatePosition();},_proto.setupFullscreenListener=function(){var _this=this;this.options.embed||(this.fullscreenChangeHandler=function(){var fullscreenElement=document.fullscreenElement;fullscreenElement&&_this.rootElement?_this.rootElement.parentElement!==fullscreenElement&&(_this.originalParent=_this.rootElement.parentElement,fullscreenElement.appendChild(_this.rootElement),_this.rootElement.style.position="absolute",_this.rootElement.style.zIndex="9999",_this.adjustPositionForFullscreen()):_this.rootElement&&_this.originalParent&&_this.rootElement.parentElement!==_this.originalParent&&(_this.originalParent.appendChild(_this.rootElement),_this.originalParent=null,_this.updatePosition());},document.addEventListener("fullscreenchange",this.fullscreenChangeHandler),document.addEventListener("webkitfullscreenchange",this.fullscreenChangeHandler),document.addEventListener("mozfullscreenchange",this.fullscreenChangeHandler),document.addEventListener("MSFullscreenChange",this.fullscreenChangeHandler));},_proto.adjustPositionForFullscreen=function(){if(this.rootElement){var mainContainer=this.rootElement.querySelector(".aichat-container");if(mainContainer){var fullscreenElement=document.fullscreenElement;if(fullscreenElement){var fullscreenRect=fullscreenElement.getBoundingClientRect(),containerWidth=mainContainer.offsetWidth,containerHeight=mainContainer.offsetHeight;if(this.options.isMobile){var left=(fullscreenRect.width-containerWidth)/2,top=(fullscreenRect.height-containerHeight)/2;this.rootElement.style.left=left+"px",this.rootElement.style.top=top+"px";}else {var left1=fullscreenRect.width-containerWidth-30,top1=fullscreenRect.height-containerHeight-100;left1<20&&(left1=20),top1<20&&(top1=20);var maxLeft=fullscreenRect.width-containerWidth-20;left1>maxLeft&&(left1=maxLeft);var maxTop=fullscreenRect.height-containerHeight-20;top1>maxTop&&(top1=maxTop),this.rootElement.style.left=left1+"px",this.rootElement.style.top=top1+"px";}this.rootElement.style.right="auto",this.rootElement.style.bottom="auto";}}}},_proto.updatePosition=function(){if(!this.options.embed&&this.rootElement){var mainContainer=this.rootElement.querySelector(".aichat-container");if(mainContainer){if(document.fullscreenElement)return this.rootElement.style.position="absolute",this.rootElement.style.zIndex="9999",void this.adjustPositionForFullscreen();if(this.options.isMobile){var mobileExtendElement=document.querySelector(".ezplayer-mobile-extend");if(mobileExtendElement){var containerRect=this.container.getBoundingClientRect(),extendRect=mobileExtendElement.getBoundingClientRect(),left=Math.round(containerRect.left),top=Math.round(containerRect.bottom),containerWidth=Math.round(extendRect.width),viewportHeight=window.innerHeight||document.documentElement.clientHeight,containerHeight=Math.max(200,Math.round(viewportHeight-top));this.rootElement.style.setProperty("position","fixed","important"),this.rootElement.style.setProperty("left",left+"px","important"),this.rootElement.style.setProperty("top",top+"px","important"),this.rootElement.style.setProperty("right","auto","important"),this.rootElement.style.setProperty("bottom","auto","important"),this.rootElement.style.setProperty("margin","0","important"),this.rootElement.style.setProperty("padding","0","important"),this.rootElement.style.setProperty("transform","none","important"),this.rootElement.style.setProperty("transition","none","important"),mainContainer.style.setProperty("width",containerWidth+"px","important"),mainContainer.style.setProperty("height",containerHeight+"px","important"),mainContainer.style.setProperty("position","relative","important"),mainContainer.style.setProperty("left","0","important"),mainContainer.style.setProperty("top","0","important"),mainContainer.style.setProperty("right","auto","important"),mainContainer.style.setProperty("bottom","auto","important"),mainContainer.style.setProperty("margin","0","important"),mainContainer.style.setProperty("padding","0","important"),mainContainer.style.setProperty("transform","none","important"),mainContainer.style.setProperty("animation","none","important");}else {var containerRect1=this.container.getBoundingClientRect(),left1=Math.round(containerRect1.left),top1=Math.round(containerRect1.bottom),containerWidth1=Math.round(containerRect1.width),containerHeight1=Math.round(containerRect1.height);this.rootElement.style.setProperty("position","fixed","important"),this.rootElement.style.setProperty("left",left1+"px","important"),this.rootElement.style.setProperty("top",top1+"px","important"),this.rootElement.style.setProperty("right","auto","important"),this.rootElement.style.setProperty("bottom","auto","important"),this.rootElement.style.setProperty("margin","0","important"),this.rootElement.style.setProperty("padding","0","important"),this.rootElement.style.setProperty("transform","none","important"),this.rootElement.style.setProperty("transition","none","important"),mainContainer.style.setProperty("width",containerWidth1+"px","important"),mainContainer.style.setProperty("height",containerHeight1+"px","important"),mainContainer.style.setProperty("position","relative","important"),mainContainer.style.setProperty("left","0","important"),mainContainer.style.setProperty("top","0","important"),mainContainer.style.setProperty("right","auto","important"),mainContainer.style.setProperty("bottom","auto","important"),mainContainer.style.setProperty("margin","0","important"),mainContainer.style.setProperty("padding","0","important"),mainContainer.style.setProperty("transform","none","important"),mainContainer.style.setProperty("animation","none","important");}}else {var containerRect2=this.container.getBoundingClientRect(),left2=containerRect2.right+32,top2=containerRect2.top+122,containerWidth2=mainContainer.offsetWidth,containerHeight2=mainContainer.offsetHeight,maxLeft=window.innerWidth-containerWidth2-20;left2>maxLeft&&(left2=maxLeft),left2<20&&(left2=20);var maxTop=window.innerHeight-containerHeight2-20;top2>maxTop&&(top2=maxTop),top2<20&&(top2=20),this.rootElement.style.position="fixed",this.rootElement.style.left=left2+"px",this.rootElement.style.top=top2+"px",this.rootElement.style.right="auto",this.rootElement.style.bottom="auto",mainContainer.style.position="relative",mainContainer.style.left="0",mainContainer.style.top="0",mainContainer.style.right="auto",mainContainer.style.bottom="auto";}}}},_proto.handleDragStart=function(e){if(!this.options.isMobile&&!this.options.embed){if(e.preventDefault(),this.isDragging=true,this.dragStartX=e.clientX,this.dragStartY=e.clientY,this.rootElement){var rect=this.rootElement.getBoundingClientRect();this.containerStartX=rect.left,this.containerStartY=rect.top;}document.addEventListener("mousemove",this.handleDragMove.bind(this)),document.addEventListener("mouseup",this.handleDragEnd.bind(this));}},_proto.handleDragMove=function(e){if(this.isDragging&&this.rootElement){var deltaX=e.clientX-this.dragStartX,deltaY=e.clientY-this.dragStartY,newX=this.containerStartX+deltaX,newY=this.containerStartY+deltaY,maxX=window.innerWidth-this.rootElement.offsetWidth,maxY=window.innerHeight-this.rootElement.offsetHeight;this.rootElement.style.left=Math.max(0,Math.min(newX,maxX))+"px",this.rootElement.style.top=Math.max(0,Math.min(newY,maxY))+"px";}},_proto.handleDragEnd=function(){this.isDragging=false,document.removeEventListener("mousemove",this.handleDragMove.bind(this)),document.removeEventListener("mouseup",this.handleDragEnd.bind(this));},_proto.createWelcomeView=function(){var _this=this,view=document.createElement("div");view.className="aichat-view aichat-welcome-view",view.dataset.view="welcome";var closeBtn=document.createElement("button");closeBtn.className="aichat-close-btn",closeBtn.innerHTML="×",closeBtn.onclick=function(){return _this.options.onClose()},view.appendChild(closeBtn);var header=document.createElement("div");header.className="aichat-header";var iconWrapper=document.createElement("div");if(iconWrapper.className="aichat-ai-icon",iconWrapper.innerHTML='<img src="'+(this.container.id,'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAMAAADlRUG7AAACkVBMVEUAAACUlP+cnP/+/4j9/3vi6vygo//+/I78/4///4ieof/d9Pf++4ykpf+io/+hp/7m+Pajq////4iio/+kpP/+/4entP///4jB6+L/+JSlqf/52JVkubn9/4rh9OievP/J2v/F6u1fsspdrdWlxf39+ozU5/uozOzG6tHG2/nR79nK2v372qDU7eL66Kqy0/B5vcu96b/93qD3yX+GzK3L68rO7NzK2//525yqu/++1vqMsP3A59HM7N+10PrS7ub63KGNsv+Ut//n9/fO7tqNvuWb5pff8PWlxfvK2v/L7NSqyP3M7N+lwv+VuP/+/4zp9u6v0P/73bG53t2Y36Oiw/ulw/+V1MHJ69SBr/rD3fzc8+2RtP+80f+c2rH4z4b72p/50ImPs/97xL/73J6h4qyJ1Kma4qLy/fp8xsup5LiW4ZB8xbbO5PTF1/+v1976zo7v9/za5vyj3r385bSDysmOsf+HwtaUtv/44sK44tqAvOBqv7z94ah9zbG04NWC0p35475znv9xnP9wm/+Jrf91n/+buf93oP+Lrv+Or/+Gqv9tmf+P4Yahvf9/pf+T5IiH3IiK3oV8pP94y6iQsf+DqP95ov+VtP+Rs//40Ye6zv9vud2D14uWt/9yyLLA0v+lv/9su9S1yf+BzJ2X5ouuxv5swMt6zZ+D1ZGpwv9tw8VvxryT1qN+0Zp/0pR3xp9+136L0Z/725l5tfN1te5ztuluwaZqxpChxfaf3amZ2aeUvfOg6ZRpqvGUzdaz4rem3q5rva751Y5zzoT4zYJwvrmEtudur+aFveGj09xruMVZtb1hwKGF3H+aw+t5suSKxdx2vdXE6cSItfVgp+lau6yr5aqb0eY1kt52zY9RKeQFAAAAgnRSTlMABAgHBQUQDgsTDAkoLCQUETUYGR0dRy8hIj38/jcr7/wW/vxsQDv+0IZ8a2pHNv7+/v39/OG1rpJXVPzu59zLvrKZeVj94tfUx6SVkH18SzIe+vjNwKqCbmoo9vLx6ufc083GsK+ehFtTUP379+zdoZmTbFU76ePd2bKopHhqQOGqVllh7AAAC4pJREFUaN7slutrUmEcxx/XzOW8ZN4d1gYVtlgg1Na6UTGi1j1WregC0YoKuhf1opt6POcoHm80N8fGhk7awJb2JhRByd7uzV4M+mv6Pc85R4+bgW7Qqz7s7fj4/f2+z0/Rf1YjI6B/DGhbCP9aLZO3KDcCSlCjfwh4N2r1BoNeC+r1mZtbmAy8Bo1ardHoN7bI15cAI29U3aLUGtQ6m02nxmbZeoqiFBYmazCwXqOzmUwmndqwHjFotXp94wsDsUFtM+3e1W9Ta7TKNYvBq9dg9GBGdWklrBA/f9Zv061DTAan1un+vrDWDQKt1f9Q60z9/Sab2rAuMW6KyVZ/YZB2Q1tbm0KhaGsT1DIol0ZtA3T8Z5Wbzp47dw2jq9/xdkAO1BGbdtdvCvEqNhGwulU6JLUGArfIuvo6O1PRaDAYjXrv7Fytld8/gRkaGhp50b5KfOAvYuLdssdoNG7ZAmpiluFaGDQagx57249NpbggwzBehnF7U33X0QruFwqFTGZxMZPJLDsurNyx+Cjreo1Pj1pVVmONWQvgdyDrpygqxmAx4OImOne11wY+EZoNYQKBwCOns7u9+prIGSJzqyMGr1V1N35UZVZZsblV/I5QKsnLV96h2GDM6+XFbjox3dlXs8yuR7OFWZ5QYcnp7N0smsnhxXOrH3iLUWV++qvj7rsdYFaIaxZAaDvF+qNEyosnpqc7axb9MFQokMggXl4q5orDFTEMjp9bPfEm8Nr3x4HbZpVxkwLEUrSvSeCKeAzE07trVhwogJIQKC4tL5euSm6mODe0etIgtu95G/8Vj++3m0lkJOUcBI4xXpfL6xIST0xM70ISRgKFkCh2Oku50kPpuZa3yFdrQUwmbd9/6Xv8Z4d9B4g31Yov3mCpIOMFsTjqFIifS9/wCUgcChDvI5h0rmRBUrC1vthqtr98+7Yj3qHaYVaBuGbWx1kIDFoCFn+eSUxM96EqljCIA4FQAChg8S3UAMKod5w//+lnPbHuIEtFGZcIJPdzID4l7VYkBIEJkeWlUj430piYlAvE5492qOyrRn0MmgULrppdUZz4sbRbi7MBUVx05vK5q42K8azBbN9vtpP3JAlsIs1yScXMPBZ3oQpDIA5E+D9nMZ/PPUSNAO8YIoMZsK98TvI7eNBQZ2wUmcftul7tVngxBErCo6VSOp+zNCQWL4jZbjeDFwIrNgP82dvOsqNk0MxoVDRDrSFy9YK8Ci+ClyftzKXzuFsND9toVQFW657hQcc+Hsdg9/AbsVmMn4tCpYl4DM/6ABJ5vxiJCOJwqZhP50caFysUoAb2DB52dA/0bLVYLBd6Boa7n1QCu4I+eixIPoOHhnZJTte9TCQcCYexN1wspdP5q6hhs/CFvHVf7wXpW7r4mqX4J8x4KYqm6Rg/api15HR9JGKeYj6bzj9EzZghtWKwV7EBvNLbASH5wH6K4+goEXN4yX2Vbk1mwhWK6Wz6FhS+GTXg6NnQKr0dcCwZPjBDUVgcFBLDkisX5AH8AhC0k+lSFsSoKVoBRw9oqxyDwF6X2+VmvH6KYjmO48U+eiaVOFI5H/CzIzzJk8uDeAQ1zWA3kmA6yPoZ8ELgKAT2VcRBmptP3Kx0q5yZFCllQfyieXHPIel68O2AwG43GbTvM4hHidg7w80kbl4UTswXEM/x3rlSNplNf0DN0ztYnXW/jx2FwJA4NspSrO/GNm7Gz1+QFM2lEkKtLb/LmTmRfDKZhW41j+XQcKWscDti4IXAMRx4/PhJbp7CWpcnQcOWnxw6sxWfj3K5PDe3gLUL6SyIh+QIrWXYA4jn7Gd2lHjhWkKzPt+4eJmb9/HieRqKvX3rmX29PfJ75fLvuQWedDKZ3HsPrYkBwdy1zUfF3B6P24ObxfrGz6Ir3Mw4L6bpKZrbjtDmbofjY7m88FUqfoHWah7Gszo9Dk8JxB640iwMelsXFo/hx+X2jNNTU/RpspCBbz/KXwWS2eSX5N5XaI38acfcfpqG4jh+ElNv81I1MVMWpps6EXQEjCIIQycBFY1K0CgaQXzAxHu8xUuMW7tu7bI9jHbdMMWpmUZ9IJnIlixb4iL3BSFo1L/G32nL3HQPLEF90M8TMLJPv+f8fuf8toe7D2jQKQ9LO0FBQWCoLF48BM/i8Ujy4lOsRxKZVuVq+haNZsTP+0Ccr7a2zcpcvHlz8XEIbFMDQ2WJehKLGckhi+mQFGCalKspGo0+f6nwvK+vb3u+2npQMTszeXe3meWc8g77vXihmUO43DwS47DjzN4QE5D0CHMfxN1Z4ny1VVYRKcvnKatfhHLR1I2aaRsFOPy0y8Uzeg0eCpgAiDFOz4yY6IxGX3ar9AF5autGRUWkKp+4KlK/AOVQHZImTAyYlcAiVLAqdtplPAwvMvjoWj4AgbPE3du1KBei7BiIz+cT1xdFzi8hiOzAIu2dbjDRlA0CsyJTp5GPMpFVxRSIA8xqfDWl01nigYHu7eRP2vaKoqJIJHL+110m2lMRoH0jmqH0FSs4Kd/QRIyDw5JnXpUql0YAxBQWuxksxstwIp1O98p093YPgLgzp7bWtEPaYCqVAnnVvJ8qvSMIwEuZR1p/RqK9uKK9Q6Ywy4ohCIxZy9OMH+e1u0UQS4dxbaXTA70qA8DFK1tz3vzYsWNFQYWOlbmVFfyASdWvQTOUyIHd2ByfMIc9z0rVuYAFMYWb2+1ieB6LF+s+p3vf/BC/v3i3dosmuzUfYXFlsKi9bAHKFXdUAh/O/vjzKQjss7vdlNvhpdm46VKjum1LWVpSxRwW70VIq/v8+Y1K73vgovaIZQeZ08NFwQ+V9TfQrxDzykC8MPP7TiUwmH2cyyWGzC2WLjnEMpYTfYrYC2KxCWoLxK9V8SB4By8SiNxhKc5OlgpWdkCsvFRVdmTWZ1MP3mE3ALcStPCz/aeaW2q3QIpVNVhMYbGf4eH4JtD98XHdawVF3ImTNNceyeri1IezsI35Ia5ezfy4HwI73BgvB630Ck/u60taapu1y2u4gCKmHBKIJQ3qxGKVQZ1ucFAZqbfUbvpR2MGzS9AsqH4iZgJDK3l69hMIIEuvtOzwcKyXkrGLvAvE8w3j4y9UXuuw+AJSzZnV1lTNyquBwJwcmMKBmfC6rTOvVLeazDHOrph5Fm6sUzcNhvGpGTMWl2uRQrOFRAVR2gOBKSyGQcsVCGV/ANfcqYlPxGocFO4nluYDu04aDIappzIvxnS6sbHbmf+1NBfkJS+HXLSDkgPTEPhZ9tdKxDnOVTMdj8UEyi1PYYfuGbPE42Nj5Z0oU6Ow2AWwgeGhh3Ekp4Bb6cnOnAGf43x2YRpixySag/HPaDQ+ffxUwWAYKy8/kTWwWgsRHxYEn4PC+DhaDpwrFnx2aGQa1KZYLLAHxI9lwG7E4gsog9VSiHjFLdpnA63NB5NlAAfOI8bzUCBmMplNk49BrJq/GsrLobaIXQdL5EW+3ogK4eiG1tO0IPBCnsBoL8f5bSAG/H6BMY0mk8kvk4rY+NU4NXUbHo4OPzkDrV/caEUFsr76YJOeEXkxvO46yicGMwz5fo5PDI9MJpOjo1/Abvz6eGrqHlrtdL3qWVdHdjXifioc8uGGg61NJZqfxbQTz7eAw2/nXIlPn4bfvZPlSfwALXf3HedoJhSS2tqurUdzx2FFjM02v5vjQNz/DoPtk8nRlra2trDo83prrFo0lxzVM8qXbWAX3D5/IvGpH8Dy4eGPH0catKRWz3ICfRzNMWtbYfNFlhacftbn9CYSibf9Mlg8NHKbgIOjSa8/TqI5R1u683JPSOToAM9OvwWxwrvhjyC+hwBCS6LfA7nVeq3x0rqecCgWj8ensbc/AYGHGjag3w9xpMtq3VRSZ1bk/R+HQLwa/TGIYiuEN080jIw0NDSR6E9CkMVd1yyNl8x11egvQB7pKkb/+c9//hG+A8ZmEteXxLhAAAAAAElFTkSuQmCC" alt="AI Cloud Icon"/>'),this.options.isAICloudEnabled){header.classList.add("aichat-header-enabled");var topRow=document.createElement("div");topRow.className="aichat-header-top";var topBgSvg='<svg id="'+(this.container.id||"aichat")+'-header-top-bg" width="268" height="76" viewBox="0 0 268 76" fill="none" xmlns="http://www.w3.org/2000/svg">\n    <defs>\n      <linearGradient id="topGradient" x1="0" y1="0" x2="268" y2="76" gradientUnits="userSpaceOnUse">\n        <stop offset="0" stop-color="#E9F4FF" stop-opacity="0.7"/>\n        <stop offset="0.5" stop-color="#D6E9FF" stop-opacity="0.5"/>\n        <stop offset="1" stop-color="#C3DEFF" stop-opacity="0.3"/>\n      </linearGradient>\n    </defs>\n    <rect width="268" height="76" fill="url(#topGradient)"/>\n  </svg>',encodedTopBg=encodeURIComponent(topBgSvg);topRow.style.backgroundImage='url("data:image/svg+xml,'+encodedTopBg+'")',topRow.style.backgroundSize="cover",topRow.style.backgroundPosition="center";var bottomRow=document.createElement("div");bottomRow.className="aichat-header-bottom",bottomRow.style.backgroundColor="rgba(255, 255, 255, 0.3)",bottomRow.innerHTML='\n        <p class="aichat-description">'+this.locale.welcome.description+"</p>\n      ";var textWrapper=document.createElement("div");textWrapper.className="aichat-header-text";var headerHTML='<h1 class="aichat-title">'+this.locale.welcome.title+"</h1>";this.locale.welcome.subtitle&&(headerHTML+='<h2 class="aichat-subtitle">'+this.locale.welcome.subtitle+"</h2>"),textWrapper.innerHTML=headerHTML,topRow.appendChild(iconWrapper),topRow.appendChild(textWrapper),header.appendChild(topRow),header.appendChild(bottomRow);}else {var leftSide=document.createElement("div");leftSide.className="aichat-header-left",leftSide.appendChild(iconWrapper);var rightSide=document.createElement("div");rightSide.className="aichat-header-right";var titleElement=document.createElement("h1");titleElement.className="aichat-title",titleElement.textContent=this.locale.welcome.disabledTitle;var descElement=document.createElement("p");descElement.className="aichat-description",descElement.textContent=this.locale.welcome.disabledDescription,rightSide.appendChild(titleElement),rightSide.appendChild(descElement),header.appendChild(leftSide),header.appendChild(rightSide);}if(this.options.isAICloudEnabled){view.classList.add("aichat-welcome-enabled");var body1=document.createElement("div");body1.className="aichat-body",body1.appendChild(header),this.locale.welcome.exampleQueries&&this.locale.welcome.exampleQueries.length>0&&(this.welcomeExamplesContainer=document.createElement("div"),this.welcomeExamplesContainer.className="aichat-examples aichat-examples-enabled",this.locale.welcome.exampleQueries.forEach(function(query){var exampleBtn=document.createElement("button");exampleBtn.className="aichat-example-btn",exampleBtn.innerHTML='<span class="aichat-example-icon">'+getExampleIconSvg(_this.container.id||"aichat")+"</span>"+query,exampleBtn.onclick=function(){_this.handleSendMessage(query);},_this.welcomeExamplesContainer.appendChild(exampleBtn);}),body1.appendChild(this.welcomeExamplesContainer)),view.appendChild(body1);var footer=this.createFooter();view.appendChild(footer);}else {var body=document.createElement("div");body.className="aichat-body",body.appendChild(header);var disabledContent=document.createElement("div");if(disabledContent.className="aichat-disabled-content",disabledContent.appendChild(this._renderFeatureTable()),this.options.onUpgradeService){var upgradeBtn=document.createElement("button");upgradeBtn.className="aichat-upgrade-btn",upgradeBtn.textContent=this.locale.buttons.upgrade,upgradeBtn.onclick=function(){return _this.options.onUpgradeService()},disabledContent.appendChild(upgradeBtn);}else {var upgradeHint=document.createElement("p");upgradeHint.className="aichat-upgrade-hint",upgradeHint.textContent=this.locale.buttons.upgradeHint,disabledContent.appendChild(upgradeHint);}body.appendChild(disabledContent),view.appendChild(body);}return view},_proto.createChatView=function(){var _this=this,view=document.createElement("div");view.className="aichat-view aichat-chat-view",view.dataset.view="chat";var closeBtn=document.createElement("button");closeBtn.className="aichat-close-btn",closeBtn.innerHTML="×",closeBtn.onclick=function(){return _this.options.onClose()},view.appendChild(closeBtn),this.messageContainer=document.createElement("div"),this.messageContainer.className="aichat-messages",view.appendChild(this.messageContainer);var footer=this.createFooter();return view.appendChild(footer),view},_proto.createFooter=function(){var _this=this,footer=document.createElement("div");footer.className="aichat-footer",this.quickActionsContainer=document.createElement("div"),this.quickActionsContainer.className="aichat-quick-actions",[{sequenceNo:1,actionType:"search",actionName:this.locale.quickActions.search.label,messageContent:this.locale.quickActions.search.message,children:null},{sequenceNo:2,actionType:"summary",actionName:this.locale.quickActions.summary.label,messageContent:this.locale.quickActions.summary.message,children:null},{sequenceNo:3,actionType:"highlights",actionName:this.locale.quickActions.highlights.label,messageContent:this.locale.quickActions.highlights.message,children:null}].forEach(function(item){var btn=_this._createQuickActionButton(item);_this.quickActionsContainer.appendChild(btn);});var relevanceBtn=this._createQuickActionButton(this._buildBuiltinRelevanceAction());this.quickActionsContainer.appendChild(relevanceBtn),this._setupQuickActionsScroll(),footer.appendChild(this.quickActionsContainer);var inputGroup=document.createElement("div");inputGroup.className="aichat-input-group",this.inputElement=document.createElement("input"),this.inputElement.type="text",this.inputElement.className="aichat-input",this.inputElement.placeholder=this.locale.input.placeholder,this.inputElement.addEventListener("keypress",function(e){"Enter"===e.key&&_this.inputElement.value.trim()&&_this.handleSendMessage(_this.inputElement.value.trim());});var sendBtn=document.createElement("button");sendBtn.className="aichat-send-btn",sendBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">\n    <circle cx="12" cy="12" r="11" fill="#648FFC"/>\n    <path d="M12.5303 6.21967L16.2803 9.96967C16.5732 10.2626 16.5732 10.7374 16.2803 11.0303C15.9874 11.3232 15.5126 11.3232 15.2197 11.0303L12.75 8.56066L12.75 17.25C12.75 17.6642 12.4142 18 12 18C11.5858 18 11.25 17.6642 11.25 17.25L11.25 8.56066L8.78033 11.0303C8.48744 11.3232 8.01256 11.3232 7.71967 11.0303C7.42678 10.7374 7.42678 10.2626 7.71967 9.96967L11.4697 6.21967C11.7626 5.92678 12.2374 5.92678 12.5303 6.21967Z" fill="#FFFFFF" fill-rule="evenodd"/>\n  </svg>',sendBtn.onclick=function(){_this.inputElement.value.trim()&&_this.handleSendMessage(_this.inputElement.value.trim());},inputGroup.appendChild(this.inputElement),inputGroup.appendChild(sendBtn),footer.appendChild(inputGroup);var disclaimer=document.createElement("div");return disclaimer.className="aichat-disclaimer",disclaimer.textContent=this.locale.disclaimer,footer.appendChild(disclaimer),footer},_proto._createQuickActionButton=function(item){var _this=this,btn=document.createElement("button");btn.className="aichat-quick-btn",btn.title=item.actionName,btn.type="button",btn.dataset.actionType=item.actionType;var hasChildren=Array.isArray(item.children)&&item.children.length>0,label=document.createElement("span");if(label.className="aichat-quick-btn__label",label.textContent=item.actionName,btn.appendChild(label),hasChildren){btn.classList.add("aichat-quick-btn--has-children"),btn.dataset.hasChildren="true",btn.setAttribute("aria-haspopup","menu"),btn.setAttribute("aria-expanded","false");var caret=document.createElement("span");caret.className="aichat-quick-btn__caret",caret.innerHTML='<svg id="'+(this.container.id||"aichat")+'-caret-down" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none">\n    <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />\n  </svg>',caret.setAttribute("aria-hidden","true"),btn.appendChild(caret),btn.addEventListener("click",function(e){e.stopPropagation(),_this._activePopover&&_this._activePopover.anchor===btn?_this._closeActionPopover():_this._openActionPopover(btn,item.children,function(child){_this._handleActionLeafClick(child);},{activeLevel:"builtinRelevance"===item.actionType?_this._currentRelevanceLevel:void 0});}),btn.addEventListener("keydown",function(e){if("Enter"===e.key||" "===e.key||"ArrowDown"===e.key||"ArrowUp"===e.key){if(e.preventDefault(),_this._activePopover&&_this._activePopover.anchor===btn)return void _this._closeActionPopover();_this._openActionPopover(btn,item.children,function(child){return _this._handleActionLeafClick(child)},{focusFirst:true,activeLevel:"builtinRelevance"===item.actionType?_this._currentRelevanceLevel:void 0});}});}else btn.addEventListener("click",function(){_this._closeActionPopover(),_this._handleActionLeafClick(item);});return btn},_proto._handleActionLeafClick=function(item){if("builtinRelevance"===item.actionType&&item.payload&&this.quickActionsContainer){var level=item.payload.level,label=item.payload.label,parent=this.quickActionsContainer.querySelector('.aichat-quick-btn[data-action-type="builtinRelevance"]');if(parent&&"number"==typeof level){var _this_locale_quickActions_relevance,newLabel=((null==(_this_locale_quickActions_relevance=this.locale.quickActions.relevance)?void 0:_this_locale_quickActions_relevance.labelTpl)||"相关度 {L}").replace("{L}",label||String(level)),labelEl=parent.querySelector(".aichat-quick-btn__label");labelEl&&(labelEl.textContent=newLabel),parent.title=newLabel;}"number"==typeof level&&(this._currentRelevanceLevel=level,this.options.onRelevanceLevelChange(level));}else this.options.onQuickAction(item.actionType,item.messageContent),this.scrollToBottom();},_proto._buildBuiltinRelevanceAction=function(){var r=this.locale.quickActions.relevance||{},options=Array.isArray(r.options)?r.options:[{label:"低",level:1},{label:"中",level:2},{label:"高",level:3}],labelTpl=r.labelTpl||"相关度 {L}",defaultOption=options.find(function(o){return 1===o.level})||options[options.length-1];return {sequenceNo:9999,actionType:"builtinRelevance",actionName:labelTpl.replace("{L}",defaultOption.label),messageContent:"",children:options.map(function(o,i){return {sequenceNo:i+1,actionType:"builtinRelevance",actionName:o.label,messageContent:"",children:null,payload:{level:o.level,label:o.label}}})}},_proto._renderFeatureTable=function(){var f=this.locale.features||{},items=Array.isArray(f.items)?f.items:[],table=document.createElement("div");table.className="aichat-feature-table";var highlight=document.createElement("span");highlight.className="aichat-feature-table__highlight",table.appendChild(highlight);var head=document.createElement("div");head.className="aichat-feature-table__row aichat-feature-table__row--head",head.innerHTML='<span class="aichat-col aichat-col-name">'+(f.title||"")+'</span><span class="aichat-col aichat-col-basic">'+(f.basicLabel||"")+'</span><span class="aichat-col aichat-col-ai">'+(f.aiLabel||"")+"</span>",table.appendChild(head);var checkSvg='<svg viewBox="0 0 20 20" width="20" height="20" fill="none" focusable="false" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',crossSvg='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" focusable="false" aria-hidden="true"><path d="M5 5l10 10M15 5l-10 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';return items.forEach(function(it,idx){var row=document.createElement("div");row.className="aichat-feature-table__row",idx%2==0&&row.classList.add("aichat-feature-table__row--alt"),idx%2==1&&row.classList.add("aichat-feature-table__row--white");var name=document.createElement("span");name.className="aichat-col aichat-col-name";var nameLabel=document.createElement("span");if(nameLabel.className="aichat-col-name__label",nameLabel.textContent=it.name||"",name.appendChild(nameLabel),it.tag){var tag=document.createElement("span");tag.className="aichat-col-name__tag",tag.textContent=it.tag,name.appendChild(tag);}var basic=document.createElement("span");basic.className="aichat-col aichat-col-basic",basic.innerHTML=it.basic?checkSvg:crossSvg,basic.classList.add(it.basic?"aichat-is-yes":"aichat-is-no");var ai=document.createElement("span");ai.className="aichat-col aichat-col-ai",ai.innerHTML=it.ai?checkSvg:crossSvg,ai.classList.add(it.ai?"aichat-is-yes":"aichat-is-no"),row.appendChild(name),row.appendChild(basic),row.appendChild(ai),table.appendChild(row);}),table},_proto._openActionPopover=function(anchor,items,onSelect,opts){var _this=this;if(void 0===opts&&(opts={}),this._closeActionPopover(),this.rootElement&&this.quickActionsContainer&&items.length){var popover=document.createElement("div");popover.className="aichat-quickaction-popover",popover.setAttribute("role","menu");var list=document.createElement("ul");list.className="aichat-quickaction-popover__list",items.forEach(function(child,idx){var _child_payload,li=document.createElement("li");li.className="aichat-quickaction-popover__item",li.setAttribute("role","menuitem"),li.tabIndex=-1,li.style.padding="0 12px",null!=opts.activeLevel&&(null==(_child_payload=child.payload)?void 0:_child_payload.level)===opts.activeLevel&&(li.style.color="rgba(64, 122, 255, 1)",li.style.fontWeight="600"),li.textContent=child.actionName,li.title=child.actionName,li.dataset.index=String(idx),li.addEventListener("click",function(e){e.stopPropagation(),_this._closeActionPopover(),onSelect(child);}),li.addEventListener("keydown",function(e){var total=items.length;if("ArrowDown"===e.key){e.preventDefault();var next=list.querySelector('[data-index="'+(idx+1)%total+'"]');null==next||next.focus();}else if("ArrowUp"===e.key){e.preventDefault();var prev=list.querySelector('[data-index="'+(idx-1+total)%total+'"]');null==prev||prev.focus();}else "Enter"===e.key||" "===e.key?(e.preventDefault(),_this._closeActionPopover(),onSelect(child)):"Escape"===e.key?(e.preventDefault(),_this._closeActionPopover(),anchor.focus()):"Tab"===e.key&&_this._closeActionPopover();}),list.appendChild(li);}),popover.appendChild(list),this.rootElement.appendChild(popover),this._positionPopover(popover,anchor),anchor.setAttribute("aria-expanded","true"),anchor.dataset.open="true",this.quickActionsContainer.dataset.popoverOpen="true";var onDocClick=function(e){popover.contains(e.target)||anchor.contains(e.target)||_this._closeActionPopover();},onEsc=function(e){"Escape"===e.key&&(_this._closeActionPopover(),anchor.focus());},onScroll=function(){_this._closeActionPopover();},onResize=function(){_this._positionPopover(popover,anchor);};setTimeout(function(){return document.addEventListener("mousedown",onDocClick,true)},0),document.addEventListener("keydown",onEsc,true),this.quickActionsContainer.addEventListener("scroll",onScroll),window.addEventListener("resize",onResize);if(this._activePopover={popover:popover,anchor:anchor,cleanup:function(){var _this_quickActionsContainer;document.removeEventListener("mousedown",onDocClick,true),document.removeEventListener("keydown",onEsc,true),null==(_this_quickActionsContainer=_this.quickActionsContainer)||_this_quickActionsContainer.removeEventListener("scroll",onScroll),window.removeEventListener("resize",onResize);}},opts.focusFirst){var first=list.querySelector('[data-index="0"]');null==first||first.focus();}}},_proto._positionPopover=function(popover,anchor){popover.style.position="absolute",popover.style.visibility="hidden",popover.style.left="0px",popover.style.top="0px";var popRect=popover.getBoundingClientRect(),anchorRect=anchor.getBoundingClientRect(),rootRect=this.rootElement.getBoundingClientRect(),containerW=rootRect.width,containerH=rootRect.height,anchorTop=anchorRect.top-rootRect.top,anchorBottom=anchorRect.bottom-rootRect.top,anchorLeft=anchorRect.left-rootRect.left,anchorRight=anchorRect.right-rootRect.left,placement="top",top=anchorTop-popRect.height-6;top<4&&(placement="bottom",top=anchorBottom+6),top+popRect.height>containerH-4&&(top=Math.max(4,containerH-popRect.height-4));var left=anchorLeft;left+popRect.width>containerW-4&&(left=anchorRight-popRect.width),left<4&&(left=4),left+popRect.width>containerW-4&&(left=Math.max(4,containerW-popRect.width-4)),popover.dataset.placement=placement,popover.style.left=left+"px",popover.style.top=top+"px",popover.style.visibility="visible";},_proto._closeActionPopover=function(){if(this._activePopover){var _this__activePopover=this._activePopover,popover=_this__activePopover.popover,anchor=_this__activePopover.anchor;(0, _this__activePopover.cleanup)(),popover.remove(),anchor.setAttribute("aria-expanded","false"),delete anchor.dataset.open,this.quickActionsContainer&&delete this.quickActionsContainer.dataset.popoverOpen,this._activePopover=null;}},_proto._setupQuickActionsScroll=function(){var el=this.quickActionsContainer;if(el){this._quickActionsScrollUpdate&&(el.removeEventListener("scroll",this._quickActionsScrollUpdate),this._quickActionsScrollUpdate=null),this._quickActionsResizeObserver&&(this._quickActionsResizeObserver.disconnect(),this._quickActionsResizeObserver=null);var isDragging=false,startX=0,scrollLeftStart=0,update=function(){var canScrollLeft=el.scrollLeft>.5,canScrollRight=el.scrollLeft+el.clientWidth<el.scrollWidth-.5;el.toggleAttribute("data-can-scroll-left",canScrollLeft),el.toggleAttribute("data-can-scroll-right",canScrollRight),el.scrollWidth>el.clientWidth?isDragging||(el.style.cursor="grab"):el.style.cursor="";};el.addEventListener("wheel",function(e){el.scrollWidth<=el.clientWidth||Math.abs(e.deltaY)>Math.abs(e.deltaX)&&(e.preventDefault(),el.scrollLeft+=e.deltaY);},{passive:false});el.addEventListener("mousedown",function(e){0!==e.button||el.scrollWidth<=el.clientWidth||(isDragging=true,startX=e.pageX,scrollLeftStart=el.scrollLeft,el.style.cursor="grabbing",el.style.userSelect="none",e.preventDefault());}),document.addEventListener("mousemove",function(e){if(isDragging){var dx=e.pageX-startX;el.scrollLeft=scrollLeftStart-dx;}}),document.addEventListener("mouseup",function(){isDragging&&(isDragging=false,el.style.cursor="",el.style.userSelect="");}),el.addEventListener("scroll",update),this._quickActionsScrollUpdate=update,"undefined"!=typeof ResizeObserver&&(this._quickActionsResizeObserver=new ResizeObserver(function(){return update()}),this._quickActionsResizeObserver.observe(el)),requestAnimationFrame(update),setTimeout(update,100),setTimeout(update,500);}},_proto._handleVideoCardClick=function(video,event){var target=event.currentTarget,card=null==target?void 0:target.closest(".aichat-video-card");this._currentPlayingCard&&this._currentPlayingCard!==card&&VideoCard.clearPlaying(this._currentPlayingCard),card&&(VideoCard.markPlaying(card),this._currentPlayingCard=card),this.options.onVideoPlay(video);},_proto.handleSendMessage=function(message){this.inputElement&&(this.inputElement.value=""),this.options.onSendMessage(message),this.scrollToBottom();},_proto.scrollToBottom=function(){var _this_rootElement,body=null==(_this_rootElement=this.rootElement)?void 0:_this_rootElement.querySelector(".aichat-body");body&&setTimeout(function(){body.scrollTop=body.scrollHeight;},100);},_proto.show=function(){var _this=this;this.rootElement&&(requestAnimationFrame(function(){_this.updatePosition(),requestAnimationFrame(function(){_this.rootElement.classList.add("aichat-show");});}),window.addEventListener("resize",this.handleResize.bind(this)));},_proto.hide=function(){this.rootElement&&(this.rootElement.classList.remove("aichat-show"),window.removeEventListener("resize",this.handleResize.bind(this)));},_proto.handleResize=function(){this.options.embed||this.updatePosition();},_proto.addMessage=function(message){if(!this.messageContainer){var body=this.rootElement.querySelector(".aichat-body");body&&(this.messageContainer=document.createElement("div"),this.messageContainer.className="aichat-messages",body.appendChild(this.messageContainer));}if(this.messageContainer){var bubble=MessageBubble.create(message);this.messageContainer.appendChild(bubble);var body1=this.rootElement.querySelector(".aichat-body");body1&&setTimeout(function(){body1.scrollTop=body1.scrollHeight;},100);}},_proto.showSearchResult=function(videos,query){var _this=this;if(this.messageContainer){var resultContainer=document.createElement("div");resultContainer.className="aichat-search-result";var resultText=document.createElement("div");resultText.className="aichat-search-result-text",resultText.textContent=this.locale.searchResult.found.replace("{count}",videos.length.toString()),resultContainer.appendChild(resultText);var previewVideos=videos.slice(0,4),videoGrid=VideoCard.createGrid(previewVideos,function(video,e){_this._handleVideoCardClick(video,e);},2);if(resultContainer.appendChild(videoGrid),videos.length>4){var viewAllBtn=document.createElement("button");viewAllBtn.className="aichat-view-all-btn",viewAllBtn.textContent=this.locale.searchResult.viewAll+" >",viewAllBtn.onclick=function(){return _this.showVideoListView(videos,_this.locale.searchResult.found.replace("{count}",videos.length.toString()))},resultContainer.appendChild(viewAllBtn);}this.messageContainer.appendChild(resultContainer),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight,_this.scrollToBottom();},100);}},_proto.showVideoListView=function(videos,title){var _this=this,listView=document.createElement("div");listView.className="aichat-video-list-view";var header=document.createElement("div");header.className="aichat-video-list-header",header.innerHTML='\n      <button class="aichat-back-btn">'+('\n    <svg id="'+(this.container.id||"aichat")+'-icon-back" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.000000" height="16.000000" fill="none" customFrame="#000000">\n      <rect width="16.000000" height="16.000000" x="0.000000" y="0.000000" />\n      <path d="M10.0829 3.40375L10.7706 4.1298L6.68403 7.99899L10.7697 11.8486L10.0838 12.5764L5.229 8.00088L10.0829 3.40375Z" fill="rgb(89,89,89)" fill-rule="evenodd" />\n      <path d="M10.7706 4.1298L6.68403 7.99899L10.7697 11.8486L10.0838 12.5764L5.229 8.00088L10.0829 3.40375L10.7706 4.1298Z" fill-rule="evenodd" stroke="rgb(0,0,0)" stroke-opacity="0" stroke-width="1.000000" />\n    </svg>\n  </button>\n      <h2>')+title+'</h2>\n      <button class="aichat-video-list-close-btn">×</button>\n    ',header.querySelector(".aichat-back-btn").addEventListener("click",function(){listView.remove();}),header.querySelector(".aichat-video-list-close-btn").addEventListener("click",function(){_this.options.onClose();}),listView.appendChild(header);var videoGrid=VideoCard.createGrid(videos,function(video,e){_this._handleVideoCardClick(video,e);},2);videoGrid.classList.add("aichat-video-list-grid"),listView.appendChild(videoGrid),this.rootElement.querySelector(".aichat-container").appendChild(listView);},_proto.showSummary=function(summary){var _this=this,summaryView=document.createElement("div");summaryView.className="aichat-summary-view";var title=document.createElement("h2");title.className="aichat-summary-title",title.textContent=summary.title,summaryView.appendChild(title);var stats=document.createElement("div");if(stats.className="aichat-summary-statistics",stats.textContent=summary.content,summaryView.appendChild(stats),summary.highlights&&summary.highlights.length>0){var divider=document.createElement("hr");divider.className="aichat-summary-divider",summaryView.appendChild(divider);var highlightsTitle=document.createElement("h3");highlightsTitle.className="aichat-highlights-title",highlightsTitle.textContent=this.locale.summary.highlights,summaryView.appendChild(highlightsTitle),summary.highlights.forEach(function(highlight){var highlightItem=document.createElement("div");highlightItem.className="aichat-highlight-item";var highlightHeader=document.createElement("div");highlightHeader.className="aichat-highlight-header";var highlightTitle=document.createElement("div");if(highlightTitle.className="aichat-highlight-title",highlightTitle.textContent=highlight.title,highlightHeader.appendChild(highlightTitle),highlight.videoCount>2){var moreBtn=document.createElement("button");moreBtn.className="aichat-highlight-more-btn",moreBtn.textContent="共"+highlight.videoCount+"条 >",moreBtn.onclick=function(){return _this.showVideoListView(highlight.videos,highlight.title)},highlightHeader.appendChild(moreBtn);}highlightItem.appendChild(highlightHeader);var previewVideos=highlight.videos.slice(0,2),videoGrid=VideoCard.createGrid(previewVideos,function(video,e){_this._handleVideoCardClick(video,e);},2);highlightItem.appendChild(videoGrid),summaryView.appendChild(highlightItem);});}this.messageContainer&&(this.messageContainer.appendChild(summaryView),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight;},100));},_proto.showError=function(message){var _this=this,errorElement=document.createElement("div");errorElement.className="aichat-error",errorElement.textContent=message,this.messageContainer&&(this.messageContainer.appendChild(errorElement),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight;},100));},_proto.showLoading=function(){var _this=this;this.hideLoading(),this.loadingElement=document.createElement("div"),this.loadingElement.className="aichat-loading",this.loadingElement.innerHTML='\n      <div class="aichat-loading-dots">\n        <span></span>\n        <span></span>\n        <span></span>\n      </div>\n    ',this.messageContainer&&(this.messageContainer.appendChild(this.loadingElement),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight,_this.scrollToBottom();},100));},_proto.hideLoading=function(){this.loadingElement&&(this.loadingElement.remove(),this.loadingElement=null);},_proto.switchView=function(viewType){if(this.currentView!==viewType){var container=this.rootElement.querySelector(".aichat-container");if(container){var currentViewElement=container.querySelector('[data-view="'+this.currentView+'"]');currentViewElement&&(currentViewElement.style.display="none");var newViewElement=container.querySelector('[data-view="'+viewType+'"]');newViewElement||"chat"===viewType&&(newViewElement=this.createChatView(),container.appendChild(newViewElement)),newViewElement&&(newViewElement.style.display="flex"),this.currentView=viewType;}}},_proto.destroy=function(){this._closeActionPopover(),this._quickActionsResizeObserver&&(this._quickActionsResizeObserver.disconnect(),this._quickActionsResizeObserver=null),this._quickActionsScrollUpdate&&this.quickActionsContainer&&(this.quickActionsContainer.removeEventListener("scroll",this._quickActionsScrollUpdate),this._quickActionsScrollUpdate=null),this._currentPlayingCard&&(VideoCard.clearPlaying(this._currentPlayingCard),this._currentPlayingCard=null),this.fullscreenChangeHandler&&(document.removeEventListener("fullscreenchange",this.fullscreenChangeHandler),document.removeEventListener("webkitfullscreenchange",this.fullscreenChangeHandler),document.removeEventListener("mozfullscreenchange",this.fullscreenChangeHandler),document.removeEventListener("MSFullscreenChange",this.fullscreenChangeHandler),this.fullscreenChangeHandler=null),this.rootElement&&(this.rootElement.remove(),this.rootElement=null),this.messageContainer=null,this.inputElement=null,this.welcomeExamplesContainer=null,this.quickActionsContainer=null,this.originalParent=null;},_proto.updateChatSuggested=function(data){var _this=this;if(this.chatSuggestedData=data,this.welcomeExamplesContainer&&data.searchKeywordList&&data.searchKeywordList.length>0&&(this.welcomeExamplesContainer.innerHTML="",data.searchKeywordList.forEach(function(item){var exampleBtn=document.createElement("button");exampleBtn.className="aichat-example-btn",exampleBtn.innerHTML='<span class="aichat-example-icon">'+getExampleIconSvg(_this.container.id||"aichat")+"</span>"+item.messageContent,exampleBtn.onclick=function(){_this.handleSendMessage(item.messageContent),_this.scrollToBottom();},_this.welcomeExamplesContainer.appendChild(exampleBtn);})),this.quickActionsContainer&&data.actionList&&data.actionList.length>0){this._closeActionPopover(),this.quickActionsContainer.innerHTML="",data.actionList.forEach(function(item){var btn=_this._createQuickActionButton(item);_this.quickActionsContainer.appendChild(btn);});var relevanceBtn=this._createQuickActionButton(this._buildBuiltinRelevanceAction());this.quickActionsContainer.appendChild(relevanceBtn),this._setupQuickActionsScroll();}if(data.messageContent){var _this_rootElement,descElement=null==(_this_rootElement=this.rootElement)?void 0:_this_rootElement.querySelector(".aichat-description");descElement&&(descElement.textContent=data.messageContent);}},AIChatUI}();function asyncGeneratorStep$1$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$1$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$1$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$1$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _extends$1$3(){return _extends$1$3=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$1$3.apply(this,arguments)}function _ts_generator$1$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var API_getChatSuggested="/api/service/open/cloud/intelligent/storage/chat/suggested",API_sendAIChatCompletions="/api/service/open/cloud/intelligent/storage/chat/completions",Services=function(){function Services(options){this.controllers=[],this._options=_extends$1$3({baseURL:""},options),this._options.baseURL&&(this._options.baseURL=this._options.baseURL.replace(/\/$/,""));}var _proto=Services.prototype;return _proto.updateOptions=function(options){this._options=_extends$1$3({},this._options,options),this._options.baseURL&&(this._options.baseURL=this._options.baseURL.replace(/\/$/,""));},_proto._fetch=function(){return _async_to_generator$1$1(function(url,options){var _this,fetchUrl,controller,signal,headers,fetchOptions;return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return _this=this,void 0===options&&(options={}),fetchUrl=/http[s]?:\/\//.test(url)?url:""+this._options.baseURL+url,controller=new AbortController,signal=controller.signal,this.controllers.push(controller),headers=null===(null==options?void 0:options.headers)?{}:_extends$1$3({clientType:"ezuikit"},this._options.accessToken?{accessToken:this._options.accessToken}:{},{deviceSerial:this._options.deviceSerial,localIndex:this._options.channelNo},(null==options?void 0:options.headers)||{}),fetchOptions=_extends$1$3({},options||{},{headers:_extends$1$3({},headers),signal:signal}),[4,fetch(fetchUrl,fetchOptions).finally(function(){var index=_this.controllers.findIndex(function(item){return item===controller});index>-1&&_this.controllers.splice(index,1);})];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.get=function(){return _async_to_generator$1$1(function(url,options){return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),[4,this._fetch(url,_extends$1$3({},options,{method:"GET"}))];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.post=function(){return _async_to_generator$1$1(function(url,options){return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),[4,this._fetch(url,_extends$1$3({},options,{method:"POST"}))];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.abortAll=function(){this.controllers.forEach(function(controller){return controller.abort()}),this.controllers=[];},_proto.getChatSuggested=function(){return _async_to_generator$1$1(function(){var url;return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return url=API_getChatSuggested+"?accessToken="+this._options.accessToken,[4,this.get(url).then(function(response){return _async_to_generator$1$1(function(){return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return [4,response.json()];case 1:return [2,_state.sent()]}})})()}).then(function(result){return result.meta?{code:result.meta.code,msg:result.meta.message,data:result.data}:result}).catch(function(){return {code:-1,msg:"获取推荐内容失败"}})];case 1:return [2,_state.sent()]}})}).call(this)},_proto.sendAIChatCompletions=function(message,options){return _async_to_generator$1$1(function(){var url,body;return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return url=""+API_sendAIChatCompletions,body={messages:[{content:message,role:"user"}],deviceSerial:this._options.deviceSerial,localIndex:this._options.channelNo+""},(null==options?void 0:options.relevanceLevel)&&[1,2,3].includes(options.relevanceLevel)&&(body.relevanceLevel=options.relevanceLevel),[4,this.post(url,{headers:{"Content-Type":"application/json",accessToken:this._options.accessToken},body:JSON.stringify(body)}).then(function(response){return _async_to_generator$1$1(function(){return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return [4,response.json()];case 1:return [2,_state.sent()]}})})()}).then(function(result){var _result_data_choices_,_result_data;return result.meta?{code:result.meta.code,msg:result.meta.message,data:null==(_result_data=result.data)||null==(_result_data_choices_=_result_data.choices[0])?void 0:_result_data_choices_.message}:result}).catch(function(){return {code:-1,msg:"云存储录像查询失败，请重试"}})];case 1:return [2,_state.sent()]}})}).call(this)},Services}();function asyncGeneratorStep$6(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$6(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$6(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$6(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _extends$l(){return _extends$l=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$l.apply(this,arguments)}function _ts_generator$6(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var EVENTS$2={open:"open",close:"close",messageSent:"messageSent",quickAction:"quickAction",videoPlay:"videoPlay",viewAll:"viewAll",upgradeService:"upgradeService",error:"error"},DefaultOptions$1={language:"zh",isMobile:false,initialMessages:[],suggestedQueries:[],isAICloudEnabled:true,baseURL:"https://open.ys7.com",embed:false},AIChat$1=function(){function AIChat(options){var _this=this;this._currentRelevanceLevel=1,this.options=Object.assign({},DefaultOptions$1,options),this.eventEmitter=new EventEmitter,this.isOpen=false,this.messageHistory=this.options.initialMessages||[],this.currentSearchResult=[],this.chatSuggestedData=null,this.options.accessToken?this.services=new Services({baseURL:this.options.baseURL,accessToken:this.options.accessToken,deviceSerial:this.options.deviceSerial,channelNo:this.options.channelNo}):this.services=null;var container=this.options.container||document.body,embed=!!this.options.embed;embed&&!this.options.container&&(embed=false,this.options.embed=false),this.aiChatUI=new AIChatUI(container,{language:this.options.language||"zh",isMobile:this.options.isMobile||false,isAICloudEnabled:false!==this.options.isAICloudEnabled,embed:embed,onClose:function(){return _this.close()},onSendMessage:function(message){return _async_to_generator$6(function(){return _ts_generator$6(this,function(_state){switch(_state.label){case 0:return [4,this.handleUserMessage(message)];case 1:return [2,_state.sent()]}})}).call(_this)},onQuickAction:function(actionType,messageContent){return _this.handleQuickAction(actionType,messageContent)},onVideoPlay:function(video){return _this.handleVideoPlay(video)},onViewAll:function(videos){return _this.handleViewAll(videos)},onRelevanceLevelChange:function(level){_this._currentRelevanceLevel=level;},onUpgradeService:this.options.onUpgradeService?function(){return _this.handleUpgradeService()}:void 0}),false!==this.options.isAICloudEnabled&&this.services&&this.loadChatSuggested();}var _proto=AIChat.prototype;return _proto.handleUserMessage=function(message){return _async_to_generator$6(function(){var response,data,_firstItem_videoKeyword,firstItem,summaryData;return _ts_generator$6(this,function(_state){switch(_state.label){case 0:return this.addUserMessage(message),this.eventEmitter.emit(EVENTS$2.messageSent,{eventType:EVENTS$2.messageSent,message:message,timestamp:Date.now()}),this.services?(this.showLoading(),[4,this.services.sendAIChatCompletions(message,{relevanceLevel:this._currentRelevanceLevel})]):[2];case 1:return response=_state.sent(),this.hideLoading(),200===response.code&&response.data?(data=response.data.searchVideoList).length>0?(firstItem=data[0],(null==(_firstItem_videoKeyword=firstItem.videoKeyword)?void 0:_firstItem_videoKeyword.trim())?(summaryData=this.convertToSummaryData(data,message),this.showSummary(_extends$l({content:response.data.content},summaryData))):this.showSearchResult(data,message)):this.addAIMessage(response.data.content||"暂未搜索到相关录像，请重试"):this.addAIMessage(response.msg||"云存储录像查询失败，请重试"),[2]}})}).call(this)},_proto.convertToSummaryData=function(data,query){var groupedData=this.groupByVideoKeywordInt(data);return {title:"查询结果",timeRange:data[0].timeRange||"今天",statistics:{totalVideos:data.length,personCount:data.filter(function(item){return item.hasPerson}).length||0},highlights:groupedData.map(function(group,index){return {eventId:group.videoKeywordInt||"event_"+index,title:group.title||group.videoKeyword||"事件 "+(index+1),description:group.description,videos:group.videos,videoCount:group.videos.length}})}},_proto.groupByVideoKeywordInt=function(data){var groupMap=new Map;data.forEach(function(item){var keywordInt=item.videoKeywordInt;groupMap.has(keywordInt)||groupMap.set(keywordInt,[]),groupMap.get(keywordInt).push(item);});var groupedResults=[];return groupMap.forEach(function(items,keywordInt){var firstItem=items[0];groupedResults.push({eventId:"group_"+keywordInt,title:firstItem.videoKeyword||"关键词 "+keywordInt,description:"包含 "+items.length+" 个相关录像",videoKeyword:firstItem.videoKeyword,videoKeywordInt:keywordInt,videos:items,videoCount:items.length});}),groupedResults.sort(function(a,b){return a.videoKeywordInt-b.videoKeywordInt}),groupedResults},_proto.handleQuickAction=function(actionType,messageContent){messageContent&&this.handleUserMessage(messageContent),this.eventEmitter.emit(EVENTS$2.quickAction,{eventType:EVENTS$2.quickAction,type:actionType,messageContent:messageContent,timestamp:Date.now()});},_proto.handleVideoPlay=function(video){this.eventEmitter.emit(EVENTS$2.videoPlay,{eventType:EVENTS$2.videoPlay,video:video,timestamp:Date.now()});},_proto.handleViewAll=function(videos){this.eventEmitter.emit(EVENTS$2.viewAll,{eventType:EVENTS$2.viewAll,videos:videos,timestamp:Date.now()});},_proto.handleUpgradeService=function(){null==this.options.onUpgradeService||this.options.onUpgradeService.call(this.options),this.eventEmitter.emit(EVENTS$2.upgradeService,{eventType:EVENTS$2.upgradeService,timestamp:Date.now(),data:this.options});},_proto.loadChatSuggested=function(){return _async_to_generator$6(function(){var response;return _ts_generator$6(this,function(_state){switch(_state.label){case 0:if(!this.services)return [2];_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,this.services.getChatSuggested()];case 2:return 200===(response=_state.sent()).code&&response.data&&(this.chatSuggestedData=response.data,this.aiChatUI.updateChatSuggested(this.chatSuggestedData)),[3,4];case 3:return _state.sent(),[3,4];case 4:return [2]}})}).call(this)},_proto.open=function(){if(!this.isOpen)try{this.aiChatUI.show(),this.isOpen=!0,this.eventEmitter.emit(EVENTS$2.open,{eventType:EVENTS$2.open,code:0,msg:"AI对话界面已打开"});}catch(error){this.eventEmitter.emit(EVENTS$2.error,{eventType:EVENTS$2.error,code:-1,msg:"打开AI对话界面失败",error:error});}},_proto.close=function(){if(this.isOpen)try{this.aiChatUI&&this.aiChatUI.hide(),this.isOpen=!1,this.eventEmitter.emit(EVENTS$2.close,{eventType:EVENTS$2.close,code:0,msg:"AI对话界面已关闭"});}catch(error){}},_proto.addUserMessage=function(message){var messageItem={id:"user-"+Date.now(),type:"user",content:message,timestamp:Date.now()};this.messageHistory.push(messageItem),this.aiChatUI.addMessage(messageItem);},_proto.addAIMessage=function(message,data){var messageItem={id:"ai-"+Date.now(),type:"ai",content:message,timestamp:Date.now(),data:data};this.messageHistory.push(messageItem),this.aiChatUI.addMessage(messageItem);},_proto.showSearchResult=function(videos,query){this.currentSearchResult=videos,this.aiChatUI.showSearchResult(videos,query);},_proto.showSummary=function(summary){this.aiChatUI.showSummary(summary);},_proto.showHighlights=function(highlights){var summary={title:"重点事件",timeRange:"",statistics:{totalVideos:0},highlights:highlights};this.aiChatUI.showSummary(summary);},_proto.showError=function(message){this.aiChatUI.showError(message);},_proto.showLoading=function(){this.aiChatUI.showLoading();},_proto.hideLoading=function(){this.aiChatUI.hideLoading();},_proto.updateOptions=function(options){this.options=Object.assign(this.options,options);},_proto.on=function(event,callback){this.eventEmitter.on(event,callback);},_proto.off=function(event,callback){this.eventEmitter.off(event,callback);},_proto.destroy=function(){this.close(),this.aiChatUI&&this.aiChatUI.destroy(),this.messageHistory=[],this.currentSearchResult=[],this.eventEmitter.removeAllListeners();},AIChat}();AIChat$1.VERSION="0.1.1-beta.1",AIChat$1.EVENTS=EVENTS$2;
+	var DOMAIN="https://open.ys7.com",INTERPOLATION_PATTERN=/\{\{\s*(\w+)\s*\}\}/g;function asyncGeneratorStep$7(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$7(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$7(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$7(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _create_class$1$4(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$1$4(){return _extends$1$4=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$1$4.apply(this,arguments)}function _ts_generator$7(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var OPTION_KEYS=["deviceSerial","channelNo","accessToken","token","env"];function pickServiceOptions(options){var picked={};return options?(OPTION_KEYS.forEach(function(key){key in options&&(picked[key]=options[key]);}),picked):picked}var Services$1=function(){function Services(options){this._options={},this._controllers=[],this.updateOptions(options);}var _proto=Services.prototype;return _proto.updateOptions=function(options){options&&(this._options=_extends$1$4({},this._options,pickServiceOptions(options)));},_proto.url=function(path){return /^https?:\/\//i.test(path)?path:this.domain+(path.startsWith("/")?"":"/")+path},_proto.request=function(){return _async_to_generator$7(function(url,options,setSignal){var customHeaders,rest,headers,init,controller;return _ts_generator$7(this,function(_state){switch(_state.label){case 0:void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),customHeaders=options.headers,rest=function(source,excluded){if(null==source)return {};var key,i,target={},sourceKeys=Object.getOwnPropertyNames(source);for(i=0;i<sourceKeys.length;i++)key=sourceKeys[i],excluded.indexOf(key)>=0||Object.prototype.propertyIsEnumerable.call(source,key)&&(target[key]=source[key]);return target}(options,["headers"]),headers=null===customHeaders?void 0:_extends$1$4({},this.headers,function(headers){var record={};return headers?(Array.isArray(headers)?headers.forEach(function(param){var key=param[0],value=param[1];return record[key]=value}):"function"==typeof headers.forEach?headers.forEach(function(value,key){return record[key]=value}):Object.assign(record,headers),record):record}(customHeaders)),init=_extends$1$4({},rest,{headers:headers}),setSignal&&(controller=new AbortController,init.signal=controller.signal,this._controllers.push(controller)),_state.label=1;case 1:return _state.trys.push([1,,3,4]),[4,fetch(this.url(url),init)];case 2:return [2,_state.sent()];case 3:return controller&&(this._controllers=this._controllers.filter(function(item){return item!==controller})),[7];case 4:return [2]}})}).apply(this,arguments)},_proto.get=function(){return _async_to_generator$7(function(url,options,setSignal){return _ts_generator$7(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"GET"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.post=function(){return _async_to_generator$7(function(url,options,setSignal){return _ts_generator$7(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"POST"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.put=function(){return _async_to_generator$7(function(url,options,setSignal){return _ts_generator$7(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"PUT"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.delete=function(){return _async_to_generator$7(function(url,options,setSignal){return _ts_generator$7(this,function(_state){switch(_state.label){case 0:return void 0===options&&(options={}),void 0===setSignal&&(setSignal=true),[4,this.request(url,_extends$1$4({},options,{method:"DELETE"}),setSignal)];case 1:return [2,_state.sent()]}})}).apply(this,arguments)},_proto.abortAll=function(){var controllers=this._controllers;this._controllers=[],controllers.forEach(function(controller){return controller.abort("abort fetch")});},_proto.destroy=function(){this.abortAll();},_create_class$1$4(Services,[{key:"options",get:function(){return _extends$1$4({},this._options)}},{key:"deviceSerial",get:function(){return this._options.deviceSerial}},{key:"channelNo",get:function(){return this._options.channelNo}},{key:"domain",get:function(){var _this__options_env;return ((null==(_this__options_env=this._options.env)?void 0:_this__options_env.domain)||this._options.domain||DOMAIN).replace(/\/+$/,"")}},{key:"accessToken",get:function(){var _this__options_accessToken;return null!=(_this__options_accessToken=this._options.accessToken)?_this__options_accessToken:""}},{key:"token",get:function(){return this._options.token}},{key:"pending",get:function(){return this._controllers.length}},{key:"headers",get:function(){var _this__options=this._options,accessToken=_this__options.accessToken,deviceSerial=_this__options.deviceSerial,channelNo=_this__options.channelNo,headers={clientType:"ezuikit"};return accessToken&&(headers.accessToken=accessToken),deviceSerial&&(headers.deviceSerial=deviceSerial),null!=channelNo&&""!==channelNo&&(headers.localIndex=String(channelNo)),headers}}]),Services}();function _array_like_to_array$2(arr,len){(null==len||len>arr.length)&&(len=arr.length);for(var i=0,arr2=new Array(len);i<len;i++)arr2[i]=arr[i];return arr2}function _create_for_of_iterator_helper_loose$2(o,allowArrayLike){var it="undefined"!=typeof Symbol&&o[Symbol.iterator]||o["@@iterator"];if(it)return (it=it.call(o)).next.bind(it);if(Array.isArray(o)||(it=function(o,minLen){if(!o)return;if("string"==typeof o)return _array_like_to_array$2(o,minLen);var n=Object.prototype.toString.call(o).slice(8,-1);"Object"===n&&o.constructor&&(n=o.constructor.name);if("Map"===n||"Set"===n)return Array.from(n);if("Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n))return _array_like_to_array$2(o,minLen)}(o))||allowArrayLike){it&&(o=it);var i=0;return function(){return i>=o.length?{done:true}:{done:false,value:o[i++]}}}throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function isRecord(value){return "object"==(void 0===value?"undefined":(obj=value)&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj)&&null!==value&&!Array.isArray(value);var obj;}function mergeTranslations(){for(var _len=arguments.length,sources=new Array(_len),_key=0;_key<_len;_key++)sources[_key]=arguments[_key];var result={};return sources.forEach(function(source){if(source){var record=source;Object.keys(record).forEach(function(key){var value=record[key],current=result[key];result[key]=isRecord(value)?mergeTranslations(isRecord(current)?current:void 0,value):value;});}}),result}function prefixLocales(locales,prefix){var result={};if(!locales)return result;var path=prefix?prefix.split(".").filter(Boolean):[];return Object.keys(locales).forEach(function(language){var messages=mergeTranslations(locales[language]);result[language]=path.reduceRight(function(inner,key){var _obj;return (_obj={})[key]=inner,_obj},messages);}),result}function getByPath(source,path){for(var _step,current=source,_iterator=_create_for_of_iterator_helper_loose$2(path.split("."));!(_step=_iterator()).done;){var key=_step.value;if(!isRecord(current)||!(key in current))return;current=current[key];}return current}function interpolate(text,variables){return variables?text.replace(INTERPOLATION_PATTERN,function(match,name){return name in variables?String(variables[name]):match}):text}function createControlLogger(name,logger){var root=null!=logger?logger:Logger();return "function"==typeof root.context?root.context(name):root}function _create_class$b(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$m(){return _extends$m=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$m.apply(this,arguments)}function _inherits$i(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$m(subClass,superClass);}function _set_prototype_of$m(o,p){return _set_prototype_of$m=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$m(o,p)}function _type_of$a(obj){return obj&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj}function removeConflictingArrays(existing,incoming){if("object"===(void 0===existing?"undefined":_type_of$a(existing))&&null!==existing){var target=existing;Object.keys(incoming).forEach(function(key){if(key in target){var next=incoming[key],prev=target[key];Array.isArray(next)||Array.isArray(prev)?delete target[key]:"object"===(void 0===next?"undefined":_type_of$a(next))&&null!==next&&removeConflictingArrays(prev,next);}});}}function constructableBase(Base){function ConstructableBase(){for(var _len=arguments.length,args=new Array(_len),_key=0;_key<_len;_key++)args[_key]=arguments[_key];var _ref,left,right,target=null!=(left=this,_ref=(null!=(right=ConstructableBase)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)?this.constructor:void 0)?_ref:this.constructor;return Reflect.construct(Base,args,target)}return ConstructableBase.prototype=Base.prototype,Object.setPrototypeOf(ConstructableBase,Base),ConstructableBase}function ControlCoreMixin(Base){var ControlCoreBase=function(_constructableBase){function ControlCoreBase(){for(var _len=arguments.length,args=new Array(_len),_key=0;_key<_len;_key++)args[_key]=arguments[_key];var _this,_ref,_opts_prefixLocaleKey,_config_fallbackLanguage,_opts_i18n,_opts_language,options=args[0],config=args[1],rest=args.slice(2);(_this=_constructableBase.call.apply(_constructableBase,[].concat([this],rest))||this)._coreFallbackMessages={};var opts=null!=options?options:{};_this.name=config.name,_this.logger=createControlLogger(config.name,opts.logger),_this.prefixLocaleKey=null!=(_ref=null!=(_opts_prefixLocaleKey=opts.prefixLocaleKey)?_opts_prefixLocaleKey:config.prefixLocaleKey)?_ref:"",_this._coreFallbackLanguage=null!=(_config_fallbackLanguage=config.fallbackLanguage)?_config_fallbackLanguage:"zh";var serviceOptions=_extends$m({},pickServiceOptions(config.defaults),pickServiceOptions(opts));return _this.services=config.createServices?config.createServices(serviceOptions):new Services$1(serviceOptions),_this.isExternalI18n=!!opts.i18n,_this.i18n=null!=(_opts_i18n=opts.i18n)?_opts_i18n:new I18n({},{defaultLocale:null!=(_opts_language=opts.language)?_opts_language:"zh"}),_this.appendLocales(config.locales,opts.locales),_this}_inherits$i(ControlCoreBase,_constructableBase);var _proto=ControlCoreBase.prototype;return _proto.updateLoggerOptions=function(options){"function"==typeof this.logger.setOptions&&this.logger.setOptions(options);},_proto.localeKey=function(key){return this.prefixLocaleKey?this.prefixLocaleKey+"."+key:key},_proto.t=function(key,variables){var fallback=getByPath(this._coreFallbackMessages,key),fallbackText="string"==typeof fallback||"number"==typeof fallback?String(fallback):void 0;if(!this.i18n.getCurrentTranslation()&&void 0!==fallbackText)return interpolate(fallbackText,variables);var value=this.i18n.t(this.localeKey(key),void 0===fallbackText?variables:_extends$m({},variables,{defaultvalue:fallbackText}));return String(value)},_proto.appendLocales=function(){for(var _this=this,_len=arguments.length,locales=new Array(_len),_key=0;_key<_len;_key++)locales[_key]=arguments[_key];var merged={};locales.forEach(function(item){_this._coreFallbackMessages=mergeTranslations(_this._coreFallbackMessages,null==item?void 0:item[_this._coreFallbackLanguage]);var prefixed=prefixLocales(item,_this.prefixLocaleKey);Object.keys(prefixed).forEach(function(language){merged[language]=mergeTranslations(merged[language],prefixed[language]);});}),0!==Object.keys(merged).length&&(Object.keys(merged).forEach(function(language){return removeConflictingArrays(_this.i18n.translations[language],merged[language])}),this.i18n.appendTranslations(merged));},_proto.updateServiceOptions=function(options){this.services.updateOptions(options);},_create_class$b(ControlCoreBase,[{key:"language",get:function(){return this.i18n.locale}},{key:"messages",get:function(){var current=this.i18n.getCurrentTranslation(),scoped=this.prefixLocaleKey?getByPath(current,this.prefixLocaleKey):current;return mergeTranslations(this._coreFallbackMessages,"object"===(void 0===scoped?"undefined":_type_of$a(scoped))&&null!==scoped?scoped:void 0)}}]),ControlCoreBase}(constructableBase(Base));return Object.defineProperty(ControlCoreBase.prototype,"__ezuikitControlCore__",{value:true}),ControlCoreBase}(function(_ControlCoreMixin){function ControlCore(){return _ControlCoreMixin.apply(this,arguments)||this}return _inherits$i(ControlCore,_ControlCoreMixin),ControlCore})(ControlCoreMixin(function(){}));
+
+	/*
+	* @ezuikit/control-aichat v1.0.0-beta.1
+	* Copyright (c) 2026-12-22 14:19:26 Ezviz-OpenBiz
+	* Released under the MIT License.
+	*/
+	var MessageBubble=function(){function MessageBubble(){}return MessageBubble.create=function(message){var bubble=document.createElement("div");return bubble.className="aichat-message aichat-message-"+message.type,bubble.dataset.messageId=message.id,bubble.style.animation="slideUp 0.3s ease-out","user"===message.type?this.createUserBubble(message,bubble):"ai"===message.type?this.createAIBubble(message,bubble):this.createSystemBubble(message,bubble)},MessageBubble.createUserBubble=function(message,bubble){var content=document.createElement("div");content.className="aichat-message-content aichat-user-message";var text=document.createElement("span");return text.className="aichat-message-text",text.textContent=message.content,content.appendChild(text),bubble.appendChild(content),bubble},MessageBubble.createAIBubble=function(message,bubble){var content=document.createElement("div");content.className="aichat-message-content aichat-ai-message";var text=document.createElement("div");return text.className="aichat-message-text",text.textContent=message.content,content.appendChild(text),bubble.appendChild(content),bubble},MessageBubble.createSystemBubble=function(message,bubble){var content=document.createElement("div");content.className="aichat-message-content aichat-system-message";var text=document.createElement("div");return text.className="aichat-message-text",text.textContent=message.content,content.appendChild(text),bubble.appendChild(content),bubble},MessageBubble}();function getExampleIconSvg(id){return '<svg id="'+id+'-example-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24.000000" height="24.000000" fill="none" customFrame="#000000">\n    <defs>\n      <linearGradient id="paint_linear_4" x1="8" x2="10.2857075" y1="2.22222161" y2="19.5555573" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(175.023,207.955,255)" offset="0.0810671523" stop-opacity="1" />\n        <stop stop-color="rgb(127,139,255)" offset="0.397469342" stop-opacity="1" />\n        <stop stop-color="rgb(139,136,255)" offset="0.644837737" stop-opacity="1" />\n      </linearGradient>\n      <linearGradient id="paint_linear_5" x1="3.00839019" x2="2.5785594" y1="-6.19888306e-06" y2="8.32942772" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(175.023,207.955,255)" offset="0.0810671523" stop-opacity="1" />\n        <stop stop-color="rgb(127,139,255)" offset="0.397469342" stop-opacity="1" />\n        <stop stop-color="rgb(139,136,255)" offset="0.644837737" stop-opacity="1" />\n        <stop stop-color="rgb(255,151,251)" offset="1" stop-opacity="1" />\n      </linearGradient>\n      <linearGradient id="paint_linear_6" x1="3.00837779" x2="2.04140329" y1="-5.96046448e-07" y2="6.78580904" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(175.023,207.955,255)" offset="0.0810671523" stop-opacity="1" />\n        <stop stop-color="rgb(127,139,255)" offset="0.397469342" stop-opacity="1" />\n        <stop stop-color="rgb(139,136,255)" offset="0.644837737" stop-opacity="1" />\n        <stop stop-color="rgb(255,151,251)" offset="1" stop-opacity="1" />\n      </linearGradient>\n    </defs>\n    <rect id="aichat" width="24.000000" height="24.000000" x="0.000000" y="0.000000" />\n    <g>\n      <rect width="24.000000" height="24.000000" x="0.000000" y="0.000000" opacity="0" fill="rgb(196,196,196)" transform="matrix(-1,0,0,-1,24,24)" />\n      <g>\n        <path d="M7.61705 1.26919L6.59798 4.64665C6.26524 5.74945 5.41886 6.62271 4.32701 6.98978L1.1278 8.0653C0.76442 8.18746 0.76442 8.70143 1.1278 8.82359L4.32701 9.89911C5.41886 10.2662 6.26524 11.1394 6.59798 12.2422L7.61705 15.6197C7.73149 15.999 8.26851 15.999 8.38295 15.6197L9.40202 12.2422C9.73476 11.1394 10.5811 10.2662 11.673 9.89911L14.8722 8.82359C15.2356 8.70143 15.2356 8.18746 14.8722 8.0653L11.673 6.98978C10.5811 6.62271 9.73476 5.74945 9.40202 4.64665L8.38295 1.26919C8.26851 0.889916 7.73149 0.889916 7.61705 1.26919Z" fill="url(#paint_linear_4)" fill-rule="evenodd" transform="matrix(-1,0,0,-1,20,20.9297)" />\n        <path d="M2.38422 0.803079L2.17839 1.65345C2.03839 2.23182 1.63167 2.70913 1.08284 2.93913L0.440166 3.20845C0.276566 3.27701 0.276566 3.50881 0.440166 3.57737L1.08284 3.84669C1.63167 4.07668 2.03839 4.55399 2.17839 5.13236L2.38422 5.98274C2.43359 6.18667 2.72364 6.18667 2.773 5.98274L2.97883 5.13236C3.11883 4.55399 3.52555 4.07668 4.07438 3.84669L4.71706 3.57737C4.88066 3.50881 4.88066 3.27701 4.71706 3.20845L4.07438 2.93913C3.52555 2.70913 3.11883 2.23182 2.97883 1.65345L2.773 0.803079C2.72364 0.599148 2.43359 0.599148 2.38422 0.803079Z" fill="url(#paint_linear_5)" fill-rule="evenodd" transform="matrix(-1,0,0,-1,20,10.5925)" />\n        <path d="M2.17839 1.65345L2.38422 0.803079C2.43359 0.599148 2.72364 0.599148 2.773 0.803079L2.97883 1.65345C2.99768 1.73133 3.02137 1.80738 3.04959 1.88123C3.12075 2.06748 3.22072 2.2398 3.34464 2.39248C3.40995 2.47294 3.4819 2.54795 3.55979 2.61666C3.60421 2.65584 3.65056 2.69298 3.69871 2.72791C3.8142 2.81171 3.94003 2.88283 4.07438 2.93913L4.71706 3.20845C4.88066 3.27701 4.88066 3.50881 4.71706 3.57737L4.07438 3.84669C3.94003 3.90299 3.8142 3.97411 3.69871 4.05791C3.65056 4.09284 3.60421 4.12998 3.55979 4.16916C3.4819 4.23787 3.40995 4.31287 3.34464 4.39334C3.22072 4.54601 3.12075 4.71834 3.04959 4.90458C3.02137 4.97844 2.99768 5.05448 2.97883 5.13236L2.773 5.98274C2.72364 6.18667 2.43359 6.18667 2.38422 5.98274L2.17839 5.13236C2.15954 5.05448 2.13585 4.97844 2.10763 4.90458C2.03648 4.71834 1.9365 4.54601 1.81258 4.39334C1.74727 4.31287 1.67532 4.23787 1.59743 4.16916C1.55301 4.12998 1.50666 4.09284 1.45851 4.05791C1.34302 3.97411 1.21719 3.90299 1.08284 3.84669L0.440166 3.57737C0.276566 3.50881 0.276566 3.27701 0.440166 3.20845L1.08284 2.93913C1.21719 2.88283 1.34302 2.81171 1.45851 2.72791C1.50666 2.69298 1.55301 2.65584 1.59743 2.61666C1.67532 2.54795 1.74727 2.47294 1.81258 2.39248C1.9365 2.2398 2.03648 2.06748 2.10763 1.88123C2.13585 1.80738 2.15954 1.73133 2.17839 1.65345Z" fill="url(#paint_linear_6)" fill-opacity="0" fill-rule="evenodd" transform="matrix(-1,0,0,-1,20,10.5925)" />\n      </g>\n    </g>\n  </svg>'}var VideoCard=function(){function VideoCard(){}return VideoCard.create=function(video,onPlay){var card=document.createElement("div");card.className="aichat-video-card",card.dataset.segId=video.segId,card.__video=video;var thumbnail=document.createElement("div");thumbnail.className="aichat-video-thumbnail",thumbnail.style.backgroundImage="url("+video.coverPic+")";var milliseconds,totalSeconds,hours,minutes,seconds,playBtn=document.createElement("button");if(playBtn.className="aichat-video-play-btn",playBtn.innerHTML='<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24.000000" height="24.000000" fill="none" customFrame="#000000">\n      <rect width="24.000000" height="24.000000" x="0.000000" y="0.000000" />\n      <rect width="24.000000" height="24.000000" x="0.000000" y="0.000000" fill="rgb(216,216,216)" fill-opacity="0" />\n      <rect width="23.200001" height="23.200001" x="0.400000" y="0.400000" stroke="rgb(151,151,151)" stroke-opacity="0" stroke-width="0.800000012" />\n      <path d="M24 12C24 5.37258 18.6274 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6274 5.37258 24 12 24C18.6274 24 24 18.6274 24 12ZM11.4874 16.5639L16.3363 13.3313C17.2863 12.698 17.2863 11.3021 16.3363 10.6688L11.4874 7.43618C10.4242 6.72732 8.99992 7.48955 8.99992 8.76746L8.99992 15.2326C8.99992 16.5106 10.4242 17.2728 11.4874 16.5639Z" fill="rgb(255,255,255)" fill-rule="evenodd" />\n      <path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0ZM23.2 12C23.2 10.4806 22.9067 9.02746 22.3202 7.6407C21.7535 6.30085 20.9533 5.11408 19.9196 4.0804Q19.0931 3.2539 18.1361 2.62641Q17.2978 2.07676 16.3593 1.67982Q15.4388 1.29049 14.4794 1.07345Q13.2706 0.800002 12 0.800002Q10.7295 0.800001 9.52078 1.07341L9.52075 1.07342L9.52071 1.07343Q8.56122 1.29048 7.6407 1.67982Q6.70224 2.07676 5.86392 2.62642L5.86391 2.62642Q4.90691 3.2539 4.0804 4.0804Q3.25392 4.90689 2.62645 5.86387Q2.07677 6.70221 1.67982 7.6407Q1.2905 8.56116 1.07346 9.52059L1.07345 9.52061Q0.800002 10.7294 0.800002 12Q0.800002 13.2706 1.07344 14.4793L1.07344 14.4794Q1.29049 15.4388 1.67982 16.3593Q2.07678 17.2978 2.62647 18.1362L2.6265 18.1362L2.62653 18.1363Q3.25397 19.0932 4.0804 19.9196C5.11408 20.9533 6.30084 21.7535 7.6407 22.3202Q8.56121 22.7095 9.5207 22.9266L9.52113 22.9267Q10.7297 23.2 12 23.2C13.5194 23.2 14.9725 22.9067 16.3593 22.3202C17.6992 21.7535 18.8859 20.9533 19.9196 19.9196C20.9533 18.8859 21.7535 17.6992 22.3202 16.3593Q22.7095 15.4388 22.9266 14.4792L22.9268 14.4782Q23.2 13.27 23.2 12ZM11.9312 17.2296C11.5463 17.4862 11.1271 17.6211 10.6735 17.6343C10.2485 17.6467 9.84647 17.5515 9.46746 17.3487C9.08844 17.1458 8.78621 16.8641 8.56077 16.5036Q8.40343 16.252 8.31469 15.9782L8.31456 15.9778Q8.19992 15.6238 8.19992 15.2326L8.19992 8.76746Q8.19992 8.37633 8.31456 8.02234Q8.40331 7.74828 8.56077 7.49648C8.78621 7.13596 9.08844 6.85428 9.46746 6.65144Q9.77517 6.48676 10.1031 6.41666Q10.3811 6.35724 10.6735 6.36578C11.1271 6.37901 11.5463 6.51393 11.9312 6.77054L16.7801 10.0031Q17.3144 10.3594 17.5816 10.8586Q17.8488 11.3578 17.8488 12.0001Q17.8488 12.6422 17.5817 13.1414L17.5816 13.1415Q17.3144 13.6407 16.7801 13.997L11.9312 17.2296ZM11.4874 16.5639L16.3363 13.3313C16.8113 13.0147 17.0488 12.5074 17.0488 12.0001C17.0488 11.4927 16.8113 10.9854 16.3363 10.6688L11.4874 7.43618C10.4242 6.72732 8.99992 7.48955 8.99992 8.76746L8.99992 15.2326C8.99992 16.5106 10.4242 17.2728 11.4874 16.5639Z" fill="rgb(151,166,180)" fill-opacity="0" fill-rule="evenodd" />\n    </svg>',playBtn.onclick=function(e){e.stopPropagation(),onPlay(video,e);},thumbnail.appendChild(playBtn),video.videoLong){var videoLong=document.createElement("div");videoLong.className="aichat-video-videoLong",videoLong.textContent=(milliseconds=video.videoLong,totalSeconds=Math.floor(milliseconds/1e3),hours=Math.floor(totalSeconds/3600),minutes=Math.floor(totalSeconds%3600/60),seconds=totalSeconds%60,hours.toString().padStart(2,"0")+":"+minutes.toString().padStart(2,"0")+":"+seconds.toString().padStart(2,"0")),thumbnail.appendChild(videoLong);}var trianglePlayIcon=document.createElement("div");trianglePlayIcon.className="aichat-video-triangle-play-icon",trianglePlayIcon.innerHTML='<svg id="'+"video-card"+'-triangle-play" viewBox="0 0 9.33342 12.4443" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="9.333420" height="12.444336" fill="none" customFrame="#000000">\n    <path id="Play Icon" d="M7.5535 1.99692L10.7861 6.84581C11.495 7.9091 10.7327 9.33333 9.45482 9.33333L2.98963 9.33333C1.71171 9.33333 0.949488 7.9091 1.65835 6.84581L4.89094 1.99692C5.52426 1.04695 6.92019 1.04695 7.5535 1.99692Z" fill="rgb(255,255,255)" fill-rule="evenodd" transform="matrix(0,1,-1,0,9.33333,0)" />\n    <path id="Play Icon" d="M10.7861 6.84581L7.5535 1.99692C6.92019 1.04695 5.52426 1.04695 4.89094 1.99692L1.65835 6.84581C0.949488 7.9091 1.71171 9.33333 2.98963 9.33333L9.45482 9.33333C10.7327 9.33333 11.495 7.9091 10.7861 6.84581ZM6.88786 2.44068L10.1205 7.28957C10.2091 7.42248 10.2567 7.55738 10.2633 7.69425C10.2699 7.83113 10.2355 7.96998 10.1602 8.11082C10.0848 8.25166 9.98832 8.35729 9.87076 8.4277C9.75321 8.49812 9.61456 8.53333 9.45482 8.53333L2.98963 8.53333C2.82989 8.53333 2.69124 8.49812 2.57368 8.4277C2.45613 8.35729 2.35966 8.25166 2.28429 8.11082C2.20891 7.96998 2.17453 7.83113 2.18115 7.69425C2.18777 7.55738 2.23538 7.42248 2.32399 7.28957L5.55658 2.44068C5.63575 2.32193 5.7308 2.23288 5.84174 2.1735C5.95268 2.11413 6.0795 2.08444 6.22222 2.08444C6.36494 2.08444 6.49177 2.11413 6.60271 2.1735C6.71365 2.23287 6.8087 2.32193 6.88786 2.44068Z" fill="rgb(151,166,180)" fill-opacity="0" fill-rule="evenodd" transform="matrix(0,1,-1,0,9.33333,0)" />\n  </svg>',thumbnail.appendChild(trianglePlayIcon);var playingBars=document.createElement("div");playingBars.className="aichat-video-playing-bars",playingBars.innerHTML='<span class="aichat-video-playing-bars__bar"></span><span class="aichat-video-playing-bars__bar"></span><span class="aichat-video-playing-bars__bar"></span>',thumbnail.appendChild(playingBars);var playingBadge=document.createElement("span");playingBadge.className="aichat-video-playing-badge",playingBadge.innerHTML='<span class="aichat-video-playing-badge__dot"></span><span class="aichat-video-playing-badge__text">播放中</span>',thumbnail.appendChild(playingBadge),card.appendChild(thumbnail);var setPlaying=function(playing){playing?card.classList.add("aichat-playing"):card.classList.remove("aichat-playing"),card.__isPlaying=function(){return playing};};return card.__setPlaying=setPlaying,card.__clearPlaying=function(){null!=card.__endTimer&&(window.clearTimeout(card.__endTimer),card.__endTimer=void 0),setPlaying(false);},card.__isPlaying=function(){return  false},card.onclick=function(e){onPlay(video,e);},card},VideoCard.markPlaying=function(card){var el=card,video=el.__video;if(!video)return 0;null==el.__clearPlaying||el.__clearPlaying.call(el),null==el.__setPlaying||el.__setPlaying.call(el,true);var baseMs=VideoCard._getDurationMs(video);if(baseMs>0){var totalMs=baseMs+3e3;return el.__endTimer=window.setTimeout(function(){null==el.__setPlaying||el.__setPlaying.call(el,false),el.__endTimer=void 0;},totalMs),totalMs}return 0},VideoCard.clearPlaying=function(card){null==card.__clearPlaying||card.__clearPlaying.call(card);},VideoCard.isPlaying=function(card){return !!(null==card.__isPlaying?void 0:card.__isPlaying.call(card))},VideoCard.getVideo=function(card){return card.__video},VideoCard._getDurationMs=function(video){var fromRange=VideoCard._tryDiff(video.startTime,video.endTime);if(fromRange>0)return fromRange;var raw=video.videoLong||0;return raw<=0?0:raw<1e3?1e3*raw:raw},VideoCard._tryDiff=function(start,end){if(!start||!end)return 0;var s=Date.parse(start),e=Date.parse(end);if(!isNaN(s)&&!isNaN(e)&&e>s)return e-s;var re=/^(\d{1,2}):(\d{1,2}):(\d{1,2})$/,ms=re.exec(start),me=re.exec(end);if(ms&&me){var ss=3600*+ms[1]+60*+ms[2]+ +ms[3],ee=3600*+me[1]+60*+me[2]+ +me[3];if(ee>ss)return 1e3*(ee-ss)}return 0},VideoCard.createGrid=function(videos,onPlay,columns){var _this=this;void 0===columns&&(columns=2);var grid=document.createElement("div");return grid.className="aichat-video-grid",grid.style.gridTemplateColumns="repeat("+columns+", 1fr)",videos.forEach(function(video){var card=_this.create(video,onPlay);grid.appendChild(card);}),grid},VideoCard}(),zh_CN={welcome:{title:"Hello~",subtitle:"我是AI智能搜索",description:"您可以在下方搜索框输入指令，我可以帮你快速搜索对应的视频，如：穿黑色衣服的男人",exampleQueries:["帮我搜宝宝出现的录像","帮我搜爸爸的录像","帮我查一下宝宝摔倒的视频"],disabledTitle:"AI智能云存储未开通",disabledDescription:"请升级AI智能云存储，解锁AI识别、AI搜索、AI总结、录像摘要等权益"},features:{title:"权益",basicLabel:"普通版",aiLabel:"AI智能版",items:[{name:"普通版15项权益",basic:true,ai:true},{name:"录像AI识别",basic:false,ai:true},{name:"录像AI搜索",tag:"(文搜视频)",basic:false,ai:true},{name:"录像AI总结",basic:false,ai:true},{name:"录像内容摘要",basic:false,ai:true},{name:"精选录像AI剪辑",tag:"(即将上线)",basic:false,ai:true}]},quickActions:{search:{label:"找录像",message:"请帮我找2月11号视频中黑衣服出现的时刻"},summary:{label:"看总结",message:"请帮我找2月11号视频中黑衣服出现的总结文案"},highlights:{label:"看重点",message:"请帮我找2月11号视频中黑衣服出现的总结视频"},relevance:{label:"相关度",options:[{label:"低",level:1},{label:"中",level:2},{label:"高",level:3}],labelTpl:"相关度 {L}"}},input:{placeholder:"有人出现的录像",send:"发送"},searchResult:{found:"已帮你找到{count}条录像",viewAll:"查看全部",noResult:"未找到相关录像"},summary:{title:"今日总结",timeRange:"该数据截止至今日{time}",highlights:"重点事件",more:"共{count}条"},error:{network:"网络错误，请稍后重试",permission:"权限不足",unknown:"未知错误"},disclaimer:"内容由AI大模型生成，请仔细甄别",buttons:{close:"关闭",back:"返回",confirm:"确定",cancel:"取消",upgrade:"点击升级",upgradeHint:"请联系相关客服升级"}},en_US={welcome:{title:"Hello~",subtitle:"I am AI Smart Search",description:"You can enter commands in the search box below, and I can help you quickly search for videos, such as: man in black clothes",exampleQueries:["Help me find videos of baby","Help me find videos of dad","Help me find videos of baby falling"],disabledTitle:"AI Smart Cloud Storage is not enabled",disabledDescription:"Please upgrade AI Smart Cloud Storage to unlock AI recognition, AI search, AI summary, recording abstract and more"},features:{title:"Features",basicLabel:"Standard",aiLabel:"AI Smart",items:[{name:"Standard 15 features",basic:true,ai:true},{name:"Recording AI recognition",basic:false,ai:true},{name:"Recording AI search",tag:"(text-to-video)",basic:false,ai:true},{name:"Recording AI summary",basic:false,ai:true},{name:"Recording content abstract",basic:false,ai:true},{name:"Highlights AI clip",tag:"(coming soon)",basic:false,ai:true}]},quickActions:{search:{label:"Find videos",message:"Please help me find the moments when someone in black clothes appears in the video on February 11"},summary:{label:"Summary",message:"Please help me find the summary text of someone in black clothes appearing in the video on February 11"},highlights:{label:"Highlights",message:"Please help me find the summary video of someone in black clothes appearing in the video on February 11"},relevance:{label:"Relevance",options:[{label:"Low",level:1},{label:"Medium",level:2},{label:"High",level:3}],labelTpl:"Relevance {L}"}},input:{placeholder:"Videos with people",send:"Send"},searchResult:{found:"Found {count} videos",viewAll:"View All",noResult:"No videos found"},summary:{title:"Today's Summary",timeRange:"Data as of {time} today",highlights:"Highlights",more:"{count} videos"},error:{network:"Network error, please try again later",permission:"Permission denied",unknown:"Unknown error"},disclaimer:"Content generated by AI, please verify carefully",buttons:{close:"Close",back:"Back",confirm:"Confirm",cancel:"Cancel",upgrade:"Click to upgrade",upgradeHint:"Please contact customer service to upgrade"}},locales={zh:zh_CN,en:en_US};var AIChatUI=function(){function AIChatUI(container,options){var _options_logger,_options_locale,logger,lang;this.rootElement=null,this.messageContainer=null,this.inputElement=null,this.currentView="welcome",this.loadingElement=null,this.chatSuggestedData=null,this.welcomeExamplesContainer=null,this.quickActionsContainer=null,this._activePopover=null,this._quickActionsScrollUpdate=null,this._quickActionsResizeObserver=null,this._currentPlayingCard=null,this._currentRelevanceLevel=1,this.logger=null!=(_options_logger=options.logger)?_options_logger:createControlLogger("AIChat",logger),this.container=function(container){if("string"==typeof container){var element=document.getElementById(container);if(!element)throw new Error("[AIChatUI] 找不到容器: "+container);return element}return container}(container),this.options=options,this.locale=null!=(_options_locale=options.locale)?_options_locale:(void 0===(lang=options.language)&&(lang="zh"),locales[lang]||locales.zh),this.createUI();}var _proto=AIChatUI.prototype;return _proto.createUI=function(){this.rootElement=document.createElement("div");var rootClasses=["aichat-root","aichat-drawer"];this.options.isMobile&&rootClasses.push("aichat-mobile-popup"),this.rootElement.className=rootClasses.join(" ");var mainContainer=document.createElement("div");mainContainer.className="aichat-container "+(this.options.isMobile?"aichat-mobile":"aichat-desktop");var chatbgSvg='<svg id="'+(this.container.id||"aichat")+'-chatbg" viewBox="0 0 300 490" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="490" fill="none">\n    <defs>\n      <linearGradient id="paint_linear_0" x1="222.096954" x2="218.085587" y1="909.999207" y2="-0.00048828125" gradientUnits="userSpaceOnUse">\n        <stop stop-color="rgb(226,244,255)" offset="0.009" stop-opacity="1" />\n        <stop stop-color="rgb(205,228,255)" offset="0.330" stop-opacity="1" />\n        <stop stop-color="rgb(187,225,255)" offset="0.891" stop-opacity="1" />\n      </linearGradient>\n    </defs>\n    <rect width="300" height="490" fill="url(#paint_linear_0)" />\n  </svg>',encodedSvg=encodeURIComponent(chatbgSvg);mainContainer.style.backgroundImage='url("data:image/svg+xml,'+encodedSvg+'")',mainContainer.style.backgroundSize="cover",mainContainer.style.backgroundPosition="center";var welcomeView=this.createWelcomeView();mainContainer.appendChild(welcomeView),this.rootElement.appendChild(mainContainer);},_proto.createWelcomeView=function(){var _this=this,view=document.createElement("div");view.className="aichat-view aichat-welcome-view",view.dataset.view="welcome";var header=document.createElement("div");header.className="aichat-header";var iconWrapper=document.createElement("div");if(iconWrapper.className="aichat-ai-icon",iconWrapper.innerHTML='<img src="'+(this.container.id,'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAMAAADlRUG7AAACkVBMVEUAAACUlP+cnP/+/4j9/3vi6vygo//+/I78/4///4ieof/d9Pf++4ykpf+io/+hp/7m+Pajq////4iio/+kpP/+/4entP///4jB6+L/+JSlqf/52JVkubn9/4rh9OievP/J2v/F6u1fsspdrdWlxf39+ozU5/uozOzG6tHG2/nR79nK2v372qDU7eL66Kqy0/B5vcu96b/93qD3yX+GzK3L68rO7NzK2//525yqu/++1vqMsP3A59HM7N+10PrS7ub63KGNsv+Ut//n9/fO7tqNvuWb5pff8PWlxfvK2v/L7NSqyP3M7N+lwv+VuP/+/4zp9u6v0P/73bG53t2Y36Oiw/ulw/+V1MHJ69SBr/rD3fzc8+2RtP+80f+c2rH4z4b72p/50ImPs/97xL/73J6h4qyJ1Kma4qLy/fp8xsup5LiW4ZB8xbbO5PTF1/+v1976zo7v9/za5vyj3r385bSDysmOsf+HwtaUtv/44sK44tqAvOBqv7z94ah9zbG04NWC0p35475znv9xnP9wm/+Jrf91n/+buf93oP+Lrv+Or/+Gqv9tmf+P4Yahvf9/pf+T5IiH3IiK3oV8pP94y6iQsf+DqP95ov+VtP+Rs//40Ye6zv9vud2D14uWt/9yyLLA0v+lv/9su9S1yf+BzJ2X5ouuxv5swMt6zZ+D1ZGpwv9tw8VvxryT1qN+0Zp/0pR3xp9+136L0Z/725l5tfN1te5ztuluwaZqxpChxfaf3amZ2aeUvfOg6ZRpqvGUzdaz4rem3q5rva751Y5zzoT4zYJwvrmEtudur+aFveGj09xruMVZtb1hwKGF3H+aw+t5suSKxdx2vdXE6cSItfVgp+lau6yr5aqb0eY1kt52zY9RKeQFAAAAgnRSTlMABAgHBQUQDgsTDAkoLCQUETUYGR0dRy8hIj38/jcr7/wW/vxsQDv+0IZ8a2pHNv7+/v39/OG1rpJXVPzu59zLvrKZeVj94tfUx6SVkH18SzIe+vjNwKqCbmoo9vLx6ufc083GsK+ehFtTUP379+zdoZmTbFU76ePd2bKopHhqQOGqVllh7AAAC4pJREFUaN7slutrUmEcxx/XzOW8ZN4d1gYVtlgg1Na6UTGi1j1WregC0YoKuhf1opt6POcoHm80N8fGhk7awJb2JhRByd7uzV4M+mv6Pc85R4+bgW7Qqz7s7fj4/f2+z0/Rf1YjI6B/DGhbCP9aLZO3KDcCSlCjfwh4N2r1BoNeC+r1mZtbmAy8Bo1ardHoN7bI15cAI29U3aLUGtQ6m02nxmbZeoqiFBYmazCwXqOzmUwmndqwHjFotXp94wsDsUFtM+3e1W9Ta7TKNYvBq9dg9GBGdWklrBA/f9Zv061DTAan1un+vrDWDQKt1f9Q60z9/Sab2rAuMW6KyVZ/YZB2Q1tbm0KhaGsT1DIol0ZtA3T8Z5Wbzp47dw2jq9/xdkAO1BGbdtdvCvEqNhGwulU6JLUGArfIuvo6O1PRaDAYjXrv7Fytld8/gRkaGhp50b5KfOAvYuLdssdoNG7ZAmpiluFaGDQagx57249NpbggwzBehnF7U33X0QruFwqFTGZxMZPJLDsurNyx+Cjreo1Pj1pVVmONWQvgdyDrpygqxmAx4OImOne11wY+EZoNYQKBwCOns7u9+prIGSJzqyMGr1V1N35UZVZZsblV/I5QKsnLV96h2GDM6+XFbjox3dlXs8yuR7OFWZ5QYcnp7N0smsnhxXOrH3iLUWV++qvj7rsdYFaIaxZAaDvF+qNEyosnpqc7axb9MFQokMggXl4q5orDFTEMjp9bPfEm8Nr3x4HbZpVxkwLEUrSvSeCKeAzE07trVhwogJIQKC4tL5euSm6mODe0etIgtu95G/8Vj++3m0lkJOUcBI4xXpfL6xIST0xM70ISRgKFkCh2Oku50kPpuZa3yFdrQUwmbd9/6Xv8Z4d9B4g31Yov3mCpIOMFsTjqFIifS9/wCUgcChDvI5h0rmRBUrC1vthqtr98+7Yj3qHaYVaBuGbWx1kIDFoCFn+eSUxM96EqljCIA4FQAChg8S3UAMKod5w//+lnPbHuIEtFGZcIJPdzID4l7VYkBIEJkeWlUj430piYlAvE5492qOyrRn0MmgULrppdUZz4sbRbi7MBUVx05vK5q42K8azBbN9vtpP3JAlsIs1yScXMPBZ3oQpDIA5E+D9nMZ/PPUSNAO8YIoMZsK98TvI7eNBQZ2wUmcftul7tVngxBErCo6VSOp+zNCQWL4jZbjeDFwIrNgP82dvOsqNk0MxoVDRDrSFy9YK8Ci+ClyftzKXzuFsND9toVQFW657hQcc+Hsdg9/AbsVmMn4tCpYl4DM/6ABJ5vxiJCOJwqZhP50caFysUoAb2DB52dA/0bLVYLBd6Boa7n1QCu4I+eixIPoOHhnZJTte9TCQcCYexN1wspdP5q6hhs/CFvHVf7wXpW7r4mqX4J8x4KYqm6Rg/api15HR9JGKeYj6bzj9EzZghtWKwV7EBvNLbASH5wH6K4+goEXN4yX2Vbk1mwhWK6Wz6FhS+GTXg6NnQKr0dcCwZPjBDUVgcFBLDkisX5AH8AhC0k+lSFsSoKVoBRw9oqxyDwF6X2+VmvH6KYjmO48U+eiaVOFI5H/CzIzzJk8uDeAQ1zWA3kmA6yPoZ8ELgKAT2VcRBmptP3Kx0q5yZFCllQfyieXHPIel68O2AwG43GbTvM4hHidg7w80kbl4UTswXEM/x3rlSNplNf0DN0ztYnXW/jx2FwJA4NspSrO/GNm7Gz1+QFM2lEkKtLb/LmTmRfDKZhW41j+XQcKWscDti4IXAMRx4/PhJbp7CWpcnQcOWnxw6sxWfj3K5PDe3gLUL6SyIh+QIrWXYA4jn7Gd2lHjhWkKzPt+4eJmb9/HieRqKvX3rmX29PfJ75fLvuQWedDKZ3HsPrYkBwdy1zUfF3B6P24ObxfrGz6Ir3Mw4L6bpKZrbjtDmbofjY7m88FUqfoHWah7Gszo9Dk8JxB640iwMelsXFo/hx+X2jNNTU/RpspCBbz/KXwWS2eSX5N5XaI38acfcfpqG4jh+ElNv81I1MVMWpps6EXQEjCIIQycBFY1K0CgaQXzAxHu8xUuMW7tu7bI9jHbdMMWpmUZ9IJnIlixb4iL3BSFo1L/G32nL3HQPLEF90M8TMLJPv+f8fuf8toe7D2jQKQ9LO0FBQWCoLF48BM/i8Ujy4lOsRxKZVuVq+haNZsTP+0Ccr7a2zcpcvHlz8XEIbFMDQ2WJehKLGckhi+mQFGCalKspGo0+f6nwvK+vb3u+2npQMTszeXe3meWc8g77vXihmUO43DwS47DjzN4QE5D0CHMfxN1Z4ny1VVYRKcvnKatfhHLR1I2aaRsFOPy0y8Uzeg0eCpgAiDFOz4yY6IxGX3ar9AF5autGRUWkKp+4KlK/AOVQHZImTAyYlcAiVLAqdtplPAwvMvjoWj4AgbPE3du1KBei7BiIz+cT1xdFzi8hiOzAIu2dbjDRlA0CsyJTp5GPMpFVxRSIA8xqfDWl01nigYHu7eRP2vaKoqJIJHL+110m2lMRoH0jmqH0FSs4Kd/QRIyDw5JnXpUql0YAxBQWuxksxstwIp1O98p093YPgLgzp7bWtEPaYCqVAnnVvJ8qvSMIwEuZR1p/RqK9uKK9Q6Ywy4ohCIxZy9OMH+e1u0UQS4dxbaXTA70qA8DFK1tz3vzYsWNFQYWOlbmVFfyASdWvQTOUyIHd2ByfMIc9z0rVuYAFMYWb2+1ieB6LF+s+p3vf/BC/v3i3dosmuzUfYXFlsKi9bAHKFXdUAh/O/vjzKQjss7vdlNvhpdm46VKjum1LWVpSxRwW70VIq/v8+Y1K73vgovaIZQeZ08NFwQ+V9TfQrxDzykC8MPP7TiUwmH2cyyWGzC2WLjnEMpYTfYrYC2KxCWoLxK9V8SB4By8SiNxhKc5OlgpWdkCsvFRVdmTWZ1MP3mE3ALcStPCz/aeaW2q3QIpVNVhMYbGf4eH4JtD98XHdawVF3ImTNNceyeri1IezsI35Ia5ezfy4HwI73BgvB630Ck/u60taapu1y2u4gCKmHBKIJQ3qxGKVQZ1ucFAZqbfUbvpR2MGzS9AsqH4iZgJDK3l69hMIIEuvtOzwcKyXkrGLvAvE8w3j4y9UXuuw+AJSzZnV1lTNyquBwJwcmMKBmfC6rTOvVLeazDHOrph5Fm6sUzcNhvGpGTMWl2uRQrOFRAVR2gOBKSyGQcsVCGV/ANfcqYlPxGocFO4nluYDu04aDIappzIvxnS6sbHbmf+1NBfkJS+HXLSDkgPTEPhZ9tdKxDnOVTMdj8UEyi1PYYfuGbPE42Nj5Z0oU6Ow2AWwgeGhh3Ekp4Bb6cnOnAGf43x2YRpixySag/HPaDQ+ffxUwWAYKy8/kTWwWgsRHxYEn4PC+DhaDpwrFnx2aGQa1KZYLLAHxI9lwG7E4gsog9VSiHjFLdpnA63NB5NlAAfOI8bzUCBmMplNk49BrJq/GsrLobaIXQdL5EW+3ogK4eiG1tO0IPBCnsBoL8f5bSAG/H6BMY0mk8kvk4rY+NU4NXUbHo4OPzkDrV/caEUFsr76YJOeEXkxvO46yicGMwz5fo5PDI9MJpOjo1/Abvz6eGrqHlrtdL3qWVdHdjXifioc8uGGg61NJZqfxbQTz7eAw2/nXIlPn4bfvZPlSfwALXf3HedoJhSS2tqurUdzx2FFjM02v5vjQNz/DoPtk8nRlra2trDo83prrFo0lxzVM8qXbWAX3D5/IvGpH8Dy4eGPH0catKRWz3ICfRzNMWtbYfNFlhacftbn9CYSibf9Mlg8NHKbgIOjSa8/TqI5R1u683JPSOToAM9OvwWxwrvhjyC+hwBCS6LfA7nVeq3x0rqecCgWj8ensbc/AYGHGjag3w9xpMtq3VRSZ1bk/R+HQLwa/TGIYiuEN080jIw0NDSR6E9CkMVd1yyNl8x11egvQB7pKkb/+c9//hG+A8ZmEteXxLhAAAAAAElFTkSuQmCC" alt="AI Cloud Icon"/>'),this.options.isAICloudEnabled){header.classList.add("aichat-header-enabled");var topRow=document.createElement("div");topRow.className="aichat-header-top";var topBgSvg='<svg id="'+(this.container.id||"aichat")+'-header-top-bg" width="268" height="76" viewBox="0 0 268 76" fill="none" xmlns="http://www.w3.org/2000/svg">\n    <defs>\n      <linearGradient id="topGradient" x1="0" y1="0" x2="268" y2="76" gradientUnits="userSpaceOnUse">\n        <stop offset="0" stop-color="#E9F4FF" stop-opacity="0.7"/>\n        <stop offset="0.5" stop-color="#D6E9FF" stop-opacity="0.5"/>\n        <stop offset="1" stop-color="#C3DEFF" stop-opacity="0.3"/>\n      </linearGradient>\n    </defs>\n    <rect width="268" height="76" fill="url(#topGradient)"/>\n  </svg>',encodedTopBg=encodeURIComponent(topBgSvg);topRow.style.backgroundImage='url("data:image/svg+xml,'+encodedTopBg+'")',topRow.style.backgroundSize="cover",topRow.style.backgroundPosition="center";var bottomRow=document.createElement("div");bottomRow.className="aichat-header-bottom",bottomRow.style.backgroundColor="rgba(255, 255, 255, 0.3)",bottomRow.innerHTML='\n        <p class="aichat-description">'+this.locale.welcome.description+"</p>\n      ";var textWrapper=document.createElement("div");textWrapper.className="aichat-header-text";var headerHTML='<h1 class="aichat-title">'+this.locale.welcome.title+"</h1>";this.locale.welcome.subtitle&&(headerHTML+='<h2 class="aichat-subtitle">'+this.locale.welcome.subtitle+"</h2>"),textWrapper.innerHTML=headerHTML,topRow.appendChild(iconWrapper),topRow.appendChild(textWrapper),header.appendChild(topRow),header.appendChild(bottomRow);}else {var leftSide=document.createElement("div");leftSide.className="aichat-header-left",leftSide.appendChild(iconWrapper);var rightSide=document.createElement("div");rightSide.className="aichat-header-right";var titleElement=document.createElement("h1");titleElement.className="aichat-title",titleElement.textContent=this.locale.welcome.disabledTitle;var descElement=document.createElement("p");descElement.className="aichat-description",descElement.textContent=this.locale.welcome.disabledDescription,rightSide.appendChild(titleElement),rightSide.appendChild(descElement),header.appendChild(leftSide),header.appendChild(rightSide);}if(this.options.isAICloudEnabled){view.classList.add("aichat-welcome-enabled");var body1=document.createElement("div");body1.className="aichat-body",body1.appendChild(header),this.locale.welcome.exampleQueries&&this.locale.welcome.exampleQueries.length>0&&(this.welcomeExamplesContainer=document.createElement("div"),this.welcomeExamplesContainer.className="aichat-examples aichat-examples-enabled",this.locale.welcome.exampleQueries.forEach(function(query){var exampleBtn=document.createElement("button");exampleBtn.className="aichat-example-btn",exampleBtn.innerHTML='<span class="aichat-example-icon">'+getExampleIconSvg(_this.container.id||"aichat")+"</span>"+query,exampleBtn.onclick=function(){_this.handleSendMessage(query);},_this.welcomeExamplesContainer.appendChild(exampleBtn);}),body1.appendChild(this.welcomeExamplesContainer)),view.appendChild(body1);var footer=this.createFooter();view.appendChild(footer);}else {var body=document.createElement("div");body.className="aichat-body",body.appendChild(header);var disabledContent=document.createElement("div");if(disabledContent.className="aichat-disabled-content",disabledContent.appendChild(this._renderFeatureTable()),this.options.onUpgradeService){var upgradeBtn=document.createElement("button");upgradeBtn.className="aichat-upgrade-btn",upgradeBtn.textContent=this.locale.buttons.upgrade,upgradeBtn.onclick=function(){return _this.options.onUpgradeService()},disabledContent.appendChild(upgradeBtn);}else {var upgradeHint=document.createElement("p");upgradeHint.className="aichat-upgrade-hint",upgradeHint.textContent=this.locale.buttons.upgradeHint,disabledContent.appendChild(upgradeHint);}body.appendChild(disabledContent),view.appendChild(body);}return view},_proto.createChatView=function(){var view=document.createElement("div");view.className="aichat-view aichat-chat-view",view.dataset.view="chat",this.messageContainer=document.createElement("div"),this.messageContainer.className="aichat-messages",view.appendChild(this.messageContainer);var footer=this.createFooter();return view.appendChild(footer),view},_proto.createFooter=function(){var _this=this,footer=document.createElement("div");footer.className="aichat-footer",this.quickActionsContainer=document.createElement("div"),this.quickActionsContainer.className="aichat-quick-actions",[{sequenceNo:1,actionType:"search",actionName:this.locale.quickActions.search.label,messageContent:this.locale.quickActions.search.message,children:null},{sequenceNo:2,actionType:"summary",actionName:this.locale.quickActions.summary.label,messageContent:this.locale.quickActions.summary.message,children:null},{sequenceNo:3,actionType:"highlights",actionName:this.locale.quickActions.highlights.label,messageContent:this.locale.quickActions.highlights.message,children:null}].forEach(function(item){var btn=_this._createQuickActionButton(item);_this.quickActionsContainer.appendChild(btn);});var relevanceBtn=this._createQuickActionButton(this._buildBuiltinRelevanceAction());this.quickActionsContainer.appendChild(relevanceBtn),this._setupQuickActionsScroll(),footer.appendChild(this.quickActionsContainer);var inputGroup=document.createElement("div");inputGroup.className="aichat-input-group",this.inputElement=document.createElement("input"),this.inputElement.type="text",this.inputElement.className="aichat-input",this.inputElement.placeholder=this.locale.input.placeholder,this.inputElement.addEventListener("keypress",function(e){"Enter"===e.key&&_this.inputElement.value.trim()&&_this.handleSendMessage(_this.inputElement.value.trim());});var sendBtn=document.createElement("button");sendBtn.className="aichat-send-btn",sendBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">\n    <circle cx="12" cy="12" r="11" fill="#648FFC"/>\n    <path d="M12.5303 6.21967L16.2803 9.96967C16.5732 10.2626 16.5732 10.7374 16.2803 11.0303C15.9874 11.3232 15.5126 11.3232 15.2197 11.0303L12.75 8.56066L12.75 17.25C12.75 17.6642 12.4142 18 12 18C11.5858 18 11.25 17.6642 11.25 17.25L11.25 8.56066L8.78033 11.0303C8.48744 11.3232 8.01256 11.3232 7.71967 11.0303C7.42678 10.7374 7.42678 10.2626 7.71967 9.96967L11.4697 6.21967C11.7626 5.92678 12.2374 5.92678 12.5303 6.21967Z" fill="#FFFFFF" fill-rule="evenodd"/>\n  </svg>',sendBtn.onclick=function(){_this.inputElement.value.trim()&&_this.handleSendMessage(_this.inputElement.value.trim());},inputGroup.appendChild(this.inputElement),inputGroup.appendChild(sendBtn),footer.appendChild(inputGroup);var disclaimer=document.createElement("div");return disclaimer.className="aichat-disclaimer",disclaimer.textContent=this.locale.disclaimer,footer.appendChild(disclaimer),footer},_proto._createQuickActionButton=function(item){var _this=this,btn=document.createElement("button");btn.className="aichat-quick-btn",btn.title=item.actionName,btn.type="button",btn.dataset.actionType=item.actionType;var hasChildren=Array.isArray(item.children)&&item.children.length>0,label=document.createElement("span");if(label.className="aichat-quick-btn__label",label.textContent=item.actionName,btn.appendChild(label),hasChildren){btn.classList.add("aichat-quick-btn--has-children"),btn.dataset.hasChildren="true",btn.setAttribute("aria-haspopup","menu"),btn.setAttribute("aria-expanded","false");var caret=document.createElement("span");caret.className="aichat-quick-btn__caret",caret.innerHTML='<svg id="'+(this.container.id||"aichat")+'-caret-down" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none">\n    <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />\n  </svg>',caret.setAttribute("aria-hidden","true"),btn.appendChild(caret),btn.addEventListener("click",function(e){e.stopPropagation(),_this._activePopover&&_this._activePopover.anchor===btn?_this._closeActionPopover():_this._openActionPopover(btn,item.children,function(child){_this._handleActionLeafClick(child);},{activeLevel:"builtinRelevance"===item.actionType?_this._currentRelevanceLevel:void 0});}),btn.addEventListener("keydown",function(e){if("Enter"===e.key||" "===e.key||"ArrowDown"===e.key||"ArrowUp"===e.key){if(e.preventDefault(),_this._activePopover&&_this._activePopover.anchor===btn)return void _this._closeActionPopover();_this._openActionPopover(btn,item.children,function(child){return _this._handleActionLeafClick(child)},{focusFirst:true,activeLevel:"builtinRelevance"===item.actionType?_this._currentRelevanceLevel:void 0});}});}else btn.addEventListener("click",function(){_this._closeActionPopover(),_this._handleActionLeafClick(item);});return btn},_proto._handleActionLeafClick=function(item){if("builtinRelevance"===item.actionType&&item.payload&&this.quickActionsContainer){var level=item.payload.level,label=item.payload.label,parent=this.quickActionsContainer.querySelector('.aichat-quick-btn[data-action-type="builtinRelevance"]');if(parent&&"number"==typeof level){var _this_locale_quickActions_relevance,newLabel=((null==(_this_locale_quickActions_relevance=this.locale.quickActions.relevance)?void 0:_this_locale_quickActions_relevance.labelTpl)||"相关度 {L}").replace("{L}",label||String(level)),labelEl=parent.querySelector(".aichat-quick-btn__label");labelEl&&(labelEl.textContent=newLabel),parent.title=newLabel;}"number"==typeof level&&(this._currentRelevanceLevel=level,this.options.onRelevanceLevelChange(level));}else this.options.onQuickAction(item.actionType,item.messageContent),this.scrollToBottom();},_proto._buildBuiltinRelevanceAction=function(){var r=this.locale.quickActions.relevance||{},options=Array.isArray(r.options)?r.options:[{label:"低",level:1},{label:"中",level:2},{label:"高",level:3}],labelTpl=r.labelTpl||"相关度 {L}",defaultOption=options.find(function(o){return 1===o.level})||options[options.length-1];return {sequenceNo:9999,actionType:"builtinRelevance",actionName:labelTpl.replace("{L}",defaultOption.label),messageContent:"",children:options.map(function(o,i){return {sequenceNo:i+1,actionType:"builtinRelevance",actionName:o.label,messageContent:"",children:null,payload:{level:o.level,label:o.label}}})}},_proto._renderFeatureTable=function(){var f=this.locale.features||{},items=Array.isArray(f.items)?f.items:[],table=document.createElement("div");table.className="aichat-feature-table";var highlight=document.createElement("span");highlight.className="aichat-feature-table__highlight",table.appendChild(highlight);var head=document.createElement("div");head.className="aichat-feature-table__row aichat-feature-table__row--head",head.innerHTML='<span class="aichat-col aichat-col-name">'+(f.title||"")+'</span><span class="aichat-col aichat-col-basic">'+(f.basicLabel||"")+'</span><span class="aichat-col aichat-col-ai">'+(f.aiLabel||"")+"</span>",table.appendChild(head);var checkSvg='<svg viewBox="0 0 20 20" width="20" height="20" fill="none" focusable="false" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',crossSvg='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" focusable="false" aria-hidden="true"><path d="M5 5l10 10M15 5l-10 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';return items.forEach(function(it,idx){var row=document.createElement("div");row.className="aichat-feature-table__row",idx%2==0&&row.classList.add("aichat-feature-table__row--alt"),idx%2==1&&row.classList.add("aichat-feature-table__row--white");var name=document.createElement("span");name.className="aichat-col aichat-col-name";var nameLabel=document.createElement("span");if(nameLabel.className="aichat-col-name__label",nameLabel.textContent=it.name||"",name.appendChild(nameLabel),it.tag){var tag=document.createElement("span");tag.className="aichat-col-name__tag",tag.textContent=it.tag,name.appendChild(tag);}var basic=document.createElement("span");basic.className="aichat-col aichat-col-basic",basic.innerHTML=it.basic?checkSvg:crossSvg,basic.classList.add(it.basic?"aichat-is-yes":"aichat-is-no");var ai=document.createElement("span");ai.className="aichat-col aichat-col-ai",ai.innerHTML=it.ai?checkSvg:crossSvg,ai.classList.add(it.ai?"aichat-is-yes":"aichat-is-no"),row.appendChild(name),row.appendChild(basic),row.appendChild(ai),table.appendChild(row);}),table},_proto._openActionPopover=function(anchor,items,onSelect,opts){var _this=this;if(void 0===opts&&(opts={}),this._closeActionPopover(),this.rootElement&&this.quickActionsContainer&&items.length){var popover=document.createElement("div");popover.className="aichat-quickaction-popover",popover.setAttribute("role","menu");var list=document.createElement("ul");list.className="aichat-quickaction-popover__list",items.forEach(function(child,idx){var _child_payload,li=document.createElement("li");li.className="aichat-quickaction-popover__item",li.setAttribute("role","menuitem"),li.tabIndex=-1,li.style.padding="0 12px",null!=opts.activeLevel&&(null==(_child_payload=child.payload)?void 0:_child_payload.level)===opts.activeLevel&&(li.style.color="rgba(64, 122, 255, 1)",li.style.fontWeight="600"),li.textContent=child.actionName,li.title=child.actionName,li.dataset.index=String(idx),li.addEventListener("click",function(e){e.stopPropagation(),_this._closeActionPopover(),onSelect(child);}),li.addEventListener("keydown",function(e){var total=items.length;if("ArrowDown"===e.key){e.preventDefault();var next=list.querySelector('[data-index="'+(idx+1)%total+'"]');null==next||next.focus();}else if("ArrowUp"===e.key){e.preventDefault();var prev=list.querySelector('[data-index="'+(idx-1+total)%total+'"]');null==prev||prev.focus();}else "Enter"===e.key||" "===e.key?(e.preventDefault(),_this._closeActionPopover(),onSelect(child)):"Escape"===e.key?(e.preventDefault(),_this._closeActionPopover(),anchor.focus()):"Tab"===e.key&&_this._closeActionPopover();}),list.appendChild(li);}),popover.appendChild(list),this.rootElement.appendChild(popover),this._positionPopover(popover,anchor),anchor.setAttribute("aria-expanded","true"),anchor.dataset.open="true",this.quickActionsContainer.dataset.popoverOpen="true";var onDocClick=function(e){popover.contains(e.target)||anchor.contains(e.target)||_this._closeActionPopover();},onEsc=function(e){"Escape"===e.key&&(_this._closeActionPopover(),anchor.focus());},onScroll=function(){_this._closeActionPopover();},onResize=function(){_this._positionPopover(popover,anchor);};setTimeout(function(){return document.addEventListener("mousedown",onDocClick,true)},0),document.addEventListener("keydown",onEsc,true),this.quickActionsContainer.addEventListener("scroll",onScroll),window.addEventListener("resize",onResize);if(this._activePopover={popover:popover,anchor:anchor,cleanup:function(){var _this_quickActionsContainer;document.removeEventListener("mousedown",onDocClick,true),document.removeEventListener("keydown",onEsc,true),null==(_this_quickActionsContainer=_this.quickActionsContainer)||_this_quickActionsContainer.removeEventListener("scroll",onScroll),window.removeEventListener("resize",onResize);}},opts.focusFirst){var first=list.querySelector('[data-index="0"]');null==first||first.focus();}}},_proto._positionPopover=function(popover,anchor){popover.style.position="absolute",popover.style.visibility="hidden",popover.style.left="0px",popover.style.top="0px";var popRect=popover.getBoundingClientRect(),anchorRect=anchor.getBoundingClientRect(),rootRect=this.rootElement.getBoundingClientRect(),containerW=rootRect.width,containerH=rootRect.height,anchorTop=anchorRect.top-rootRect.top,anchorBottom=anchorRect.bottom-rootRect.top,anchorLeft=anchorRect.left-rootRect.left,anchorRight=anchorRect.right-rootRect.left,placement="top",top=anchorTop-popRect.height-6;top<4&&(placement="bottom",top=anchorBottom+6),top+popRect.height>containerH-4&&(top=Math.max(4,containerH-popRect.height-4));var left=anchorLeft;left+popRect.width>containerW-4&&(left=anchorRight-popRect.width),left<4&&(left=4),left+popRect.width>containerW-4&&(left=Math.max(4,containerW-popRect.width-4)),popover.dataset.placement=placement,popover.style.left=left+"px",popover.style.top=top+"px",popover.style.visibility="visible";},_proto._closeActionPopover=function(){if(this._activePopover){var _this__activePopover=this._activePopover,popover=_this__activePopover.popover,anchor=_this__activePopover.anchor;(0, _this__activePopover.cleanup)(),popover.remove(),anchor.setAttribute("aria-expanded","false"),delete anchor.dataset.open,this.quickActionsContainer&&delete this.quickActionsContainer.dataset.popoverOpen,this._activePopover=null;}},_proto._setupQuickActionsScroll=function(){var el=this.quickActionsContainer;if(el){this._quickActionsScrollUpdate&&(el.removeEventListener("scroll",this._quickActionsScrollUpdate),this._quickActionsScrollUpdate=null),this._quickActionsResizeObserver&&(this._quickActionsResizeObserver.disconnect(),this._quickActionsResizeObserver=null);var isDragging=false,startX=0,scrollLeftStart=0,update=function(){var canScrollLeft=el.scrollLeft>.5,canScrollRight=el.scrollLeft+el.clientWidth<el.scrollWidth-.5;el.toggleAttribute("data-can-scroll-left",canScrollLeft),el.toggleAttribute("data-can-scroll-right",canScrollRight),el.scrollWidth>el.clientWidth?isDragging||(el.style.cursor="grab"):el.style.cursor="";};el.addEventListener("wheel",function(e){el.scrollWidth<=el.clientWidth||Math.abs(e.deltaY)>Math.abs(e.deltaX)&&(e.preventDefault(),el.scrollLeft+=e.deltaY);},{passive:false});el.addEventListener("mousedown",function(e){0!==e.button||el.scrollWidth<=el.clientWidth||(isDragging=true,startX=e.pageX,scrollLeftStart=el.scrollLeft,el.style.cursor="grabbing",el.style.userSelect="none",e.preventDefault());}),document.addEventListener("mousemove",function(e){if(isDragging){var dx=e.pageX-startX;el.scrollLeft=scrollLeftStart-dx;}}),document.addEventListener("mouseup",function(){isDragging&&(isDragging=false,el.style.cursor="",el.style.userSelect="");}),el.addEventListener("scroll",update),this._quickActionsScrollUpdate=update,"undefined"!=typeof ResizeObserver&&(this._quickActionsResizeObserver=new ResizeObserver(function(){return update()}),this._quickActionsResizeObserver.observe(el)),requestAnimationFrame(update),setTimeout(update,100),setTimeout(update,500);}},_proto._handleVideoCardClick=function(video,event){var target=event.currentTarget,card=null==target?void 0:target.closest(".aichat-video-card");this._currentPlayingCard&&this._currentPlayingCard!==card&&VideoCard.clearPlaying(this._currentPlayingCard),card&&(VideoCard.markPlaying(card),this._currentPlayingCard=card),this.options.onVideoPlay(video);},_proto.handleSendMessage=function(message){this.inputElement&&(this.inputElement.value=""),this.options.onSendMessage(message),this.scrollToBottom();},_proto.scrollToBottom=function(){var _this_rootElement,body=null==(_this_rootElement=this.rootElement)?void 0:_this_rootElement.querySelector(".aichat-body");body&&setTimeout(function(){body.scrollTop=body.scrollHeight;},100);},_proto.getElement=function(){return this.rootElement},_proto.addMessage=function(message){if(!this.messageContainer){var body=this.rootElement.querySelector(".aichat-body");body&&(this.messageContainer=document.createElement("div"),this.messageContainer.className="aichat-messages",body.appendChild(this.messageContainer));}if(this.messageContainer){var bubble=MessageBubble.create(message);this.messageContainer.appendChild(bubble);var body1=this.rootElement.querySelector(".aichat-body");body1&&setTimeout(function(){body1.scrollTop=body1.scrollHeight;},100);}},_proto.showSearchResult=function(videos,query){var _this=this;if(this.messageContainer){var resultContainer=document.createElement("div");resultContainer.className="aichat-search-result";var resultText=document.createElement("div");resultText.className="aichat-search-result-text",resultText.textContent=this.locale.searchResult.found.replace("{count}",videos.length.toString()),resultContainer.appendChild(resultText);var previewVideos=videos.slice(0,4),videoGrid=VideoCard.createGrid(previewVideos,function(video,e){_this._handleVideoCardClick(video,e);},2);if(resultContainer.appendChild(videoGrid),videos.length>4){var viewAllBtn=document.createElement("button");viewAllBtn.className="aichat-view-all-btn",viewAllBtn.textContent=this.locale.searchResult.viewAll+" >",viewAllBtn.onclick=function(){return _this.showVideoListView(videos,_this.locale.searchResult.found.replace("{count}",videos.length.toString()))},resultContainer.appendChild(viewAllBtn);}this.messageContainer.appendChild(resultContainer),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight,_this.scrollToBottom();},100);}},_proto.showVideoListView=function(videos,title){var _this=this,listView=document.createElement("div");listView.className="aichat-video-list-view";var header=document.createElement("div");header.className="aichat-video-list-header",header.innerHTML='\n      <button class="aichat-back-btn">'+('\n    <svg id="'+(this.container.id||"aichat")+'-icon-back" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.000000" height="16.000000" fill="none" customFrame="#000000">\n      <rect width="16.000000" height="16.000000" x="0.000000" y="0.000000" />\n      <path d="M10.0829 3.40375L10.7706 4.1298L6.68403 7.99899L10.7697 11.8486L10.0838 12.5764L5.229 8.00088L10.0829 3.40375Z" fill="rgb(89,89,89)" fill-rule="evenodd" />\n      <path d="M10.7706 4.1298L6.68403 7.99899L10.7697 11.8486L10.0838 12.5764L5.229 8.00088L10.0829 3.40375L10.7706 4.1298Z" fill-rule="evenodd" stroke="rgb(0,0,0)" stroke-opacity="0" stroke-width="1.000000" />\n    </svg>\n  </button>\n      <h2>')+title+'</h2>\n      <button class="aichat-video-list-close-btn">×</button>\n    ',header.querySelector(".aichat-back-btn").addEventListener("click",function(){listView.remove();}),header.querySelector(".aichat-video-list-close-btn").addEventListener("click",function(){_this.options.onClose();}),listView.appendChild(header);var videoGrid=VideoCard.createGrid(videos,function(video,e){_this._handleVideoCardClick(video,e);},2);videoGrid.classList.add("aichat-video-list-grid"),listView.appendChild(videoGrid),this.rootElement.querySelector(".aichat-container").appendChild(listView);},_proto.showSummary=function(summary){var _this=this,summaryView=document.createElement("div");summaryView.className="aichat-summary-view";var title=document.createElement("h2");title.className="aichat-summary-title",title.textContent=summary.title,summaryView.appendChild(title);var stats=document.createElement("div");if(stats.className="aichat-summary-statistics",stats.textContent=summary.content,summaryView.appendChild(stats),summary.highlights&&summary.highlights.length>0){var divider=document.createElement("hr");divider.className="aichat-summary-divider",summaryView.appendChild(divider);var highlightsTitle=document.createElement("h3");highlightsTitle.className="aichat-highlights-title",highlightsTitle.textContent=this.locale.summary.highlights,summaryView.appendChild(highlightsTitle),summary.highlights.forEach(function(highlight){var highlightItem=document.createElement("div");highlightItem.className="aichat-highlight-item";var highlightHeader=document.createElement("div");highlightHeader.className="aichat-highlight-header";var highlightTitle=document.createElement("div");if(highlightTitle.className="aichat-highlight-title",highlightTitle.textContent=highlight.title,highlightHeader.appendChild(highlightTitle),highlight.videoCount>2){var moreBtn=document.createElement("button");moreBtn.className="aichat-highlight-more-btn",moreBtn.textContent="共"+highlight.videoCount+"条 >",moreBtn.onclick=function(){return _this.showVideoListView(highlight.videos,highlight.title)},highlightHeader.appendChild(moreBtn);}highlightItem.appendChild(highlightHeader);var previewVideos=highlight.videos.slice(0,2),videoGrid=VideoCard.createGrid(previewVideos,function(video,e){_this._handleVideoCardClick(video,e);},2);highlightItem.appendChild(videoGrid),summaryView.appendChild(highlightItem);});}this.messageContainer&&(this.messageContainer.appendChild(summaryView),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight;},100));},_proto.showError=function(message){var _this=this,errorElement=document.createElement("div");errorElement.className="aichat-error",errorElement.textContent=message,this.messageContainer&&(this.messageContainer.appendChild(errorElement),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight;},100));},_proto.showLoading=function(){var _this=this;this.hideLoading(),this.loadingElement=document.createElement("div"),this.loadingElement.className="aichat-loading",this.loadingElement.innerHTML='\n      <div class="aichat-loading-dots">\n        <span></span>\n        <span></span>\n        <span></span>\n      </div>\n    ',this.messageContainer&&(this.messageContainer.appendChild(this.loadingElement),setTimeout(function(){_this.messageContainer.scrollTop=_this.messageContainer.scrollHeight,_this.scrollToBottom();},100));},_proto.hideLoading=function(){this.loadingElement&&(this.loadingElement.remove(),this.loadingElement=null);},_proto.switchView=function(viewType){if(this.currentView!==viewType){var container=this.rootElement.querySelector(".aichat-container");if(container){var currentViewElement=container.querySelector('[data-view="'+this.currentView+'"]');currentViewElement&&(currentViewElement.style.display="none");var newViewElement=container.querySelector('[data-view="'+viewType+'"]');newViewElement||"chat"===viewType&&(newViewElement=this.createChatView(),container.appendChild(newViewElement)),newViewElement&&(newViewElement.style.display="flex"),this.currentView=viewType;}}},_proto.destroy=function(){this._closeActionPopover(),this._quickActionsResizeObserver&&(this._quickActionsResizeObserver.disconnect(),this._quickActionsResizeObserver=null),this._quickActionsScrollUpdate&&this.quickActionsContainer&&(this.quickActionsContainer.removeEventListener("scroll",this._quickActionsScrollUpdate),this._quickActionsScrollUpdate=null),this._currentPlayingCard&&(VideoCard.clearPlaying(this._currentPlayingCard),this._currentPlayingCard=null),this.rootElement&&(this.rootElement.remove(),this.rootElement=null),this.messageContainer=null,this.inputElement=null,this.welcomeExamplesContainer=null,this.quickActionsContainer=null;},_proto.updateChatSuggested=function(data){var _this=this;if(this.logger.log("[AIChatUI] 更新推荐内容",data),this.chatSuggestedData=data,this.welcomeExamplesContainer&&data.searchKeywordList&&data.searchKeywordList.length>0&&(this.welcomeExamplesContainer.innerHTML="",data.searchKeywordList.forEach(function(item){var exampleBtn=document.createElement("button");exampleBtn.className="aichat-example-btn",exampleBtn.innerHTML='<span class="aichat-example-icon">'+getExampleIconSvg(_this.container.id||"aichat")+"</span>"+item.messageContent,exampleBtn.onclick=function(){_this.handleSendMessage(item.messageContent),_this.scrollToBottom();},_this.welcomeExamplesContainer.appendChild(exampleBtn);})),this.quickActionsContainer&&data.actionList&&data.actionList.length>0){this._closeActionPopover(),this.quickActionsContainer.innerHTML="",data.actionList.forEach(function(item){var btn=_this._createQuickActionButton(item);_this.quickActionsContainer.appendChild(btn);});var relevanceBtn=this._createQuickActionButton(this._buildBuiltinRelevanceAction());this.quickActionsContainer.appendChild(relevanceBtn),this._setupQuickActionsScroll();}if(data.messageContent){var _this_rootElement,descElement=null==(_this_rootElement=this.rootElement)?void 0:_this_rootElement.querySelector(".aichat-description");descElement&&(descElement.textContent=data.messageContent);}},AIChatUI}();function asyncGeneratorStep$1$1(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$1$1(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$1$1(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$1$1(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _extends$1$3(){return _extends$1$3=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$1$3.apply(this,arguments)}function _set_prototype_of$1$3(o,p){return _set_prototype_of$1$3=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$1$3(o,p)}function _ts_generator$1$1(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var API_getChatSuggested="/api/service/open/cloud/intelligent/storage/chat/suggested",API_sendAIChatCompletions="/api/service/open/cloud/intelligent/storage/chat/completions",Services=function(CoreServices){function Services(options){var _this;return (_this=CoreServices.call(this)||this).updateOptions(options),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$1$3(subClass,superClass);}(Services,CoreServices);var _proto=Services.prototype;return _proto.updateOptions=function(options){if(options){var baseURL=options.baseURL,rest=function(source,excluded){if(null==source)return {};var key,i,target={},sourceKeys=Object.getOwnPropertyNames(source);for(i=0;i<sourceKeys.length;i++)key=sourceKeys[i],excluded.indexOf(key)>=0||Object.prototype.propertyIsEnumerable.call(source,key)&&(target[key]=source[key]);return target}(options,["baseURL"]);CoreServices.prototype.updateOptions.call(this,_extends$1$3({},rest,void 0!==baseURL?{env:{domain:baseURL}}:{}));}},_proto.getChatSuggested=function(){return _async_to_generator$1$1(function(){var _this_options_accessToken,url;return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return url=API_getChatSuggested+"?accessToken="+(null!=(_this_options_accessToken=this.options.accessToken)?_this_options_accessToken:""),[4,this.get(url).then(function(response){return _async_to_generator$1$1(function(){return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return [4,response.json()];case 1:return [2,_state.sent()]}})})()}).then(function(result){return result.meta?{code:result.meta.code,msg:result.meta.message,data:result.data}:result}).catch(function(){return {code:-1,msg:"获取推荐内容失败"}})];case 1:return [2,_state.sent()]}})}).call(this)},_proto.sendAIChatCompletions=function(message,options){return _async_to_generator$1$1(function(){var _this_options,deviceSerial,channelNo,accessToken,body;return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return _this_options=this.options,deviceSerial=_this_options.deviceSerial,channelNo=_this_options.channelNo,accessToken=_this_options.accessToken,body={messages:[{content:message,role:"user"}],deviceSerial:deviceSerial,localIndex:channelNo+""},(null==options?void 0:options.relevanceLevel)&&[1,2,3].includes(options.relevanceLevel)&&(body.relevanceLevel=options.relevanceLevel),[4,this.post(API_sendAIChatCompletions,{headers:{"Content-Type":"application/json",accessToken:null!=accessToken?accessToken:""},body:JSON.stringify(body)}).then(function(response){return _async_to_generator$1$1(function(){return _ts_generator$1$1(this,function(_state){switch(_state.label){case 0:return [4,response.json()];case 1:return [2,_state.sent()]}})})()}).then(function(result){var _result_data_choices_,_result_data;return result.meta?{code:result.meta.code,msg:result.meta.message,data:null==(_result_data=result.data)||null==(_result_data_choices_=_result_data.choices[0])?void 0:_result_data_choices_.message}:result}).catch(function(){return {code:-1,msg:"云存储录像查询失败，请重试"}})];case 1:return [2,_state.sent()]}})}).call(this)},Services}(Services$1);function asyncGeneratorStep$6(gen,resolve,reject,_next,_throw,key,arg){try{var info=gen[key](arg),value=info.value;}catch(error){return void reject(error)}info.done?resolve(value):Promise.resolve(value).then(_next,_throw);}function _async_to_generator$6(fn){return function(){var self=this,args=arguments;return new Promise(function(resolve,reject){var gen=fn.apply(self,args);function _next(value){asyncGeneratorStep$6(gen,resolve,reject,_next,_throw,"next",value);}function _throw(err){asyncGeneratorStep$6(gen,resolve,reject,_next,_throw,"throw",err);}_next(void 0);})}}function _extends$l(){return _extends$l=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$l.apply(this,arguments)}function _set_prototype_of$l(o,p){return _set_prototype_of$l=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$l(o,p)}function _ts_generator$6(thisArg,body){var f,y,t,_={label:0,sent:function(){if(1&t[0])throw t[1];return t[1]},trys:[],ops:[]},g=Object.create(("function"==typeof Iterator?Iterator:Object).prototype),d=Object.defineProperty;return d(g,"next",{value:verb(0)}),d(g,"throw",{value:verb(1)}),d(g,"return",{value:verb(2)}),"function"==typeof Symbol&&d(g,Symbol.iterator,{value:function(){return this}}),g;function verb(n){return function(v){return function(op){if(f)throw new TypeError("Generator is already executing.");for(;g&&(g=0,op[0]&&(_=0)),_;)try{if(f=1,y&&(t=2&op[0]?y.return:op[0]?y.throw||((t=y.return)&&t.call(y),0):y.next)&&!(t=t.call(y,op[1])).done)return t;switch(y=0,t&&(op=[2&op[0],t.value]),op[0]){case 0:case 1:t=op;break;case 4:return _.label++,{value:op[1],done:!1};case 5:_.label++,y=op[1],op=[0];continue;case 7:op=_.ops.pop(),_.trys.pop();continue;default:if(!(t=_.trys,(t=t.length>0&&t[t.length-1])||6!==op[0]&&2!==op[0])){_=0;continue}if(3===op[0]&&(!t||op[1]>t[0]&&op[1]<t[3])){_.label=op[1];break}if(6===op[0]&&_.label<t[1]){_.label=t[1],t=op;break}if(t&&_.label<t[2]){_.label=t[2],_.ops.push(op);break}t[2]&&_.ops.pop(),_.trys.pop();continue}op=body.call(thisArg,_);}catch(e){op=[6,e],y=0;}finally{f=t=0;}if(5&op[0])throw op[1];return {value:op[0]?op[1]:void 0,done:true}}([n,v])}}}var AICHAT_LOCALES={zh:zh_CN,en:en_US},EVENTS={open:"open",close:"close",messageSent:"messageSent",quickAction:"quickAction",videoPlay:"videoPlay",viewAll:"viewAll",upgradeService:"upgradeService",error:"error"},DefaultOptions$1={language:"zh",isMobile:false,initialMessages:[],suggestedQueries:[],isAICloudEnabled:true,baseURL:"https://open.ys7.com",drawerPlacement:"right",drawerWidth:375,drawerHeight:512},AIChat$1=function(_ControlCoreMixin){function AIChat(options){var _this,_this1,mergedOptions=Object.assign({},DefaultOptions$1,options);_this=_ControlCoreMixin.call(this,mergedOptions,{name:"AIChat",prefixLocaleKey:"aichat",locales:AICHAT_LOCALES,defaults:{env:{domain:mergedOptions.baseURL}},createServices:function(serviceOptions){return new Services(serviceOptions)}})||this,_this1=_this,_this._currentRelevanceLevel=1,_this._drawer=null,_this.options=mergedOptions,_this.isOpen=false,_this.messageHistory=_this.options.initialMessages||[],_this.currentSearchResult=[],_this.chatSuggestedData=null;var container=_this.options.container||document.body;_this.aiChatUI=new AIChatUI(container,{language:_this.options.language||"zh",isMobile:_this.options.isMobile||false,isAICloudEnabled:false!==_this.options.isAICloudEnabled,logger:_this.logger,locale:_this.messages,onClose:function(){return _this.close()},onSendMessage:function(message){return _async_to_generator$6(function(){return _ts_generator$6(this,function(_state){switch(_state.label){case 0:return [4,_this1.handleUserMessage(message)];case 1:return [2,_state.sent()]}})})()},onQuickAction:function(actionType,messageContent){return _this.handleQuickAction(actionType,messageContent)},onVideoPlay:function(video){return _this.handleVideoPlay(video)},onViewAll:function(videos){return _this.handleViewAll(videos)},onRelevanceLevelChange:function(level){_this._currentRelevanceLevel=level;},onUpgradeService:_this.options.onUpgradeService?function(){return _this.handleUpgradeService()}:void 0});var left,right,root=_this.aiChatUI.getElement();if(root){var _this_options_drawerWidth,_this_options_drawerHeight,drawerContainer=(left=container,(null!=(right=HTMLElement)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)?container:document.getElementById(container)||document.body),position=window.getComputedStyle(drawerContainer).position;drawerContainer===document.body||position&&"static"!==position||(drawerContainer.style.position="relative"),_this._drawer=new Drawer(drawerContainer,{placement:AIChat._resolveDrawerPlacement(_this.options.drawerPlacement),width:null!=(_this_options_drawerWidth=_this.options.drawerWidth)?_this_options_drawerWidth:375,height:null!=(_this_options_drawerHeight=_this.options.drawerHeight)?_this_options_drawerHeight:512,showHeader:false,showMask:true,maskClosable:true,closeOnEscape:true,className:"aichat-drawer-panel",content:root,onOpenChange:function(open){return _this._handleDrawerOpenChange(open)}});}return _this.logger.log("1.0.0-beta.1  init"),false!==_this.options.isAICloudEnabled&&_this.services.accessToken&&_this.loadChatSuggested(),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$l(subClass,superClass);}(AIChat,_ControlCoreMixin);var _proto=AIChat.prototype;return _proto.handleUserMessage=function(message){return _async_to_generator$6(function(){var response,data,_firstItem_videoKeyword,firstItem,summaryData;return _ts_generator$6(this,function(_state){switch(_state.label){case 0:return this.logger.log("user send message:",message),this.addUserMessage(message),this.emit(EVENTS.messageSent,{eventType:EVENTS.messageSent,message:message,timestamp:Date.now()}),this.services.accessToken?(this.showLoading(),[4,this.services.sendAIChatCompletions(message,{relevanceLevel:this._currentRelevanceLevel})]):(this.logger.warn("未配置 accessToken，无法发送对话"),[2]);case 1:return response=_state.sent(),this.hideLoading(),200===response.code&&response.data?(data=response.data.searchVideoList).length>0?(firstItem=data[0],(null==(_firstItem_videoKeyword=firstItem.videoKeyword)?void 0:_firstItem_videoKeyword.trim())?(summaryData=this.convertToSummaryData(data,message),this.showSummary(_extends$l({content:response.data.content},summaryData))):this.showSearchResult(data,message)):this.addAIMessage(response.data.content||"暂未搜索到相关录像，请重试"):this.addAIMessage(response.msg||"云存储录像查询失败，请重试"),[2]}})}).call(this)},_proto.convertToSummaryData=function(data,query){var groupedData=this.groupByVideoKeywordInt(data);return {title:"查询结果",timeRange:data[0].timeRange||"今天",statistics:{totalVideos:data.length,personCount:data.filter(function(item){return item.hasPerson}).length||0},highlights:groupedData.map(function(group,index){return {eventId:group.videoKeywordInt||"event_"+index,title:group.title||group.videoKeyword||"事件 "+(index+1),description:group.description,videos:group.videos,videoCount:group.videos.length}})}},_proto.groupByVideoKeywordInt=function(data){var groupMap=new Map;data.forEach(function(item){var keywordInt=item.videoKeywordInt;groupMap.has(keywordInt)||groupMap.set(keywordInt,[]),groupMap.get(keywordInt).push(item);});var groupedResults=[];return groupMap.forEach(function(items,keywordInt){var firstItem=items[0];groupedResults.push({eventId:"group_"+keywordInt,title:firstItem.videoKeyword||"关键词 "+keywordInt,description:"包含 "+items.length+" 个相关录像",videoKeyword:firstItem.videoKeyword,videoKeywordInt:keywordInt,videos:items,videoCount:items.length});}),groupedResults.sort(function(a,b){return a.videoKeywordInt-b.videoKeywordInt}),groupedResults},_proto.handleQuickAction=function(actionType,messageContent){this.logger.log("Quick action:",actionType,messageContent),messageContent&&this.handleUserMessage(messageContent),this.emit(EVENTS.quickAction,{eventType:EVENTS.quickAction,type:actionType,messageContent:messageContent,timestamp:Date.now()});},_proto.handleVideoPlay=function(video){this.emit(EVENTS.videoPlay,{eventType:EVENTS.videoPlay,video:video,timestamp:Date.now()});},_proto.handleViewAll=function(videos){this.logger.log("View all video"),this.emit(EVENTS.viewAll,{eventType:EVENTS.viewAll,videos:videos,timestamp:Date.now()});},_proto.handleUpgradeService=function(){this.logger.log("Upgrade service"),null==this.options.onUpgradeService||this.options.onUpgradeService.call(this.options),this.emit(EVENTS.upgradeService,{eventType:EVENTS.upgradeService,timestamp:Date.now(),data:this.options});},_proto.loadChatSuggested=function(){return _async_to_generator$6(function(){var response,error;return _ts_generator$6(this,function(_state){switch(_state.label){case 0:if(!this.services.accessToken)return [2];_state.label=1;case 1:return _state.trys.push([1,3,,4]),[4,this.services.getChatSuggested()];case 2:return 200===(response=_state.sent()).code&&response.data&&(this.chatSuggestedData=response.data,this.aiChatUI.updateChatSuggested(this.chatSuggestedData)),[3,4];case 3:return error=_state.sent(),this.logger.error("Failed to load recommended content:",error),[3,4];case 4:return [2]}})}).call(this)},_proto._handleDrawerOpenChange=function(open){open?(this.isOpen=true,this.emit(EVENTS.open,{eventType:EVENTS.open,code:0,msg:"AI对话界面已打开"})):(this.isOpen=false,this.emit(EVENTS.close,{eventType:EVENTS.close,code:0,msg:"AI对话界面已关闭"}));},_proto.open=function(){if(!this.isOpen)try{if(!this._drawer)throw new Error("抽屉尚未初始化");this._drawer.open=!0;}catch(error){this.logger.error("Failed to open AI dialogue interface",error),this.emit(EVENTS.error,{eventType:EVENTS.error,code:-1,msg:"打开AI对话界面失败",error:error});}},_proto.close=function(){if(this.isOpen)try{this._drawer&&(this._drawer.open=!1);}catch(error){this.logger.error("Failed to close AI dialogue interface",error);}},_proto.addUserMessage=function(message){var messageItem={id:"user-"+Date.now(),type:"user",content:message,timestamp:Date.now()};this.messageHistory.push(messageItem),this.aiChatUI.addMessage(messageItem);},_proto.addAIMessage=function(message,data){var messageItem={id:"ai-"+Date.now(),type:"ai",content:message,timestamp:Date.now(),data:data};this.messageHistory.push(messageItem),this.aiChatUI.addMessage(messageItem);},_proto.showSearchResult=function(videos,query){this.currentSearchResult=videos,this.aiChatUI.showSearchResult(videos,query);},_proto.showSummary=function(summary){this.logger.log("Display summary data"),this.aiChatUI.showSummary(summary);},_proto.showHighlights=function(highlights){var summary={title:"重点事件",timeRange:"",statistics:{totalVideos:0},highlights:highlights};this.aiChatUI.showSummary(summary);},_proto.showError=function(message){this.logger.error("Show Error:",message),this.aiChatUI.showError(message);},_proto.showLoading=function(){this.aiChatUI.showLoading();},_proto.hideLoading=function(){this.aiChatUI.hideLoading();},_proto.updateOptions=function(options){var _this_options_drawerWidth,_this_options_drawerHeight;(this.options=Object.assign(this.options,options),!this._drawer||void 0===options.drawerPlacement&&void 0===options.drawerWidth&&void 0===options.drawerHeight)||this._drawer.updateOptions({placement:AIChat._resolveDrawerPlacement(this.options.drawerPlacement),width:null!=(_this_options_drawerWidth=this.options.drawerWidth)?_this_options_drawerWidth:375,height:null!=(_this_options_drawerHeight=this.options.drawerHeight)?_this_options_drawerHeight:512});var serviceUpdate=_extends$l({},options);void 0!==options.baseURL&&void 0===options.env&&(serviceUpdate.env={domain:options.baseURL}),this.updateServiceOptions(serviceUpdate),this.logger.log("Update options",Object.keys(options));},_proto.emit=function(event){for(var _len=arguments.length,args=new Array(_len>1?_len-1:0),_key=1;_key<_len;_key++)args[_key-1]=arguments[_key];try{var _ControlCoreMixin_prototype_emit;return (_ControlCoreMixin_prototype_emit=_ControlCoreMixin.prototype.emit).call.apply(_ControlCoreMixin_prototype_emit,[].concat([this,event],args))}catch(error){return this.logger.error('Event "'+String(event)+'" error:',error),true}},_proto.destroy=function(){this.close(),this.services.destroy(),this._drawer&&(this._drawer.destroy(),this._drawer=null),this.aiChatUI&&this.aiChatUI.destroy(),this.messageHistory=[],this.currentSearchResult=[],this.removeAllListeners(),this.logger.log("destroy");},AIChat._resolveDrawerPlacement=function(placement){return "left"===placement||"bottom"===placement?placement:"right"},AIChat}(ControlCoreMixin(EventEmitter));AIChat$1.VERSION="1.0.0-beta.1",AIChat$1.EVENTS=EVENTS;
 
 	function asyncGeneratorStep$5(gen, resolve, reject, _next, _throw, key, arg) {
 	    try {
@@ -11814,7 +11930,7 @@
 	        Object.defineProperty(target, descriptor.key, descriptor);
 	    }
 	}
-	function _create_class$b(Constructor, protoProps, staticProps) {
+	function _create_class$a(Constructor, protoProps, staticProps) {
 	    if (protoProps) _defineProperties$2(Constructor.prototype, protoProps);
 	    return Constructor;
 	}
@@ -11947,7 +12063,15 @@
 	        };
 	    }
 	}
+	function _type_of$9(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+	}
 	/** 面板未拿到 `env.domain` 时的默认开放平台地址，与主题 services 默认值保持一致 */ var DEFAULT_BASE_URL = 'https://open.ys7.com';
+	/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT$1 = '60%';
+	/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH$1 = '50%';
+	/** 面板默认尺寸，与 `@ezuikit/control-aichat` 保持一致 */ var DEFAULT_PANEL_WIDTH$1 = 375;
+	var DEFAULT_PANEL_HEIGHT$1 = 512;
 	/**
 	 * 面板自身的事件 → 控件事件
 	 *
@@ -11956,27 +12080,27 @@
 	 */ var PANEL_FORWARD_EVENTS = [
 	    [
 	        'messageSent',
-	        EVENTS$3.control.aichatMessageSent
+	        EVENTS$1.control.aichatMessageSent
 	    ],
 	    [
 	        'quickAction',
-	        EVENTS$3.control.aichatQuickAction
+	        EVENTS$1.control.aichatQuickAction
 	    ],
 	    [
 	        'viewAll',
-	        EVENTS$3.control.aichatViewAll
+	        EVENTS$1.control.aichatViewAll
 	    ],
 	    [
 	        'videoPlay',
-	        EVENTS$3.control.aichatVideoPlay
+	        EVENTS$1.control.aichatVideoPlay
 	    ],
 	    [
 	        'upgradeService',
-	        EVENTS$3.control.aichatUpgradeService
+	        EVENTS$1.control.aichatUpgradeService
 	    ],
 	    [
 	        'error',
-	        EVENTS$3.control.aichatError
+	        EVENTS$1.control.aichatError
 	    ]
 	];
 	/**
@@ -11985,7 +12109,6 @@
 	 * 主题已接管的 `container` / `language` / `isMobile` / 鉴权字段仍允许覆盖（与 SDK 旧行为一致），
 	 * 因此一并列出。
 	 */ var PANEL_OPTION_KEYS = [
-	    'container',
 	    'language',
 	    'isMobile',
 	    'deviceSerial',
@@ -11995,8 +12118,7 @@
 	    'initialMessages',
 	    'suggestedQueries',
 	    'isAICloudEnabled',
-	    'onUpgradeService',
-	    'embed'
+	    'onUpgradeService'
 	];
 	/**
 	 * AI 对话框控件
@@ -12015,19 +12137,30 @@
 	    _inherits$h(AIChat, Control);
 	    function AIChat(options) {
 	        var _this;
+	        var _options_props;
 	        _this = Control.call(this, _extends$k({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'aichat'
-	        })) || this, /** AI 对话面板，首次打开时才创建 */ _this._panel = null, /** SDK 下发的面板配置，创建时合并，创建后直接同步给面板 */ _this._panelOptions = {}, /** 开合由控件自身驱动期间不回派事件，避免事件回环 */ _this._syncing = false;
+	        })) || this, /** AI 对话面板，首次打开时才创建 */ _this._panel = null, /** SDK 下发的面板配置，创建时合并，创建后直接同步给面板 */ _this._panelOptions = {}, /** 开合由控件自身驱动期间不回派事件，避免事件回环 */ _this._syncing = false, /** 播放器窗口是否全屏（移动端为模拟全屏，窗口旋转横屏） */ _this._isCurrentFullscreen = false, /** 面板当前应用的布局，用来判断全屏 / 旋转后是否需要重建 */ _this._layout = null;
 	        _this._options = options;
 	        _this._render();
 	        // 外部（SDK）同步面板状态：打开 / 关闭面板，不再向外派发
-	        _this.on(EVENTS$3.aichatChange, function(active) {
+	        _this.on(EVENTS$1.aichatChange, function(active) {
 	            if (_this.active === active) return;
 	            _this._togglePanel(active);
 	            _this.active = active;
 	            _this._render();
+	        });
+	        // 移动端全屏或旋转：重置面板的挂载节点和位置
+	        // 移动端非全屏挂 body、底部弹出；全屏挂播放器窗口、右侧弹出（PC 始终挂播放器窗口、右侧弹出）
+	        _this._isCurrentFullscreen = !!((_options_props = options.props) == null ? void 0 : _options_props.isCurrentFullscreen);
+	        _this.on(EVENTS$1.fullscreenChange, function(info) {
+	            _this._isCurrentFullscreen = !!(info == null ? void 0 : info.isCurrentFullscreen);
+	            _this._syncPanelLayout();
+	        });
+	        _this.on(EVENTS$1.orientationChange, function() {
+	            return _this._syncPanelLayout();
 	        });
 	        _this._updateVisible();
 	        return _this;
@@ -12059,12 +12192,30 @@
 	        (_this__panel = this._panel) == null ? void 0 : (_this__panel_updateOptions = _this__panel.updateOptions) == null ? void 0 : _this__panel_updateOptions.call(_this__panel, options);
 	    };
 	    /**
-	   * 更新控件配置：播放地址变化后重新判断按钮显示条件
+	   * 更新控件配置：播放地址 / 鉴权信息变化后重新判断按钮显示条件，
+	   * 并在面板已创建时同步设备与鉴权配置
 	   * @param options 控件配置增量
 	   */ _proto.updateOptions = function updateOptions(options) {
 	        if (options === void 0) options = {};
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$9(options)) !== 'object') return;
 	        this._options = _extends$k({}, this._options, options);
+	        Control.prototype.updateOptions.call(this, options);
 	        this._updateVisible();
+	        this._syncPanelServiceOptions(options);
+	    };
+	    /**
+	   * 把运行期变化的设备 / 鉴权配置同步给已创建的面板
+	   */ _proto._syncPanelServiceOptions = function _syncPanelServiceOptions(options) {
+	        var _source_env;
+	        var panel = this._panel;
+	        if (!panel) return;
+	        var patch = {};
+	        var source = options;
+	        if ('accessToken' in source) patch.accessToken = source.accessToken;
+	        if ('deviceSerial' in source) patch.deviceSerial = source.deviceSerial;
+	        if ('channelNo' in source) patch.channelNo = source.channelNo;
+	        if ('env' in source) patch.baseURL = ((_source_env = source.env) == null ? void 0 : _source_env.domain) || DEFAULT_BASE_URL;
+	        if (Object.keys(patch).length) panel.updateOptions == null ? void 0 : panel.updateOptions.call(panel, patch);
 	    };
 	    /**
 	   * 面板是否需要显示：云存储回放（不含云录制）+ 基线 SDK
@@ -12090,12 +12241,80 @@
 	        }, {});
 	    };
 	    /**
+	   * 按当前端与全屏状态计算面板布局
+	   *
+	   * 与 Broadcast 保持一致：
+	   * - PC：挂播放器窗口，右侧弹出
+	   * - 移动端非全屏：挂 body，底部弹出，高度 60%
+	   * - 移动端全屏：挂播放器窗口（已横屏），右侧弹出，宽度 50%
+	   */ _proto._resolveLayout = function _resolveLayout() {
+	        var rootContainer = this._options.rootContainer || document.body;
+	        if (!Utils.isMobile) return {
+	            container: rootContainer,
+	            placement: 'right',
+	            width: DEFAULT_PANEL_WIDTH$1,
+	            height: DEFAULT_PANEL_HEIGHT$1
+	        };
+	        if (this._isCurrentFullscreen) return {
+	            container: rootContainer,
+	            placement: 'right',
+	            width: MOBILE_FULLSCREEN_PANEL_WIDTH$1,
+	            height: DEFAULT_PANEL_HEIGHT$1
+	        };
+	        return {
+	            container: document.body,
+	            placement: 'bottom',
+	            width: DEFAULT_PANEL_WIDTH$1,
+	            height: MOBILE_PANEL_HEIGHT$1
+	        };
+	    };
+	    /**
+	   * 全屏 / 旋转后同步面板布局：挂载节点交给 Drawer 的 `getContainer`（每次打开时解析），
+	   * 方向 / 尺寸通过面板的 `updateOptions` 重建 DOM；打开中先关再开，开合不向外派发
+	   */ _proto._syncPanelLayout = function _syncPanelLayout() {
+	        var panel = this._panel;
+	        if (!panel) return; // 面板首次打开时才创建，创建时会按当前布局应用
+	        var layout = this._resolveLayout();
+	        var prev = this._layout;
+	        if (prev && prev.container === layout.container && prev.placement === layout.placement && prev.width === layout.width && prev.height === layout.height) return;
+	        var wasOpen = panel.isOpen;
+	        this._syncing = true;
+	        try {
+	            if (wasOpen) panel.close();
+	            this._applyLayout(panel, layout);
+	            if (wasOpen) panel.open();
+	        } finally{
+	            this._syncing = false;
+	        }
+	    };
+	    /**
+	   * 应用布局（不处理开合）
+	   */ _proto._applyLayout = function _applyLayout(panel, layout) {
+	        var _this = this;
+	        var drawer = panel._drawer;
+	        if (drawer) {
+	            drawer.options.getContainer = function() {
+	                return _this._resolveLayout().container;
+	            };
+	        }
+	        var changed = {};
+	        if (panel.options.drawerPlacement !== layout.placement) changed.drawerPlacement = layout.placement;
+	        if (panel.options.drawerWidth !== layout.width) changed.drawerWidth = layout.width;
+	        if (panel.options.drawerHeight !== layout.height) changed.drawerHeight = layout.height;
+	        if (Object.keys(changed).length) panel.updateOptions(changed);
+	        this._layout = layout;
+	    };
+	    /**
 	   * 组装面板配置：主题默认值 → `aiChatOptions` 覆盖 → SDK 下发（优先级最高）
-	   */ _proto._buildPanelOptions = function _buildPanelOptions() {
+	   */ _proto._buildPanelOptions = function _buildPanelOptions(layout) {
+	        if (layout === void 0) layout = this._resolveLayout();
 	        var _options_env;
 	        var options = this._options;
 	        var defaults = {
-	            container: options.rootContainer || document.body,
+	            container: layout.container,
+	            drawerPlacement: layout.placement,
+	            drawerWidth: layout.width,
+	            drawerHeight: layout.height,
 	            language: options.language === 'en' ? 'en' : 'zh',
 	            isMobile: Utils.isMobile,
 	            deviceSerial: options.deviceSerial,
@@ -12106,7 +12325,12 @@
 	        };
 	        return _extends$k({}, defaults, this._pickPanelOptions(), this._panelOptions, {
 	            // 面板回调签名是 `() => void`，SDK 传入的是 `(data) => void`，运行时兼容
-	            onUpgradeService: this._panelOptions.onUpgradeService
+	            onUpgradeService: this._panelOptions.onUpgradeService,
+	            // 位置与尺寸由主题按端 / 全屏状态统一管理，与 Broadcast 保持一致
+	            container: layout.container,
+	            drawerPlacement: layout.placement,
+	            drawerWidth: layout.width,
+	            drawerHeight: layout.height
 	        });
 	    };
 	    /**
@@ -12114,20 +12338,23 @@
 	   */ _proto._getPanel = function _getPanel() {
 	        var _this = this;
 	        if (this._panel) return this._panel;
-	        var panel = new AIChat$1(this._buildPanelOptions());
+	        var layout = this._resolveLayout();
+	        var panel = new AIChat$1(this._buildPanelOptions(layout));
 	        this._panel = panel;
+	        // 初始挂载节点按当前布局；之后每次打开由 getContainer 解析（全屏 / 旋转后会变）
+	        this._applyLayout(panel, layout);
 	        PANEL_FORWARD_EVENTS.forEach(function(param) {
 	            var from = param[0], to = param[1];
-	            panel.eventEmitter.on(from, function(data) {
+	            panel.on(from, function(data) {
 	                return _this.emit(to, data);
 	            });
 	        });
 	        // 面板内部开合（关闭按钮 / 业务调用面板方法）→ 同步按钮状态；
 	        // 控件自身驱动的开合处于 `_syncing` 中，不再向外派发
-	        panel.eventEmitter.on('open', function() {
+	        panel.on('open', function() {
 	            return _this._setActive(true);
 	        });
-	        panel.eventEmitter.on('close', function() {
+	        panel.on('close', function() {
 	            return _this._setActive(false);
 	        });
 	        return panel;
@@ -12154,7 +12381,7 @@
 	        this.active = active;
 	        this._render();
 	        if (this._syncing) return;
-	        this.emit(EVENTS$3.control.aichatChange, active);
+	        this.emit(EVENTS$1.control.aichatChange, active);
 	    };
 	    _proto._render = function _render() {
 	        var _this_locale;
@@ -12168,7 +12395,7 @@
 	            this._togglePanel(false);
 	            this.active = false;
 	            this._render();
-	            this.emit(EVENTS$3.control.aichatChange, false);
+	            this.emit(EVENTS$1.control.aichatChange, false);
 	            Control.prototype.reset.call(this, hide);
 	        }
 	    };
@@ -12197,7 +12424,7 @@
 	                this._togglePanel(active);
 	                this.active = active;
 	                this._render();
-	                this.emit(EVENTS$3.control.aichatChange, active);
+	                this.emit(EVENTS$1.control.aichatChange, active);
 	                (_this__options = this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options, active);
 	                return [
 	                    2
@@ -12205,7 +12432,7 @@
 	            });
 	        }).call(this);
 	    };
-	    _create_class$b(AIChat, [
+	    _create_class$a(AIChat, [
 	        {
 	            key: "panel",
 	            get: /**
@@ -12256,6 +12483,10 @@
 	    };
 	    return _set_prototype_of$j(o, p);
 	}
+	function _type_of$8(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+	}
 	/**
 	 * 直播按钮控件
 	 *
@@ -12290,6 +12521,20 @@
 	        var shouldBeActive = !!(urlInfo && urlInfo.type === 'live');
 	        this.active = shouldBeActive;
 	    };
+	    /**
+	   * 更新控件配置：播放地址变化后重新同步激活状态
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = {};
+	        var _options_urlInfo;
+	        var _options_props;
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$8(options)) !== 'object') return;
+	        Control.prototype.updateOptions.call(this, options);
+	        this._options = _extends$j({}, this._options, options);
+	        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : (_options_props = options.props) == null ? void 0 : _options_props.urlInfo;
+	        if (urlInfo !== undefined) {
+	            this._syncActiveByUrlInfo(urlInfo);
+	        }
+	    };
 	    _proto._render = function _render() {
 	        var _this_locale;
 	        this.$container.innerHTML = IconComponents.live({
@@ -12311,7 +12556,7 @@
 	            return;
 	        }
 	        this.active = true;
-	        this.emit(EVENTS$3.control.liveChange);
+	        this.emit(EVENTS$1.control.liveChange);
 	        (_this__options = this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options);
 	    };
 	    return Live;
@@ -12346,6 +12591,10 @@
 	        return o;
 	    };
 	    return _set_prototype_of$i(o, p);
+	}
+	function _type_of$7(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 	}
 	/** 判定「贴近边缘」的安全距离（CSS px），弹窗右边缘与播放器右侧的间距小于它就换对齐方式 */ var REC_DROPDOWN_EDGE_GAP = 10;
 	/**
@@ -12400,8 +12649,33 @@
 	            this._activeOption(this._recType);
 	            this._syncRootClass(this._recType);
 	        } else {
+	            var // 非回放地址时清除旧的高亮，避免切换到直播后仍残留上次回放类型的选中态
+	            _this__picker_$body, _this__picker;
 	            this.active = false;
 	            this._syncRootClass('');
+	            (_this__picker = this._picker) == null ? void 0 : (_this__picker_$body = _this__picker.$body) == null ? void 0 : _this__picker_$body.querySelectorAll("." + PREFIX_CLASS$1 + "-rec-dropdown-item").forEach(function(item) {
+	                item.classList.remove("" + PREFIX_CLASS$1 + "-active");
+	            });
+	        }
+	    };
+	    /**
+	   * 更新控件配置：播放地址变化后重新同步激活状态与当前回放类型
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = {};
+	        var _options_urlInfo, _options_playType;
+	        var _options_props, _options_props1;
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$7(options)) !== 'object') return;
+	        Control.prototype.updateOptions.call(this, options);
+	        this._options = Object.assign({}, this._options, options);
+	        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : (_options_props = options.props) == null ? void 0 : _options_props.urlInfo;
+	        if (urlInfo !== undefined) {
+	            this._syncActiveByUrlInfo(urlInfo);
+	            return;
+	        }
+	        var playType = (_options_playType = options.playType) != null ? _options_playType : (_options_props1 = options.props) == null ? void 0 : _options_props1.playType;
+	        if (playType) {
+	            this._recType = playType;
+	            this._activeOption(this._recType);
 	        }
 	    };
 	    /**
@@ -12504,7 +12778,7 @@
 	                _this._syncRootClass(type);
 	                // 设置自身为激活状态
 	                _this.active = true;
-	                _this.emit(EVENTS$3.control.recDropdownChange, type);
+	                _this.emit(EVENTS$1.control.recDropdownChange, type);
 	                (_this__options = _this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options, type);
 	                _this._picker.open = false;
 	            }
@@ -12548,25 +12822,18 @@
 	}(Control);
 
 	/*
-	* @ezuikit/control-modal v0.0.2
-	* Copyright (c) 2026-07-28 Ezviz-OpenBiz
+	* @ezuikit/control-virtual-scroll v1.0.0-beta.1
+	* Copyright (c) 2026-12-21 16:44:50 Ezviz-OpenBiz
 	* Released under the MIT License.
 	*/
-	function _array_like_to_array$2(arr,len){(null==len||len>arr.length)&&(len=arr.length);for(var i=0,arr2=new Array(len);i<len;i++)arr2[i]=arr[i];return arr2}function _create_class$a(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _create_for_of_iterator_helper_loose$2(o,allowArrayLike){var it="undefined"!=typeof Symbol&&o[Symbol.iterator]||o["@@iterator"];if(it)return (it=it.call(o)).next.bind(it);if(Array.isArray(o)||(it=function(o,minLen){if(o){if("string"==typeof o)return _array_like_to_array$2(o,minLen);var n=Object.prototype.toString.call(o).slice(8,-1);return "Object"===n&&o.constructor&&(n=o.constructor.name),"Map"===n||"Set"===n?Array.from(n):"Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)?_array_like_to_array$2(o,minLen):void 0}}(o))||allowArrayLike){it&&(o=it);var i=0;return function(){return i>=o.length?{done:true}:{done:false,value:o[i++]}}}throw new TypeError("Invalid attempt to iterate non-iterable instance.\\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}var ModalProvider=function(){function ModalProvider(){this._instances=new Set,this._zIndexCounter=1e3;}var _proto=ModalProvider.prototype;return _proto.register=function(modal,minZIndex){this._instances.add(modal);var base=Math.max(this._zIndexCounter,minZIndex||1e3);return this._zIndexCounter=base+2,base},_proto.unregister=function(modal){this._instances.delete(modal);},_proto.bringToTop=function(){var base=this._zIndexCounter;return this._zIndexCounter+=2,base},_proto.getInstances=function(){return Array.from(this._instances)},_proto.destroyAll=function(){for(var _step,_iterator=_create_for_of_iterator_helper_loose$2(this.getInstances());!(_step=_iterator()).done;){var modal=_step.value;modal._destroyed||modal.destroy();}},ModalProvider.getInstance=function(){return ModalProvider._instance||(ModalProvider._instance=new ModalProvider),ModalProvider._instance},ModalProvider.resetInstance=function(){ModalProvider._instance&&(ModalProvider._instance._instances.clear(),ModalProvider._instance._zIndexCounter=1e3,ModalProvider._instance=null);},_create_class$a(ModalProvider,[{key:"count",get:function(){return this._instances.size}}]),ModalProvider}();ModalProvider._instance=null;var EVENTS$1={open:"open",close:"close",dragStart:"dragStart",dragging:"dragging",dragEnd:"dragEnd"},_$MODAL_LOCALES$_={zh:{close:"关闭"},en:{close:"Close"}},__$MODAL_DEFAULT_OPTIONS$__={width:420,position:"center",draggable:true,showMask:true,maskClosable:true,showHeader:true,showClose:true,closeOnEscape:true,open:false,zIndex:1e3,language:"zh"};var Modal=function(){function Modal(container,options){this._$mask=null,this._$header=null,this._$title=null,this._$close=null,this._visible=false,this._dragging=false,this._dragOffset={x:0,y:0},this._destroyed=false,this._dragBounds={maxLeft:0,maxTop:0},this._dragPoint=null,this._dragRafId=null,this._pos={x:0,y:0},this.options=deepmerge(__$MODAL_DEFAULT_OPTIONS$__,null!=options?options:{},{clone:false}),this._eventEmitter=new EventEmitter$1,this._i18n=new I18n(deepmerge(_$MODAL_LOCALES$_,this.options.locales||{},{clone:false}),{defaultLocale:this.options.language||"zh"}),this._container=this._resolveContainer(container),this._baseZIndex=ModalProvider.getInstance().register(this,this.options.zIndex),this._onPointerMove=this._onPointerMove.bind(this),this._onPointerUp=this._onPointerUp.bind(this),this._onDragFrame=this._onDragFrame.bind(this),this._onHeaderPointerDown=this._onHeaderPointerDown.bind(this),this._onCloseClick=this._onCloseClick.bind(this),this._onMaskClick=this._onMaskClick.bind(this),this._onKeydown=this._onKeydown.bind(this),this._onWindowResize=this._onWindowResize.bind(this),this._onModalPointerDown=this._onModalPointerDown.bind(this),this._onWrapDblClick=this._onWrapDblClick.bind(this),this._render(),this._bindEvents(),this.options.open&&this.open();}var _proto=Modal.prototype;return _proto.open=function(){this._destroyed||this._visible||(this._visible=true,this._$mask&&this._$mask.classList.remove("emodal-hidden"),this._$wrap.classList.remove("emodal-hidden"),this._applyInitialPosition(),window.addEventListener("resize",this._onWindowResize),this.options.closeOnEscape&&document.addEventListener("keydown",this._onKeydown),this._eventEmitter.emit(EVENTS$1.open),null==this.options.onOpen||this.options.onOpen.call(this.options));},_proto.close=function(){!this._destroyed&&this._visible&&(this._visible=false,this._$mask&&this._$mask.classList.add("emodal-hidden"),this._$wrap.classList.add("emodal-hidden"),this._stopDragging(),window.removeEventListener("resize",this._onWindowResize),document.removeEventListener("keydown",this._onKeydown),this._eventEmitter.emit(EVENTS$1.close),null==this.options.onClose||this.options.onClose.call(this.options));},_proto.isVisible=function(){return this._visible},_proto.bringToTop=function(){this._destroyed||(this._baseZIndex=ModalProvider.getInstance().bringToTop(),this._$mask&&(this._$mask.style.zIndex=""+this._baseZIndex),this._$wrap.style.zIndex=""+(this._baseZIndex+1));},_proto.setTitle=function(title){this.options.title=title,this._$title&&this._mount(this._$title,title);},_proto.setContent=function(content){this.options.content=content,this._mount(this._$body,content);},_proto.updateOptions=function(options){this.options=deepmerge(this.options,options,{clone:false}),(options.language||options.locales)&&(this._i18n=new I18n(deepmerge(_$MODAL_LOCALES$_,this.options.locales||{},{clone:false}),{defaultLocale:this.options.language||"zh"})),this._stopDragging();var wasVisible=this._visible;this._teardownDom(),this._render(),this._bindEvents(),wasVisible&&(this._visible=false,this.open());},_proto.on=function(event,callback){this._eventEmitter.on(event,callback);},_proto.off=function(event,callback){this._eventEmitter.off(event,callback);},_proto.setPosition=function(left,top,bounds){var _ref=bounds||this._bounds(),maxLeft=_ref.maxLeft,maxTop=_ref.maxTop,x=Math.max(0,Math.min(left,maxLeft)),y=Math.max(0,Math.min(top,maxTop));return this._setTranslate(x,y),{x:x,y:y}},_proto.destroy=function(){this._destroyed||(this._stopDragging(),window.removeEventListener("resize",this._onWindowResize),document.removeEventListener("keydown",this._onKeydown),this._teardownDom(),this._eventEmitter.removeAllListeners(),this._destroyed=true,ModalProvider.getInstance().unregister(this));},_proto._resolveContainer=function(container){return "string"==typeof container?document.querySelector(container)||document.body:container||document.body},_proto._toSize=function(value){return null==value||""===value?null:"number"==typeof value?value+"px":value},_proto._render=function(){this.options.showMask&&(this._$mask=document.createElement("div"),this._$mask.className="emodal-mask emodal-hidden",this._$mask.style.zIndex=""+this._baseZIndex,this._container.appendChild(this._$mask)),this._$wrap=document.createElement("div"),this._$wrap.className="emodal-wrap emodal-hidden",this.options.draggable&&this._$wrap.classList.add("emodal-draggable"),this.options.className&&this._$wrap.classList.add(this.options.className),this._$wrap.style.zIndex=""+(this._baseZIndex+1);var w=this._toSize(this.options.width);w&&(this._$wrap.style.width=w);var h=this._toSize(this.options.height);h&&(this._$wrap.style.height=h),this.options.showHeader?(this._$header=document.createElement("div"),this._$header.className="emodal-header",this._$title=document.createElement("div"),this._$title.className="emodal-title",void 0!==this.options.title&&this._mount(this._$title,this.options.title),this._$header.appendChild(this._$title),this.options.showClose&&(this._$close=document.createElement("button"),this._$close.type="button",this._$close.className="emodal-close",this._$close.setAttribute("aria-label",String(this._i18n.t("close"))),this._$close.innerHTML='<svg viewBox="0 0 24 24" fill="none" width="1em" height="1em" stroke="currentColor" focusable="false" aria-hidden="true">\n  <path d="M0 0L15.9998 0" stroke-linecap="round" stroke-width="1.5" transform="matrix(0.707099,0.707114,-0.707114,0.707099,6.34277,6.34326)" />\n  <path d="M0 0L15.9998 0" stroke-linecap="round" stroke-width="1.5" transform="matrix(0.707099,-0.707114,0.707114,0.707099,6.34277,17.6567)" />\n</svg>',this._$header.appendChild(this._$close)),this._$wrap.appendChild(this._$header)):(this._$header=null,this._$title=null,this._$close=null),this._$body=document.createElement("div"),this._$body.className="emodal-body",void 0!==this.options.content&&this._mount(this._$body,this.options.content),this._$wrap.appendChild(this._$body),this._container.appendChild(this._$wrap);},_proto._mount=function(target,content){var left,right;left=content,(null!=(right=HTMLElement)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)?(target.innerHTML="",target.appendChild(content)):target.innerHTML=null!=content?content:"";},_proto._teardownDom=function(){var _this__$mask;this._$wrap.parentNode&&this._$wrap.parentNode.removeChild(this._$wrap),(null==(_this__$mask=this._$mask)?void 0:_this__$mask.parentNode)&&this._$mask.parentNode.removeChild(this._$mask),this._$mask=null,this._$header=null,this._$title=null,this._$close=null;},_proto._bindEvents=function(){var _this__$close,_this__$mask,_this__$mask1;(null==(_this__$close=this._$close)||_this__$close.addEventListener("click",this._onCloseClick),this.options.showMask&&this.options.maskClosable)&&(null==(_this__$mask1=this._$mask)||_this__$mask1.addEventListener("click",this._onMaskClick));this.options.draggable&&this._$header&&(this._$header.addEventListener("mousedown",this._onHeaderPointerDown),this._$header.addEventListener("touchstart",this._onHeaderPointerDown,{passive:false})),this._$wrap.addEventListener("pointerdown",this._onModalPointerDown),this._$wrap.addEventListener("dblclick",this._onWrapDblClick),null==(_this__$mask=this._$mask)||_this__$mask.addEventListener("pointerdown",this._onModalPointerDown);},_proto._onCloseClick=function(e){e.stopPropagation(),this.close();},_proto._onMaskClick=function(){this.close();},_proto._onModalPointerDown=function(){this.bringToTop();},_proto._onWrapDblClick=function(e){e.stopPropagation();},_proto._onKeydown=function(e){"Escape"!==e.key&&"Esc"!==e.key||this.close();},_proto._onWindowResize=function(){if(this._dragging)return this._dragBounds=this._bounds(),void this.setPosition(this._pos.x,this._pos.y,this._dragBounds);this.setPosition(this._pos.x,this._pos.y);},_proto._getPoint=function(e){if("touches"in e){var t=e.touches[0]||e.changedTouches[0];return {x:t.clientX,y:t.clientY}}return {x:e.clientX,y:e.clientY}},_proto._onHeaderPointerDown=function(e){if(this.options.draggable){var target=e.target;if(!(this._$close&&(target===this._$close||this._$close.contains(target))||"button"in e&&0!==e.button)){var point=this._getPoint(e),rect=this._$wrap.getBoundingClientRect();this._dragOffset={x:point.x-rect.left,y:point.y-rect.top},this._dragBounds=this._bounds(),this._dragging=true,this._$wrap.style.willChange="transform",document.body.classList.add("emodal-dragging"),document.addEventListener("mousemove",this._onPointerMove),document.addEventListener("mouseup",this._onPointerUp),document.addEventListener("touchmove",this._onPointerMove,{passive:false}),document.addEventListener("touchend",this._onPointerUp),document.addEventListener("touchcancel",this._onPointerUp),this._eventEmitter.emit(EVENTS$1.dragStart);}}},_proto._onPointerMove=function(e){this._dragging&&(e.cancelable&&e.preventDefault(),this._dragPoint=this._getPoint(e),null===this._dragRafId&&(this._dragRafId=requestAnimationFrame(this._onDragFrame)));},_proto._onDragFrame=function(){if(this._dragRafId=null,this._dragging&&this._dragPoint){var left=this._dragPoint.x-this._dragOffset.x,top=this._dragPoint.y-this._dragOffset.y,_this__dragBounds=this._dragBounds,maxLeft=_this__dragBounds.maxLeft,maxTop=_this__dragBounds.maxTop,x=Math.max(0,Math.min(left,maxLeft)),y=Math.max(0,Math.min(top,maxTop));this._setTranslate(x,y),this._eventEmitter.emit(EVENTS$1.dragging,{x:x,y:y});}},_proto._onPointerUp=function(){this._dragging&&(this._stopDragging(),this._eventEmitter.emit(EVENTS$1.dragEnd,{left:this._pos.x,top:this._pos.y}));},_proto._stopDragging=function(){null!==this._dragRafId&&(cancelAnimationFrame(this._dragRafId),this._dragRafId=null),this._dragPoint=null,this._dragging?(this._dragging=false,this._$wrap&&(this._$wrap.style.willChange=""),document.body.classList.remove("emodal-dragging"),document.removeEventListener("mousemove",this._onPointerMove),document.removeEventListener("mouseup",this._onPointerUp),document.removeEventListener("touchmove",this._onPointerMove),document.removeEventListener("touchend",this._onPointerUp),document.removeEventListener("touchcancel",this._onPointerUp)):document.body.classList.remove("emodal-dragging");},_proto._bounds=function(){var vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight,w=this._$wrap.offsetWidth,h=this._$wrap.offsetHeight;return {maxLeft:Math.max(0,vw-w),maxTop:Math.max(0,vh-h)}},_proto._setTranslate=function(x,y){this._pos={x:x,y:y},this._$wrap.style.transform="translate3d("+x+"px, "+y+"px, 0)";},_proto._center=function(){var vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight,w=this._$wrap.offsetWidth,h=this._$wrap.offsetHeight;this.setPosition((vw-w)/2,(vh-h)/2);},_proto._applyInitialPosition=function(){var obj,position=this.options.position;position&&"object"==(void 0===position?"undefined":(obj=position)&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj)?this.setPosition(position.x,position.y):this._center();},Modal}();Modal.VERSION="0.0.1",Modal.EVENTS=EVENTS$1;
+	var DefaultOptions={itemHeight:40,buffer:5,smooth:true};function _create_class$9(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}var _VirtualScroll_OVERWRITE_MERGE_={clone:false,arrayMerge:function(_dest,src){return src}},VirtualScroll=function(){function VirtualScroll(container,options){this._active=new Map,this._pool=[],this._heights=[],this._prefix=[],this._prefixDirty=false,this._containerHeight=0,this._startIndex=-1,this._endIndex=-1,this._ticking=false,this._destroyed=false,this._resizeObserver=null,this.options=deepmerge(DefaultOptions,null!=options?options:{},_VirtualScroll_OVERWRITE_MERGE_),this._wrapper=this._resolveContainer(null!=container?container:this.options.container),this._onScroll=this._onScroll.bind(this),this._onResize=this._onResize.bind(this),this._wrapper.classList.add("evscroll-wrapper"),"static"===getComputedStyle(this._wrapper).position&&(this._wrapper.style.position="relative"),this._wrapper.style.overflowY="auto",this._$content=document.createElement("div"),this._$content.className="evscroll-content",this._$viewport=document.createElement("div"),this._$viewport.className="evscroll-viewport",this._$content.appendChild(this._$viewport),this._wrapper.appendChild(this._$content),this._containerHeight=this._wrapper.clientHeight,this._wrapper.addEventListener("scroll",this._onScroll,{passive:true}),this._setupResizeObserver(),this._initHeights(),this._syncContentHeight(),this._compute(true);}var _proto=VirtualScroll.prototype;return _proto.getTotalCount=function(){return this.options.data?this.options.data.length:this.options.total||0},_proto.getCurrentRange=function(){return {startIndex:this._startIndex,endIndex:this._endIndex}},_proto.scrollToIndex=function(index,smooth){var total=this.getTotalCount();if(index<0||index>=total)return  false;var top=this._offsetOf(index),useSmooth=void 0===smooth?this.options.smooth:smooth;return "function"==typeof this._wrapper.scrollTo?this._wrapper.scrollTo({top:top,behavior:useSmooth?"smooth":"auto"}):this._wrapper.scrollTop=top,true},_proto.scrollToTop=function(smooth){this.scrollToIndex(0,smooth);},_proto.scrollToBottom=function(smooth){var total=this.getTotalCount();total>0&&this.scrollToIndex(total-1,smooth);},_proto.setData=function(data){this.options.data=data,this.refresh();},_proto.setTotal=function(total){this.options.total=total,this.options.data=void 0,this.refresh();},_proto.refresh=function(){this._reset(),this._initHeights(),this._syncContentHeight(),this._compute(true);},_proto.updateOptions=function(options){this.options=deepmerge(this.options,options,_VirtualScroll_OVERWRITE_MERGE_),this.refresh();},_proto.destroy=function(){this._destroyed||(this._wrapper.removeEventListener("scroll",this._onScroll),this._resizeObserver?(this._resizeObserver.disconnect(),this._resizeObserver=null):window.removeEventListener("resize",this._onResize),this._reset(),this._$content.parentNode===this._wrapper&&this._wrapper.removeChild(this._$content),this._wrapper.classList.remove("evscroll-wrapper"),this._destroyed=true);},_proto._resolveContainer=function(container){var el="string"==typeof container?document.querySelector(container):container;if(!el)throw new Error("[VirtualScroll] container not found: "+String(container));return el},_proto._estimated=function(){var _this_options_estimatedItemHeight,ih=this.options.itemHeight;return null!=(_this_options_estimatedItemHeight=this.options.estimatedItemHeight)?_this_options_estimatedItemHeight:"number"==typeof ih&&ih>0?ih:DefaultOptions.itemHeight},_proto._baseHeightAt=function(index){var ih=this.options.itemHeight;if("function"==typeof ih){var h=ih(index,this.options.data?this.options.data[index]:void 0);return h>0?h:this._estimated()}return this._estimated()},_proto._initHeights=function(){if(!this._variable)return this._heights=[],this._prefix=[],void(this._prefixDirty=false);for(var total=this.getTotalCount(),heights=new Array(total),i=0;i<total;i++)heights[i]=this._baseHeightAt(i);this._heights=heights,this._prefixDirty=true,this._ensurePrefix();},_proto._ensurePrefix=function(){if(this._variable){var total=this.getTotalCount();if(this._prefixDirty||this._prefix.length!==total+1){var prefix=new Array(total+1);prefix[0]=0;for(var i=0;i<total;i++)prefix[i+1]=prefix[i]+(this._heights[i]||0);this._prefix=prefix,this._prefixDirty=false;}}},_proto._offsetOf=function(index){if(this._variable){this._ensurePrefix();var i=Math.max(0,Math.min(index,this.getTotalCount()));return this._prefix[i]||0}return index*this._fixedHeight},_proto._heightOf=function(index){return this._variable?this._heights[index]||0:this._fixedHeight},_proto._totalHeight=function(){return this._variable?(this._ensurePrefix(),this._prefix[this.getTotalCount()]||0):this.getTotalCount()*this._fixedHeight},_proto._findStartIndex=function(scrollTop){var total=this.getTotalCount();if(0===total)return 0;if(!this._variable)return Math.min(total-1,Math.max(0,Math.floor(scrollTop/this._fixedHeight)));this._ensurePrefix();for(var lo=0,hi=total;lo<hi;){var mid=lo+hi+1>>1;this._prefix[mid]<=scrollTop?lo=mid:hi=mid-1;}return Math.min(lo,total-1)},_proto._syncContentHeight=function(){this._$content.style.height=this._totalHeight()+"px";},_proto._onScroll=function(){var _this=this;null==this.options.onScroll||this.options.onScroll.call(this.options,this._wrapper.scrollTop),this._ticking||(this._ticking=true,requestAnimationFrame(function(){_this._compute(false),_this._ticking=false;}));},_proto._setupResizeObserver=function(){var _this=this;"undefined"!=typeof ResizeObserver?(this._resizeObserver=new ResizeObserver(function(){return _this._onResize()}),this._resizeObserver.observe(this._wrapper)):window.addEventListener("resize",this._onResize);},_proto._onResize=function(){var h=this._wrapper.clientHeight;h!==this._containerHeight&&(this._containerHeight=h,this._compute(true));},_proto._compute=function(force){if(!this._destroyed){var total=this.getTotalCount();if((0===total||0===this._containerHeight)&&(this._containerHeight=this._wrapper.clientHeight,0===total))return this._reset(),void(this._$content.style.height="0px");var start,end,scrollTop=this._wrapper.scrollTop,buffer=this._buffer;if(this._variable)this._ensurePrefix(),start=Math.max(0,this._findStartIndex(scrollTop)-buffer),end=Math.min(total-1,this._findStartIndex(scrollTop+this._containerHeight)+buffer);else {var itemHeight=this._fixedHeight,rawStart=Math.floor(scrollTop/itemHeight);start=Math.max(0,rawStart-buffer);var capacity=Math.ceil(this._containerHeight/itemHeight);end=Math.min(total-1,rawStart+capacity-1+buffer);}if(force||start!==this._startIndex||end!==this._endIndex){if(this._startIndex=start,this._endIndex=end,this._updateRange(start,end),this._dynamic)for(var pass=0;pass<20&&this._measureAndAdjust();pass++){var st=this._wrapper.scrollTop,s2=Math.max(0,this._findStartIndex(st)-buffer),e2=Math.min(total-1,this._findStartIndex(st+this._containerHeight)+buffer);if(s2===start&&e2===end)break;this._startIndex=s2,this._endIndex=e2,this._updateRange(s2,e2),start=s2,end=e2;}var range={startIndex:start,endIndex:end};null==this.options.onRender||this.options.onRender.call(this.options,range),0===start&&(null==this.options.onReachTop||this.options.onReachTop.call(this.options)),end===total-1&&(null==this.options.onReachBottom||this.options.onReachBottom.call(this.options));}}},_proto._measureAndAdjust=function(){var _this=this,changed=false;if(this._active.forEach(function(el,idx){var h=el.offsetHeight;h>0&&Math.abs(h-(_this._heights[idx]||0))>.5&&(_this._heights[idx]=h,changed=true);}),!changed)return  false;var anchorIdx=this._startIndex>=0?this._startIndex:0,gap=this._wrapper.scrollTop-this._offsetOf(anchorIdx);this._prefixDirty=true,this._ensurePrefix(),this._$content.style.height=this._totalHeight()+"px",this._repositionActive();var newScrollTop=this._offsetOf(anchorIdx)+gap;return newScrollTop>=0&&Math.abs(newScrollTop-this._wrapper.scrollTop)>.5&&(this._wrapper.scrollTop=newScrollTop),true},_proto._repositionActive=function(){var _this=this;this._active.forEach(function(el,idx){el.style.top=_this._offsetOf(idx)+"px";});},_proto._updateRange=function(start,end){var _this=this,toRecycle=[];this._active.forEach(function(_el,idx){(idx<start||idx>end)&&toRecycle.push(idx);}),toRecycle.forEach(function(idx){var el=_this._active.get(idx);el&&(el.style.display="none",_this._pool.push(el)),_this._active.delete(idx);});for(var i=start;i<=end;i++)if(!this._active.has(i)){var el=this._pool.pop()||this._createItemEl();el.style.display="",el.style.top=this._offsetOf(i)+"px",el.style.height=this._dynamic?"":this._heightOf(i)+"px",el.setAttribute("data-index",String(i)),this._fillItem(el,i),el.parentNode!==this._$viewport&&this._$viewport.appendChild(el),this._active.set(i,el);}},_proto._createItemEl=function(){var el=document.createElement("div");return el.className="evscroll-item",el},_proto._fillItem=function(el,index){var left,right,item=this.options.data?this.options.data[index]:void 0,content=this.options.renderItem(index,item);left=content,(null!=(right=HTMLElement)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)?el.replaceChildren(content):el.innerHTML=null!=content?content:"";},_proto._reset=function(){this._active.clear(),this._pool=[],this._$viewport.replaceChildren(),this._startIndex=-1,this._endIndex=-1;},_create_class$9(VirtualScroll,[{key:"_dynamic",get:function(){return !!this.options.dynamicHeight}},{key:"_variable",get:function(){return this._dynamic||"function"==typeof this.options.itemHeight}},{key:"_fixedHeight",get:function(){var ih=this.options.itemHeight;return "number"==typeof ih&&ih>0?ih:DefaultOptions.itemHeight}},{key:"_buffer",get:function(){var _this_options_buffer;return null!=(_this_options_buffer=this.options.buffer)?_this_options_buffer:DefaultOptions.buffer}}]),VirtualScroll}();VirtualScroll.VERSION="1.0.0-beta.1";
 
 	/*
-	* @ezuikit/control-virtual-scroll v0.0.2
-	* Copyright (c) 2026-09-15 12:22:14 Ezviz-OpenBiz
+	* @ezuikit/control-rec-list-modal v1.0.0-beta.1
+	* Copyright (c) 2026-12-22 14:23:18 Ezviz-OpenBiz
 	* Released under the MIT License.
 	*/
-	var EVENTS={render:"render",scroll:"scroll",reachTop:"reachTop",reachBottom:"reachBottom"},DefaultOptions={itemHeight:40,buffer:5,smooth:true};function _create_class$9(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}var _OVERWRITE_MERGE_={clone:false,arrayMerge:function(_dest,src){return src}},VirtualScroll=function(){function VirtualScroll(container,options){this._active=new Map,this._pool=[],this._heights=[],this._prefix=[],this._prefixDirty=false,this._containerHeight=0,this._startIndex=-1,this._endIndex=-1,this._ticking=false,this._destroyed=false,this._resizeObserver=null,this._eventEmitter=new EventEmitter$1,this.options=deepmerge(DefaultOptions,null!=options?options:{},_OVERWRITE_MERGE_),this._wrapper=this._resolveContainer(null!=container?container:this.options.container),this._onScroll=this._onScroll.bind(this),this._onResize=this._onResize.bind(this),this._wrapper.classList.add("evscroll-wrapper"),"static"===getComputedStyle(this._wrapper).position&&(this._wrapper.style.position="relative"),this._wrapper.style.overflowY="auto",this._$content=document.createElement("div"),this._$content.className="evscroll-content",this._$viewport=document.createElement("div"),this._$viewport.className="evscroll-viewport",this._$content.appendChild(this._$viewport),this._wrapper.appendChild(this._$content),this._containerHeight=this._wrapper.clientHeight,this._wrapper.addEventListener("scroll",this._onScroll,{passive:true}),this._setupResizeObserver(),this._initHeights(),this._syncContentHeight(),this._compute(true);}var _proto=VirtualScroll.prototype;return _proto.getTotalCount=function(){return this.options.data?this.options.data.length:this.options.total||0},_proto.getCurrentRange=function(){return {startIndex:this._startIndex,endIndex:this._endIndex}},_proto.scrollToIndex=function(index,smooth){var total=this.getTotalCount();if(index<0||index>=total)return  false;var top=this._offsetOf(index),useSmooth=void 0===smooth?this.options.smooth:smooth;return "function"==typeof this._wrapper.scrollTo?this._wrapper.scrollTo({top:top,behavior:useSmooth?"smooth":"auto"}):this._wrapper.scrollTop=top,true},_proto.scrollToTop=function(smooth){this.scrollToIndex(0,smooth);},_proto.scrollToBottom=function(smooth){var total=this.getTotalCount();total>0&&this.scrollToIndex(total-1,smooth);},_proto.setData=function(data){this.options.data=data,this.refresh();},_proto.setTotal=function(total){this.options.total=total,this.options.data=void 0,this.refresh();},_proto.refresh=function(){this._reset(),this._initHeights(),this._syncContentHeight(),this._compute(true);},_proto.updateOptions=function(options){this.options=deepmerge(this.options,options,_OVERWRITE_MERGE_),this.refresh();},_proto.on=function(event,callback){this._eventEmitter.on(event,callback);},_proto.off=function(event,callback){this._eventEmitter.off(event,callback);},_proto.destroy=function(){this._destroyed||(this._wrapper.removeEventListener("scroll",this._onScroll),this._resizeObserver?(this._resizeObserver.disconnect(),this._resizeObserver=null):window.removeEventListener("resize",this._onResize),this._reset(),this._$content.parentNode===this._wrapper&&this._wrapper.removeChild(this._$content),this._wrapper.classList.remove("evscroll-wrapper"),this._eventEmitter.removeAllListeners(),this._destroyed=true);},_proto._resolveContainer=function(container){var el="string"==typeof container?document.querySelector(container):container;if(!el)throw new Error("[VirtualScroll] container not found: "+String(container));return el},_proto._estimated=function(){var _this_options_estimatedItemHeight,ih=this.options.itemHeight;return null!=(_this_options_estimatedItemHeight=this.options.estimatedItemHeight)?_this_options_estimatedItemHeight:"number"==typeof ih&&ih>0?ih:DefaultOptions.itemHeight},_proto._baseHeightAt=function(index){var ih=this.options.itemHeight;if("function"==typeof ih){var h=ih(index,this.options.data?this.options.data[index]:void 0);return h>0?h:this._estimated()}return this._estimated()},_proto._initHeights=function(){if(!this._variable)return this._heights=[],this._prefix=[],void(this._prefixDirty=false);for(var total=this.getTotalCount(),heights=new Array(total),i=0;i<total;i++)heights[i]=this._baseHeightAt(i);this._heights=heights,this._prefixDirty=true,this._ensurePrefix();},_proto._ensurePrefix=function(){if(this._variable){var total=this.getTotalCount();if(this._prefixDirty||this._prefix.length!==total+1){var prefix=new Array(total+1);prefix[0]=0;for(var i=0;i<total;i++)prefix[i+1]=prefix[i]+(this._heights[i]||0);this._prefix=prefix,this._prefixDirty=false;}}},_proto._offsetOf=function(index){if(this._variable){this._ensurePrefix();var i=Math.max(0,Math.min(index,this.getTotalCount()));return this._prefix[i]||0}return index*this._fixedHeight},_proto._heightOf=function(index){return this._variable?this._heights[index]||0:this._fixedHeight},_proto._totalHeight=function(){return this._variable?(this._ensurePrefix(),this._prefix[this.getTotalCount()]||0):this.getTotalCount()*this._fixedHeight},_proto._findStartIndex=function(scrollTop){var total=this.getTotalCount();if(0===total)return 0;if(!this._variable)return Math.min(total-1,Math.max(0,Math.floor(scrollTop/this._fixedHeight)));this._ensurePrefix();for(var lo=0,hi=total;lo<hi;){var mid=lo+hi+1>>1;this._prefix[mid]<=scrollTop?lo=mid:hi=mid-1;}return Math.min(lo,total-1)},_proto._syncContentHeight=function(){this._$content.style.height=this._totalHeight()+"px";},_proto._onScroll=function(){var _this=this;this._eventEmitter.emit(EVENTS.scroll,this._wrapper.scrollTop),null==this.options.onScroll||this.options.onScroll.call(this.options,this._wrapper.scrollTop),this._ticking||(this._ticking=true,requestAnimationFrame(function(){_this._compute(false),_this._ticking=false;}));},_proto._setupResizeObserver=function(){var _this=this;"undefined"!=typeof ResizeObserver?(this._resizeObserver=new ResizeObserver(function(){return _this._onResize()}),this._resizeObserver.observe(this._wrapper)):window.addEventListener("resize",this._onResize);},_proto._onResize=function(){var h=this._wrapper.clientHeight;h!==this._containerHeight&&(this._containerHeight=h,this._compute(true));},_proto._compute=function(force){if(!this._destroyed){var total=this.getTotalCount();if((0===total||0===this._containerHeight)&&(this._containerHeight=this._wrapper.clientHeight,0===total))return this._reset(),void(this._$content.style.height="0px");var start,end,scrollTop=this._wrapper.scrollTop,buffer=this._buffer;if(this._variable)this._ensurePrefix(),start=Math.max(0,this._findStartIndex(scrollTop)-buffer),end=Math.min(total-1,this._findStartIndex(scrollTop+this._containerHeight)+buffer);else {var itemHeight=this._fixedHeight,rawStart=Math.floor(scrollTop/itemHeight);start=Math.max(0,rawStart-buffer);var capacity=Math.ceil(this._containerHeight/itemHeight);end=Math.min(total-1,rawStart+capacity-1+buffer);}if(force||start!==this._startIndex||end!==this._endIndex){if(this._startIndex=start,this._endIndex=end,this._updateRange(start,end),this._dynamic&&this._measureAndAdjust()){var st=this._wrapper.scrollTop,s2=Math.max(0,this._findStartIndex(st)-buffer),e2=Math.min(total-1,this._findStartIndex(st+this._containerHeight)+buffer);s2===start&&e2===end||(this._startIndex=s2,this._endIndex=e2,this._updateRange(s2,e2),start=s2,end=e2);}var range={startIndex:start,endIndex:end};this._eventEmitter.emit(EVENTS.render,range),null==this.options.onRender||this.options.onRender.call(this.options,range),0===start&&this._eventEmitter.emit(EVENTS.reachTop),end===total-1&&this._eventEmitter.emit(EVENTS.reachBottom);}}},_proto._measureAndAdjust=function(){var _this=this,changed=false;if(this._active.forEach(function(el,idx){var h=el.offsetHeight;h>0&&Math.abs(h-(_this._heights[idx]||0))>.5&&(_this._heights[idx]=h,changed=true);}),!changed)return  false;var anchorIdx=this._startIndex>=0?this._startIndex:0,gap=this._wrapper.scrollTop-this._offsetOf(anchorIdx);this._prefixDirty=true,this._ensurePrefix(),this._$content.style.height=this._totalHeight()+"px",this._repositionActive();var newScrollTop=this._offsetOf(anchorIdx)+gap;return newScrollTop>=0&&Math.abs(newScrollTop-this._wrapper.scrollTop)>.5&&(this._wrapper.scrollTop=newScrollTop),true},_proto._repositionActive=function(){var _this=this;this._active.forEach(function(el,idx){el.style.top=_this._offsetOf(idx)+"px";});},_proto._updateRange=function(start,end){var _this=this,toRecycle=[];this._active.forEach(function(_el,idx){(idx<start||idx>end)&&toRecycle.push(idx);}),toRecycle.forEach(function(idx){var el=_this._active.get(idx);el&&(el.style.display="none",_this._pool.push(el)),_this._active.delete(idx);});for(var i=start;i<=end;i++)if(!this._active.has(i)){var el=this._pool.pop()||this._createItemEl();el.style.display="",el.style.top=this._offsetOf(i)+"px",el.style.height=this._dynamic?"":this._heightOf(i)+"px",el.setAttribute("data-index",String(i)),this._fillItem(el,i),el.parentNode!==this._$viewport&&this._$viewport.appendChild(el),this._active.set(i,el);}},_proto._createItemEl=function(){var el=document.createElement("div");return el.className="evscroll-item",el},_proto._fillItem=function(el,index){var left,right,item=this.options.data?this.options.data[index]:void 0,content=this.options.renderItem(index,item);left=content,(null!=(right=HTMLElement)&&"undefined"!=typeof Symbol&&right[Symbol.hasInstance]?right[Symbol.hasInstance](left):left instanceof right)?el.replaceChildren(content):el.innerHTML=null!=content?content:"";},_proto._reset=function(){this._active.clear(),this._pool=[],this._$viewport.replaceChildren(),this._startIndex=-1,this._endIndex=-1;},_create_class$9(VirtualScroll,[{key:"_dynamic",get:function(){return !!this.options.dynamicHeight}},{key:"_variable",get:function(){return this._dynamic||"function"==typeof this.options.itemHeight}},{key:"_fixedHeight",get:function(){var ih=this.options.itemHeight;return "number"==typeof ih&&ih>0?ih:DefaultOptions.itemHeight}},{key:"_buffer",get:function(){var _this_options_buffer;return null!=(_this_options_buffer=this.options.buffer)?_this_options_buffer:DefaultOptions.buffer}}]),VirtualScroll}();VirtualScroll.VERSION="0.0.2",VirtualScroll.EVENTS=EVENTS;
-
-	/*
-	* @ezuikit/control-rec-list-modal v0.0.2
-	* Copyright (c) 2026-09-15 12:43:31 Ezviz-OpenBiz
-	* Released under the MIT License.
-	*/
-	var __$IMAGE_LAZY_LOADER_DEFAULT_OPTIONS$__$1={targets:[],root:null,rootMargin:"0px",threshold:.1,loadingClass:"ez-lazy-image-loading",loadedClass:"ez-lazy-image-loaded",loadedErrorClass:"ez-lazy-image-error",dwell:200,onLoadError:function(){}},ImageLazyLoader$1=function(){function ImageLazyLoader(options){ void 0===options&&(options={}),this._pendingTimers=new Map,this.options=Object.assign({},__$IMAGE_LAZY_LOADER_DEFAULT_OPTIONS$__$1,options),this._observer=null,this._init();}var _proto=ImageLazyLoader.prototype;return _proto._init=function(){var _this=this;ImageLazyLoader.isSupported&&(this._observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){var target=entry.target;if(entry.isIntersecting){if(_this._pendingTimers.has(target))return;var timer=setTimeout(function(){var _this__observer;_this._pendingTimers.delete(target),_this._loadImage(target),null==(_this__observer=_this._observer)||_this__observer.unobserve(target);},_this.options.dwell);_this._pendingTimers.set(target,timer);}else {var timer1=_this._pendingTimers.get(target);void 0!==timer1&&(clearTimeout(timer1),_this._pendingTimers.delete(target));}});},this.options)),this.addImages(this.options.targets);},_proto._loadImage=function(img){var _img_classList,_img_classList1,_img_classList2,_this=this;if(img&&!(null==(_img_classList=img.classList)?void 0:_img_classList.contains(this.options.loadingClass))&&!(null==(_img_classList1=img.classList)?void 0:_img_classList1.contains(this.options.loadedClass))&&!(null==(_img_classList2=img.classList)?void 0:_img_classList2.contains(this.options.loadedErrorClass))&&img.hasAttribute("data-src")){var _this1=this;img.classList.add(this.options.loadingClass);var tempImg=new Image;tempImg.onload=function(){img.src=img.dataset.src,img.classList.remove(_this.options.loadingClass),img.classList.add(_this.options.loadedClass),img.dispatchEvent(new Event("lazyloaded"));},tempImg.onerror=function(){img.classList.remove(_this.options.loadingClass),img.classList.add(_this.options.loadedErrorClass),null==_this1.options.onLoadError||_this1.options.onLoadError.call(_this1.options,img);},tempImg.src=img.dataset.src;}},_proto.addImages=function(targets){var _this=this;(null==targets?void 0:targets.length)&&targets.forEach(function(target){var _this__observer;(null==target?void 0:target.hasAttribute("data-src"))&&(ImageLazyLoader.isSupported&&_this._observer?null==(_this__observer=_this._observer)||_this__observer.observe(target):_this._loadImage(target));});},_proto.destroy=function(){this._pendingTimers.forEach(function(timer){return clearTimeout(timer)}),this._pendingTimers.clear(),this._observer&&(this._observer.disconnect(),this._observer=null);},ImageLazyLoader}();function _create_class$1$3(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}ImageLazyLoader$1.isSupported="IntersectionObserver"in window;var _PREFIX_$1="ez-rec-list-modal-checkbox",Checkbox=function(){function Checkbox(options){var _options_checked,_options_disabled,_options_label,_options_size;void 0===options&&(options={}),this._$label=null,this._destroyed=false,this.options={checked:null!=(_options_checked=options.checked)&&_options_checked,disabled:null!=(_options_disabled=options.disabled)&&_options_disabled,label:null!=(_options_label=options.label)?_options_label:"",size:null!=(_options_size=options.size)?_options_size:16,onChange:options.onChange},this._onChange=this._onChange.bind(this),this._$root=document.createElement("label"),this._$root.className=_PREFIX_$1,this._$root.style.setProperty("--ez-rec-list-modal-checkbox-size",this.options.size+"px"),this._$input=document.createElement("input"),this._$input.type="checkbox",this._$input.className=_PREFIX_$1+"-input",this._$input.checked=this.options.checked,this._$input.disabled=this.options.disabled,this._$input.addEventListener("change",this._onChange),this._$root.appendChild(this._$input),this._$box=document.createElement("span"),this._$box.className=_PREFIX_$1+"-box",this._$box.innerHTML='<span class="'+_PREFIX_$1+'-check"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.4 6.4 11.3 12.5 4.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',this._$root.appendChild(this._$box),this.options.label&&(this._$label=document.createElement("span"),this._$label.className=_PREFIX_$1+"-label",this._$label.textContent=this.options.label,this._$root.appendChild(this._$label)),this._syncState();}var _proto=Checkbox.prototype;return _proto.setChecked=function(checked,emit){ void 0===emit&&(emit=false),this._$input.checked!==checked&&(this._$input.checked=checked,this._syncState(),emit&&(null==this.options.onChange||this.options.onChange.call(this.options,checked)));},_proto.setDisabled=function(disabled){this.options.disabled=disabled,this._$input.disabled=disabled,this._syncState();},_proto.setLabel=function(label){this.options.label=label,label?(this._$label||(this._$label=document.createElement("span"),this._$label.className=_PREFIX_$1+"-label",this._$root.appendChild(this._$label)),this._$label.textContent=label):this._$label&&(this._$label.remove(),this._$label=null);},_proto.destroy=function(){this._destroyed||(this._destroyed=true,this._$input.removeEventListener("change",this._onChange),this._$root.remove());},_proto._onChange=function(){this._syncState(),null==this.options.onChange||this.options.onChange.call(this.options,this._$input.checked);},_proto._syncState=function(){this._$root.classList.toggle(_PREFIX_$1+"-checked",this._$input.checked),this._$root.classList.toggle(_PREFIX_$1+"-disabled",this.options.disabled);},_create_class$1$3(Checkbox,[{key:"el",get:function(){return this._$root}},{key:"checked",get:function(){return this._$input.checked}}]),Checkbox}(),_$REC_EVENT_ICONS$__playing='<svg viewBox="0 0 16 16" fill="currentColor" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="playing">\n    <rect x="1.5" y="7" width="3" height="7.5" rx="1.5"/>\n    <rect x="6.5" y="3" width="3" height="11.5" rx="1.5"/>\n    <rect x="11" y="5.5" width="3" height="9" rx="1.5"/>\n  </svg>',_$REC_EVENT_ICONS$__humanDetection='<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="humanDetection">\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M6.42689 10.122L5.78846 9.81738C5.5102 9.68459 5.33301 9.4037 5.33301 9.09537V6.6667C5.33301 6.22487 5.69118 5.8667 6.13301 5.8667H9.86634C10.3082 5.8667 10.6663 6.22487 10.6663 6.6667V9.10694C10.6663 9.40926 10.4959 9.68576 10.2258 9.82162L9.62858 10.122H6.42689Z" fill="currentColor"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M8.00039 2.1333C8.88405 2.1333 9.60039 2.84965 9.60039 3.7333C9.60039 4.61696 8.88405 5.3333 8.00039 5.3333C7.11674 5.3333 6.40039 4.61696 6.40039 3.7333C6.40039 2.84965 7.11674 2.1333 8.00039 2.1333Z" fill="currentColor"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M8.80039 9.06689C9.24222 9.06689 9.60039 9.42507 9.60039 9.8669V13.0669C9.60039 13.5087 9.24222 13.8669 8.80039 13.8669H7.20039C6.75856 13.8669 6.40039 13.5087 6.40039 13.0669V9.8669C6.40039 9.42507 6.75856 9.06689 7.20039 9.06689H8.80039Z" fill="currentColor"/>\n    <path d="M4.26628 2.6665H2.93294C2.19694 2.6665 1.59961 3.26325 1.59961 3.99984V5.33317" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M1.59961 10.6665V11.9998C1.59961 12.7358 2.19694 13.3332 2.93294 13.3332H4.26628" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M11.7334 13.3332H13.0667C13.8033 13.3332 14.4001 12.7358 14.4001 11.9998V10.6665" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M14.4001 5.33317V3.99984C14.4001 3.26325 13.8033 2.6665 13.0667 2.6665H11.7334" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n  </svg>',_$REC_EVENT_ICONS$__vehicleDetection='<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="vehicleDetection">\n    <path d="M14.2522 6.62695L12.6147 7.25195" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M3.39233 7.25L1.74854 6.625" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M12.6116 7.25L12.0872 4.7425C11.9354 4.01875 11.2972 3.5 10.5572 3.5H5.50722C4.7816 3.5 4.15098 4 3.98598 4.70687L3.3916 7.25" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M12.375 7.25098C13.4106 7.25098 14.25 8.09035 14.25 9.12598V12.1523C14.247 12.3407 11.125 11.9375 11.125 11.9375H4.875C4.875 11.9375 1.7522 12.4275 1.75 12.2822V9.12598C1.75 8.09035 2.58938 7.25098 3.625 7.25098H12.375ZM4.09375 9.28125L4.03027 9.28516C3.80148 9.3162 3.625 9.51269 3.625 9.75C3.625 10.0089 3.83487 10.2188 4.09375 10.2188H5.65625L5.71973 10.2148C5.94852 10.1838 6.125 9.98731 6.125 9.75C6.125 9.49112 5.91513 9.28125 5.65625 9.28125H4.09375ZM10.2803 9.28516C10.0515 9.3162 9.875 9.51269 9.875 9.75C9.875 10.0089 10.0849 10.2188 10.3438 10.2188H11.9062L11.9697 10.2148C12.1985 10.1838 12.375 9.98731 12.375 9.75C12.375 9.49112 12.1651 9.28125 11.9062 9.28125H10.3438L10.2803 9.28516Z" fill="currentColor"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M14.25 9.125C14.25 8.08938 13.4106 7.25 12.375 7.25H3.625C2.58938 7.25 1.75 8.08938 1.75 9.125V12.0373H14.25V9.125V9.125Z" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M4.5625 13.4998C5.08 13.4998 5.5 13.0798 5.5 12.5623V11.9373L2.375 11.875V12.7185C2.375 13.1498 2.725 13.4998 3.15625 13.4998H4.5625Z" fill="currentColor" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M12.6877 13.4998C13.2052 13.4998 13.6252 13.0798 13.6252 12.5623V11.9373L10.5002 11.875V12.7185C10.5002 13.1498 10.8502 13.4998 11.2815 13.4998H12.6877Z" fill="currentColor" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n  </svg>',_$REC_EVENT_ICONS$__picture='\n    <svg viewBox="0 0 19.1613 19.4583" fill="currentColor" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="picture">\n        <path d="M15.3276 2.63477L3.83173 2.63477C2.70848 2.63477 1.79541 3.55027 1.79541 4.68419L1.79541 14.7737C1.79541 15.9076 2.70848 16.8231 3.83173 16.8231L15.3276 16.8231C16.4504 16.8231 17.364 15.9074 17.364 14.7737L17.364 4.68419C17.364 3.55027 16.4509 2.63477 15.3276 2.63477ZM3.83247 3.851L15.3284 3.851C15.7936 3.851 16.1671 4.22551 16.1671 4.68429L16.1671 14.7738C16.1671 15.2323 15.7932 15.6071 15.3284 15.6071L3.83247 15.6071C3.36725 15.6071 2.99373 15.2326 2.99373 14.7738L2.99373 12.2622L6.7356 9.56381L6.78139 9.53916C6.84532 9.51493 6.91856 9.52524 6.9742 9.56947L13.2644 14.5698L13.3381 14.62C13.5918 14.7666 13.9197 14.7063 14.105 14.4658C14.3089 14.2014 14.263 13.8192 14.0026 13.6122L7.71239 8.61184L7.60526 8.5346C7.12945 8.22451 6.51026 8.23473 6.04222 8.57224L2.99373 10.7706L2.99373 4.68429C2.99373 4.22551 3.36725 3.851 3.83247 3.851ZM10.5794 7.29679C10.5794 6.06542 11.5624 5.0672 12.7749 5.0672C13.9875 5.0672 14.9705 6.06542 14.9705 7.29679C14.9705 8.52817 13.9875 9.52639 12.7749 9.52639C11.5624 9.52639 10.5794 8.52817 10.5794 7.29679ZM13.7722 7.2967C13.7722 6.73699 13.3254 6.28325 12.7742 6.28325C12.223 6.28325 11.7762 6.73699 11.7762 7.2967C11.7762 7.85642 12.223 8.31015 12.7742 8.31015C13.3254 8.31015 13.7722 7.85642 13.7722 7.2967Z" fill-rule="evenodd"/>\n    </svg>\n    ',_$REC_LIST_MODAL_LOCALES$_={zh:{title:"录像片段",empty:"暂无录像",eventFilter:"事件片段"},en:{title:"Recordings",empty:"No recordings",eventFilter:"Event"}};function _create_class$8(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$h(){return _extends$h=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$h.apply(this,arguments)}function _set_prototype_of$h(o,p){return _set_prototype_of$h=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$h(o,p)}var _PREFIX_="ez-rec-list-modal",_ICON_EVENT_='<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M11.5 1.5H4.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-11a1 1 0 0 0-1-1Zm0 1.1v10.8h-7V2.6h7ZM6 5.2h4v-1H6v1Zm0 2.3h4v-1H6v1Zm0 2.3h2.7v-1H6v1Z"/></svg>',_REC_EVENT_ICONS_={1:_ICON_EVENT_,2:_ICON_EVENT_,3:_$REC_EVENT_ICONS$__humanDetection,4:'<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="faceDetection">\n    <path d="M4.26628 2.66602H2.93294C2.19694 2.66602 1.59961 3.26276 1.59961 3.99935V5.33268" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M1.59961 10.666V11.9993C1.59961 12.7353 2.19694 13.3327 2.93294 13.3327H4.26628" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M11.7334 13.3327H13.0667C13.8033 13.3327 14.4001 12.7353 14.4001 11.9993V10.666" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M14.4001 5.33268V3.99935C14.4001 3.26276 13.8033 2.66602 13.0667 2.66602H11.7334" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M4.26636 8.53273C4.26636 8.53273 3.74805 8.7145 3.74805 9.32262C3.74805 9.93074 4.12968 10.4493 4.62191 10.4493C4.73317 10.9272 5.97651 13.0867 8.08858 13.0867C10.0905 13.0867 11.5552 10.3969 11.5552 10.3969C11.5552 10.3969 12.2716 10.1395 12.2518 9.32262C12.2325 8.69788 11.7965 8.53273 11.7965 8.53273C11.7965 8.53273 12.1055 5.56552 9.99785 4.3185C7.89022 3.07148 6.36571 4.5319 6.36571 4.5319C6.36571 4.5319 4.11766 4.87602 4.2222 7.69628" fill="currentColor"/>\n  </svg>',5:_$REC_EVENT_ICONS$__vehicleDetection,6:'<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="petDetection">\n    <path d="M10.134 2.66309C11.9012 2.66316 13.3341 4.09615 13.3342 5.86328V10.6641C13.334 12.4311 11.9011 13.8632 10.134 13.8633H5.86743C4.10029 13.8633 2.6675 12.4311 2.66724 10.6641V5.86328C2.66739 4.09611 4.10022 2.66309 5.86743 2.66309H10.134ZM7.97583 7.95312C7.5222 7.95327 7.15454 8.32075 7.15454 8.77441C7.15459 9.07899 7.32174 9.34112 7.56763 9.4834C7.5526 9.52337 7.54321 9.56694 7.54321 9.6123C7.54296 10.2798 6.9996 10.8223 6.33228 10.8223C6.13114 10.8224 5.96802 10.9863 5.96802 11.1875C5.96822 11.3882 6.13127 11.5516 6.33228 11.5518C7.0251 11.5518 7.63284 11.185 7.97583 10.6367C8.31908 11.1851 8.92713 11.5518 9.62036 11.5518C9.82129 11.5516 9.98442 11.3881 9.98462 11.1875C9.98462 10.9864 9.8214 10.8225 9.62036 10.8223C8.95273 10.8223 8.4087 10.2798 8.40845 9.6123C8.40845 9.56694 8.39906 9.52337 8.38403 9.4834C8.63004 9.34115 8.79805 9.07907 8.7981 8.77441C8.7981 8.32066 8.42989 7.95312 7.97583 7.95312ZM5.06665 5.87207C4.62483 5.87226 4.26685 6.23032 4.26685 6.67188C4.26708 7.11353 4.62497 7.47149 5.06665 7.47168C5.50818 7.47168 5.86622 7.11365 5.86646 6.67188C5.86646 6.2302 5.50832 5.87207 5.06665 5.87207ZM10.9338 5.87207C10.492 5.87226 10.134 6.23032 10.134 6.67188C10.1343 7.11353 10.4922 7.47149 10.9338 7.47168C11.3754 7.47168 11.7334 7.11365 11.7336 6.67188C11.7336 6.2302 11.3755 5.87207 10.9338 5.87207Z" fill="currentColor"/>\n    <path d="M12.8 4.08984C12.9449 4.28499 13.0671 4.49562 13.1633 4.71777L15.1584 8.09668C15.4833 8.64759 15.5543 9.28148 15.3577 9.88086C15.1613 10.4797 14.7204 10.9735 14.1174 11.2705C13.8537 11.4002 13.4576 11.4741 13.1633 11.5137C13.0759 11.7889 12.9522 12.0484 12.8 12.2891V4.08984Z" fill="currentColor" fill-opacity="0.6"/>\n    <path d="M3.19946 12.4372C3.05452 12.242 2.93249 12.0315 2.83618 11.8093L0.841064 8.43039C0.51612 7.87943 0.44519 7.24568 0.641846 6.64621C0.838188 6.04713 1.27893 5.5536 1.88208 5.25656C2.14581 5.12684 2.54188 5.05303 2.83618 5.0134C2.92354 4.73812 3.04729 4.47872 3.19946 4.23801L3.19946 12.4372Z" fill="currentColor" fill-opacity="0.6"/>\n  </svg>',ALRAM:_ICON_EVENT_,TIMIING:_ICON_EVENT_,CAR:_$REC_EVENT_ICONS$__vehicleDetection,HD:_$REC_EVENT_ICONS$__humanDetection},_$REC_LIST_MODAL_DEFAULT_OPTIONS$_={width:260,height:490,buffer:5,startTimeFormat:"HH:mm",groupTitleFormat:"HH:00",showEventFilter:false,showCardTypeIcon:false,eventFilterChecked:false},RecListModal=function(Modal){function RecListModal(container,options){var _this,_ref,_ref1,_ref2,_ref3,_ref4,_ref5,_ref6,_ref7,_ref8,_ref9;(_this=Modal.call(this,container,RecListModal._mergeModalOptions(options))||this)._$titleWrap=null,_this._eventCheckbox=null,_this._virtualScroll=null,_this._lazyLoader=null,_this._rows=[],_this._sortedSections=[],_this._eventOnly=false,_this._vsInited=false,_this._recordDestroyed=false,_this._activeIndex=-1,_this._userInteracting=false,_this._userScrollTimer=null;var def=_$REC_LIST_MODAL_DEFAULT_OPTIONS$_;return _this._recI18n=new I18n(deepmerge(_$REC_LIST_MODAL_LOCALES$_,_this.options.locales||{},{clone:false}),{defaultLocale:_this.options.language||"zh"}),_this.recordOptions={sections:null!=(_ref=null==options?void 0:options.sections)?_ref:[],buffer:null!=(_ref1=null==options?void 0:options.buffer)?_ref1:def.buffer,coverQuery:null!=(_ref2=null==options?void 0:options.coverQuery)?_ref2:"",startTimeFormat:null!=(_ref3=null==options?void 0:options.startTimeFormat)?_ref3:def.startTimeFormat,groupTitleFormat:null!=(_ref4=null==options?void 0:options.groupTitleFormat)?_ref4:def.groupTitleFormat,emptyText:null!=(_ref5=null==options?void 0:options.emptyText)?_ref5:String(_this._recI18n.t("empty")),showEventFilter:null!=(_ref6=null==options?void 0:options.showEventFilter)?_ref6:def.showEventFilter,eventFilterText:null!=(_ref7=null==options?void 0:options.eventFilterText)?_ref7:String(_this._recI18n.t("eventFilter")),eventFilterChecked:null!=(_ref8=null==options?void 0:options.eventFilterChecked)?_ref8:def.eventFilterChecked,showCardTypeIcon:null!=(_ref9=null==options?void 0:options.showCardTypeIcon)?_ref9:def.showCardTypeIcon,isEvent:null==options?void 0:options.isEvent,renderCardIcon:null==options?void 0:options.renderCardIcon,onCardClick:null==options?void 0:options.onCardClick},_this._eventOnly=_this.recordOptions.eventFilterChecked,_this._activeTime="number"==typeof(null==options?void 0:options.activeTime)?options.activeTime:void 0,_this._titleText="string"==typeof(null==options?void 0:options.title)?options.title:String(_this._recI18n.t("title")),_this.setTitle(_this._buildHeaderTitle()),_this._$listRoot=document.createElement("div"),_this._$listRoot.className=_PREFIX_+"-list",_this._$empty=document.createElement("div"),_this._$empty.className=_PREFIX_+"-empty",_this._$empty.textContent=_this.recordOptions.emptyText,_this._$empty.style.display="none",_this._$listRoot.appendChild(_this._$empty),_this.setContent(_this._$listRoot),_this._onListClick=_this._onListClick.bind(_this),_this._onUserScroll=_this._onUserScroll.bind(_this),_this._$listRoot.addEventListener("click",_this._onListClick),_this._buildRows(),_this.isVisible()&&_this._ensureVirtualScroll(),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$h(subClass,superClass);}(RecListModal,Modal);var _proto=RecListModal.prototype;return _proto.open=function(){Modal.prototype.open.call(this),this._$listRoot&&(this._ensureVirtualScroll(),this._userInteracting=false,this._userScrollTimer&&(clearTimeout(this._userScrollTimer),this._userScrollTimer=null),this._scrollToActive(true));},_proto.setSections=function(sections){this.recordOptions.sections=sections||[],this._buildRows(),this._virtualScroll?this._virtualScroll.setData(this._rows):this.isVisible()&&this._ensureVirtualScroll(),this._toggleEmpty();},_proto.setActiveTime=function(time){this._activeTime="number"==typeof time?time:void 0,this._refreshActiveState(),this._scrollToActive();},_proto.showEventFilter=function(show){var _this=this;if(this.recordOptions.showEventFilter=show,show){var _this__$titleWrap;if(this._eventCheckbox)return;var checkbox=new Checkbox({label:this.recordOptions.eventFilterText,checked:this._eventOnly,onChange:function(checked){return _this._onEventFilterChange(checked)}});checkbox.el.addEventListener("mousedown",function(e){return e.stopPropagation()}),checkbox.el.addEventListener("touchstart",function(e){return e.stopPropagation()}),null==(_this__$titleWrap=this._$titleWrap)||_this__$titleWrap.appendChild(checkbox.el),this._eventCheckbox=checkbox;}else {if(!this._eventCheckbox)return;this._eventCheckbox.destroy(),this._eventCheckbox=null;}},_proto.destroy=function(){var _this__eventCheckbox,_this__virtualScroll,_this__lazyLoader;this._recordDestroyed||(this._recordDestroyed=true,null==(_this__eventCheckbox=this._eventCheckbox)||_this__eventCheckbox.destroy(),this._eventCheckbox=null,this._userScrollTimer&&(clearTimeout(this._userScrollTimer),this._userScrollTimer=null),this._$listRoot.removeEventListener("click",this._onListClick),this._$listRoot.removeEventListener("wheel",this._onUserScroll),this._$listRoot.removeEventListener("touchmove",this._onUserScroll),null==(_this__virtualScroll=this._virtualScroll)||_this__virtualScroll.destroy(),this._virtualScroll=null,null==(_this__lazyLoader=this._lazyLoader)||_this__lazyLoader.destroy(),this._lazyLoader=null),Modal.prototype.destroy.call(this);},_proto._rowHeight=function(row){return row&&"header"===row.type?28:this._cardRowHeight},_proto._buildHeaderTitle=function(){var _this=this,wrap=document.createElement("div");wrap.className=_PREFIX_+"-title",this._$titleWrap=wrap;var text=document.createElement("span");if(text.className=_PREFIX_+"-title-text",text.textContent=this._titleText,wrap.appendChild(text),this.recordOptions.showEventFilter){var checkbox=new Checkbox({label:this.recordOptions.eventFilterText,checked:this._eventOnly,onChange:function(checked){return _this._onEventFilterChange(checked)}});checkbox.el.addEventListener("mousedown",function(e){return e.stopPropagation()}),checkbox.el.addEventListener("touchstart",function(e){return e.stopPropagation()}),wrap.appendChild(checkbox.el),this._eventCheckbox=checkbox;}return wrap},_proto._onEventFilterChange=function(checked){var _this__virtualScroll;this._eventOnly=checked,this._buildRows(),null==(_this__virtualScroll=this._virtualScroll)||_this__virtualScroll.setData(this._rows),this._toggleEmpty();},_proto._ensureVirtualScroll=function(){var _this__virtualScroll,_this=this;this._recordDestroyed||(this._toggleEmpty(),this._vsInited?(null==(_this__virtualScroll=this._virtualScroll)||_this__virtualScroll.refresh(),this._observeVisibleImages()):(this._vsInited=true,this._lazyLoader=new ImageLazyLoader$1({root:this._$listRoot}),this._virtualScroll=new VirtualScroll(this._$listRoot,{data:this._rows,itemHeight:function(_index,row){return _this._rowHeight(row)},buffer:this.recordOptions.buffer,renderItem:function(index,item){return _this._renderRow(index,item)},onRender:function(){return _this._observeVisibleImages()}}),this._observeVisibleImages(),this._$listRoot.addEventListener("wheel",this._onUserScroll,{passive:true}),this._$listRoot.addEventListener("touchmove",this._onUserScroll,{passive:true}),this._scrollToActive(true)));},_proto._toggleEmpty=function(){this._$empty&&(this._$empty.style.display=0===this._rows.length?"":"none");},_proto._isEvent=function(section){return "function"==typeof this.recordOptions.isEvent?this.recordOptions.isEvent(section):!!_REC_EVENT_ICONS_[section.EVENT_TYPE]},_proto._buildRows=function(){var _this=this;this._activeIndex=-1;var sorted=(this.recordOptions.sections||[]).filter(function(s){return s&&"number"==typeof s.startTime&&"number"==typeof s.endTime}).filter(function(s){return !_this._eventOnly||_this._isEvent(s)}).slice().reverse();this._sortedSections=sorted;for(var rows=[],groups=new Map,i=0;i<sorted.length;i++){var section=sorted[i],key=distExports$4.DateTime.format(section.startTime,"YYYY-MM-DD HH"),bucket=groups.get(key);bucket||(bucket=[],groups.set(key,bucket)),bucket.push({section:section,index:i});}groups.forEach(function(bucket){rows.push({type:"header",title:distExports$4.DateTime.format(bucket[0].section.startTime,_this.recordOptions.groupTitleFormat),count:bucket.length});for(var i=0;i<bucket.length;i+=2)rows.push({type:"cards",items:bucket.slice(i,i+2)});}),this._rows=rows;},_proto._renderRow=function(_index,row){var _this=this;if(!row)return "";if("header"===row.type)return '<div class="'+_PREFIX_+'-group">\n        <span class="'+_PREFIX_+'-group-title">'+this._escape(row.title)+"</span>\n      </div>";var cards=row.items.map(function(it){return _this._renderCard(it.section,it.index)}).join("");return '<div class="'+_PREFIX_+'-row">'+cards+"</div>"},_proto._renderCard=function(section,index){var start,end,_DateTime_toDate,_DateTime_toDate1,secondNum,second,minute,startText=distExports$4.DateTime.format(section.startTime,this.recordOptions.startTimeFormat),durationText=(start=section.startTime,end=section.endTime,secondNum=Math.floor((null==(_DateTime_toDate=distExports$4.DateTime.toDate(end))?void 0:_DateTime_toDate.getTime())-(null==(_DateTime_toDate1=distExports$4.DateTime.toDate(start))?void 0:_DateTime_toDate1.getTime()))/1e3,second=secondNum%60,((minute=Math.floor(secondNum/60))>0?distExports$4.DateTime.fillZero(minute)+"'":"0'")+distExports$4.DateTime.fillZero(second)+"''"),cover=section.coverPic?""+section.coverPic+this.recordOptions.coverQuery:"",media=cover?'<img class="'+_PREFIX_+'-card-img ez-lazy-image" data-src="'+this._setImageScr(this._escape(cover))+'" alt="" />':'<div class="'+_PREFIX_+'-card-placeholder">'+_$REC_EVENT_ICONS$__picture+"</div>",icon=this._renderCardIcon(section),activeCls=this._isActive(section)?" "+_PREFIX_+"-card-active":"";return '<div class="'+_PREFIX_+"-card"+activeCls+'" data-card-index="'+index+'">\n      <div class="'+_PREFIX_+'-card-thumb">\n        '+media+'\n        <span class="'+_PREFIX_+'-card-start">'+this._escape(startText)+'</span>\n        <span class="'+_PREFIX_+'-card-duration">'+this._escape(durationText)+'</span>\n        <span class="'+_PREFIX_+'-card-playing">'+_$REC_EVENT_ICONS$__playing+"</span>\n        "+icon+"\n      </div>\n    </div>"},_proto._isActive=function(section){var t=this._activeTime;return "number"==typeof t&&t>=section.startTime&&t<=section.endTime},_proto._refreshActiveState=function(){var _this=this;this._$listRoot.querySelectorAll("."+_PREFIX_+"-card").forEach(function(card){var idx=Number(card.getAttribute("data-card-index")),section=_this._sortedSections[idx];card.classList.toggle(_PREFIX_+"-card-active",!!section&&_this._isActive(section));});},_proto._findActiveIndex=function(){if("number"!=typeof this._activeTime)return  -1;for(var i=0;i<this._sortedSections.length;i++)if(this._isActive(this._sortedSections[i]))return i;return  -1},_proto._rowIndexOfSection=function(sectionIndex){for(var i=0;i<this._rows.length;i++){var row=this._rows[i];if("cards"===row.type&&row.items.some(function(it){return it.index===sectionIndex}))return i}return  -1},_proto._scrollToActive=function(force){ void 0===force&&(force=false);var idx=this._findActiveIndex();if((force||idx!==this._activeIndex)&&(this._activeIndex=idx,!(idx<0||!this._virtualScroll||!force&&this._userInteracting))){var rowIndex=this._rowIndexOfSection(idx);rowIndex>=0&&this._virtualScroll.scrollToIndex(rowIndex,true);}},_proto._onUserScroll=function(){var _this=this;this._userInteracting=true,this._userScrollTimer&&clearTimeout(this._userScrollTimer),this._userScrollTimer=setTimeout(function(){_this._userInteracting=false,_this._userScrollTimer=null;},3e3);},_proto._renderCardIcon=function(section){return ""},_proto._observeVisibleImages=function(){if(this._lazyLoader){var imgs=this._$listRoot.querySelectorAll("img[data-src]");imgs.length&&this._lazyLoader.addImages(Array.from(imgs));}},_proto._onListClick=function(e){var onCardClick=this.recordOptions.onCardClick;if(onCardClick){var target=e.target,card=null==target?void 0:target.closest("."+_PREFIX_+"-card");if(card){var idx=Number(card.getAttribute("data-card-index")),section=this._sortedSections[idx];section&&onCardClick(section,idx,this._sortedSections);}}},_proto._escape=function(text){return String(text).replace(/[&<>"']/g,function(ch){switch(ch){case "&":return "&amp;";case "<":return "&lt;";case ">":return "&gt;";case '"':return "&quot;";default:return "&#39;"}})},_proto._setImageScr=function(src){if(src){var query="x=200&"+(this.options.coverQuery||"");return src+(src.includes("?")?"&":"?")+query}return ""},RecListModal._mergeModalOptions=function(options){var _ref,_ref1;return _extends$h({},options,{width:null!=(_ref=null==options?void 0:options.width)?_ref:_$REC_LIST_MODAL_DEFAULT_OPTIONS$_.width,height:null!=(_ref1=null==options?void 0:options.height)?_ref1:_$REC_LIST_MODAL_DEFAULT_OPTIONS$_.height,content:"",title:""})},_create_class$8(RecListModal,[{key:"_cardRowHeight",get:function(){return 70}}]),RecListModal}(Modal);RecListModal.VERSION="0.0.2";
+	var __$IMAGE_LAZY_LOADER_DEFAULT_OPTIONS$__$1={targets:[],root:null,rootMargin:"0px",threshold:.1,loadingClass:"ez-lazy-image-loading",loadedClass:"ez-lazy-image-loaded",loadedErrorClass:"ez-lazy-image-error",dwell:200,onLoadError:function(){}},ImageLazyLoader$1=function(){function ImageLazyLoader(options){var _options_logger,logger;void 0===options&&(options={}),this._pendingTimers=new Map,this.options=Object.assign({},__$IMAGE_LAZY_LOADER_DEFAULT_OPTIONS$__$1,options),this._logger=null!=(_options_logger=options.logger)?_options_logger:createControlLogger("RecListModal",logger),this._observer=null,this._init();}var _proto=ImageLazyLoader.prototype;return _proto._init=function(){var _this=this;ImageLazyLoader.isSupported?this._observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){var target=entry.target;if(entry.isIntersecting){if(_this._pendingTimers.has(target))return;var timer=setTimeout(function(){var _this__observer;_this._pendingTimers.delete(target),_this._loadImage(target),null==(_this__observer=_this._observer)||_this__observer.unobserve(target);},_this.options.dwell);_this._pendingTimers.set(target,timer);}else {var timer1=_this._pendingTimers.get(target);void 0!==timer1&&(clearTimeout(timer1),_this._pendingTimers.delete(target));}});},this.options):this._logger.warn("not support Intersection Observer!"),this.addImages(this.options.targets);},_proto._loadImage=function(img){var _img_classList,_img_classList1,_img_classList2,_this=this;if(img&&!(null==(_img_classList=img.classList)?void 0:_img_classList.contains(this.options.loadingClass))&&!(null==(_img_classList1=img.classList)?void 0:_img_classList1.contains(this.options.loadedClass))&&!(null==(_img_classList2=img.classList)?void 0:_img_classList2.contains(this.options.loadedErrorClass))&&img.hasAttribute("data-src")){var _this1=this;img.classList.add(this.options.loadingClass);var tempImg=new Image;tempImg.onload=function(){img.src=img.dataset.src,img.classList.remove(_this.options.loadingClass),img.classList.add(_this.options.loadedClass),img.dispatchEvent(new Event("lazyloaded"));},tempImg.onerror=function(){_this._logger.error("图片加载失败:",img.dataset.src),img.classList.remove(_this.options.loadingClass),img.classList.add(_this.options.loadedErrorClass),null==_this1.options.onLoadError||_this1.options.onLoadError.call(_this1.options,img);},tempImg.src=img.dataset.src;}},_proto.addImages=function(targets){var _this=this;(null==targets?void 0:targets.length)&&targets.forEach(function(target){var _this__observer;(null==target?void 0:target.hasAttribute("data-src"))&&(ImageLazyLoader.isSupported&&_this._observer?null==(_this__observer=_this._observer)||_this__observer.observe(target):_this._loadImage(target));});},_proto.destroy=function(){this._pendingTimers.forEach(function(timer){return clearTimeout(timer)}),this._pendingTimers.clear(),this._observer&&(this._observer.disconnect(),this._observer=null);},ImageLazyLoader}();function _create_class$1$3(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}ImageLazyLoader$1.isSupported="IntersectionObserver"in window;var _PREFIX_$1="ez-rec-list-modal-checkbox",Checkbox=function(){function Checkbox(options){var _options_checked,_options_disabled,_options_label,_options_size;void 0===options&&(options={}),this._$label=null,this._destroyed=false,this.options={checked:null!=(_options_checked=options.checked)&&_options_checked,disabled:null!=(_options_disabled=options.disabled)&&_options_disabled,label:null!=(_options_label=options.label)?_options_label:"",size:null!=(_options_size=options.size)?_options_size:16,onChange:options.onChange},this._onChange=this._onChange.bind(this),this._$root=document.createElement("label"),this._$root.className=_PREFIX_$1,this._$root.style.setProperty("--ez-rec-list-modal-checkbox-size",this.options.size+"px"),this._$input=document.createElement("input"),this._$input.type="checkbox",this._$input.className=_PREFIX_$1+"-input",this._$input.checked=this.options.checked,this._$input.disabled=this.options.disabled,this._$input.addEventListener("change",this._onChange),this._$root.appendChild(this._$input),this._$box=document.createElement("span"),this._$box.className=_PREFIX_$1+"-box",this._$box.innerHTML='<span class="'+_PREFIX_$1+'-check"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.4 6.4 11.3 12.5 4.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',this._$root.appendChild(this._$box),this.options.label&&(this._$label=document.createElement("span"),this._$label.className=_PREFIX_$1+"-label",this._$label.textContent=this.options.label,this._$root.appendChild(this._$label)),this._syncState();}var _proto=Checkbox.prototype;return _proto.setChecked=function(checked,emit){ void 0===emit&&(emit=false),this._$input.checked!==checked&&(this._$input.checked=checked,this._syncState(),emit&&(null==this.options.onChange||this.options.onChange.call(this.options,checked)));},_proto.setDisabled=function(disabled){this.options.disabled=disabled,this._$input.disabled=disabled,this._syncState();},_proto.setLabel=function(label){this.options.label=label,label?(this._$label||(this._$label=document.createElement("span"),this._$label.className=_PREFIX_$1+"-label",this._$root.appendChild(this._$label)),this._$label.textContent=label):this._$label&&(this._$label.remove(),this._$label=null);},_proto.destroy=function(){this._destroyed||(this._destroyed=true,this._$input.removeEventListener("change",this._onChange),this._$root.remove());},_proto._onChange=function(){this._syncState(),null==this.options.onChange||this.options.onChange.call(this.options,this._$input.checked);},_proto._syncState=function(){this._$root.classList.toggle(_PREFIX_$1+"-checked",this._$input.checked),this._$root.classList.toggle(_PREFIX_$1+"-disabled",this.options.disabled);},_create_class$1$3(Checkbox,[{key:"el",get:function(){return this._$root}},{key:"checked",get:function(){return this._$input.checked}}]),Checkbox}(),_$REC_EVENT_ICONS$__playing='<svg viewBox="0 0 16 16" fill="currentColor" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="playing">\n    <rect x="1.5" y="7" width="3" height="7.5" rx="1.5"/>\n    <rect x="6.5" y="3" width="3" height="11.5" rx="1.5"/>\n    <rect x="11" y="5.5" width="3" height="9" rx="1.5"/>\n  </svg>',_$REC_EVENT_ICONS$__humanDetection='<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="humanDetection">\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M6.42689 10.122L5.78846 9.81738C5.5102 9.68459 5.33301 9.4037 5.33301 9.09537V6.6667C5.33301 6.22487 5.69118 5.8667 6.13301 5.8667H9.86634C10.3082 5.8667 10.6663 6.22487 10.6663 6.6667V9.10694C10.6663 9.40926 10.4959 9.68576 10.2258 9.82162L9.62858 10.122H6.42689Z" fill="currentColor"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M8.00039 2.1333C8.88405 2.1333 9.60039 2.84965 9.60039 3.7333C9.60039 4.61696 8.88405 5.3333 8.00039 5.3333C7.11674 5.3333 6.40039 4.61696 6.40039 3.7333C6.40039 2.84965 7.11674 2.1333 8.00039 2.1333Z" fill="currentColor"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M8.80039 9.06689C9.24222 9.06689 9.60039 9.42507 9.60039 9.8669V13.0669C9.60039 13.5087 9.24222 13.8669 8.80039 13.8669H7.20039C6.75856 13.8669 6.40039 13.5087 6.40039 13.0669V9.8669C6.40039 9.42507 6.75856 9.06689 7.20039 9.06689H8.80039Z" fill="currentColor"/>\n    <path d="M4.26628 2.6665H2.93294C2.19694 2.6665 1.59961 3.26325 1.59961 3.99984V5.33317" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M1.59961 10.6665V11.9998C1.59961 12.7358 2.19694 13.3332 2.93294 13.3332H4.26628" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M11.7334 13.3332H13.0667C13.8033 13.3332 14.4001 12.7358 14.4001 11.9998V10.6665" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M14.4001 5.33317V3.99984C14.4001 3.26325 13.8033 2.6665 13.0667 2.6665H11.7334" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n  </svg>',_$REC_EVENT_ICONS$__vehicleDetection='<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="vehicleDetection">\n    <path d="M14.2522 6.62695L12.6147 7.25195" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M3.39233 7.25L1.74854 6.625" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M12.6116 7.25L12.0872 4.7425C11.9354 4.01875 11.2972 3.5 10.5572 3.5H5.50722C4.7816 3.5 4.15098 4 3.98598 4.70687L3.3916 7.25" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M12.375 7.25098C13.4106 7.25098 14.25 8.09035 14.25 9.12598V12.1523C14.247 12.3407 11.125 11.9375 11.125 11.9375H4.875C4.875 11.9375 1.7522 12.4275 1.75 12.2822V9.12598C1.75 8.09035 2.58938 7.25098 3.625 7.25098H12.375ZM4.09375 9.28125L4.03027 9.28516C3.80148 9.3162 3.625 9.51269 3.625 9.75C3.625 10.0089 3.83487 10.2188 4.09375 10.2188H5.65625L5.71973 10.2148C5.94852 10.1838 6.125 9.98731 6.125 9.75C6.125 9.49112 5.91513 9.28125 5.65625 9.28125H4.09375ZM10.2803 9.28516C10.0515 9.3162 9.875 9.51269 9.875 9.75C9.875 10.0089 10.0849 10.2188 10.3438 10.2188H11.9062L11.9697 10.2148C12.1985 10.1838 12.375 9.98731 12.375 9.75C12.375 9.49112 12.1651 9.28125 11.9062 9.28125H10.3438L10.2803 9.28516Z" fill="currentColor"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M14.25 9.125C14.25 8.08938 13.4106 7.25 12.375 7.25H3.625C2.58938 7.25 1.75 8.08938 1.75 9.125V12.0373H14.25V9.125V9.125Z" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M4.5625 13.4998C5.08 13.4998 5.5 13.0798 5.5 12.5623V11.9373L2.375 11.875V12.7185C2.375 13.1498 2.725 13.4998 3.15625 13.4998H4.5625Z" fill="currentColor" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M12.6877 13.4998C13.2052 13.4998 13.6252 13.0798 13.6252 12.5623V11.9373L10.5002 11.875V12.7185C10.5002 13.1498 10.8502 13.4998 11.2815 13.4998H12.6877Z" fill="currentColor" stroke="currentColor" stroke-width="0.9375" stroke-linecap="round" stroke-linejoin="round"/>\n  </svg>',_$REC_EVENT_ICONS$__picture='\n    <svg viewBox="0 0 19.1613 19.4583" fill="currentColor" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="picture">\n        <path d="M15.3276 2.63477L3.83173 2.63477C2.70848 2.63477 1.79541 3.55027 1.79541 4.68419L1.79541 14.7737C1.79541 15.9076 2.70848 16.8231 3.83173 16.8231L15.3276 16.8231C16.4504 16.8231 17.364 15.9074 17.364 14.7737L17.364 4.68419C17.364 3.55027 16.4509 2.63477 15.3276 2.63477ZM3.83247 3.851L15.3284 3.851C15.7936 3.851 16.1671 4.22551 16.1671 4.68429L16.1671 14.7738C16.1671 15.2323 15.7932 15.6071 15.3284 15.6071L3.83247 15.6071C3.36725 15.6071 2.99373 15.2326 2.99373 14.7738L2.99373 12.2622L6.7356 9.56381L6.78139 9.53916C6.84532 9.51493 6.91856 9.52524 6.9742 9.56947L13.2644 14.5698L13.3381 14.62C13.5918 14.7666 13.9197 14.7063 14.105 14.4658C14.3089 14.2014 14.263 13.8192 14.0026 13.6122L7.71239 8.61184L7.60526 8.5346C7.12945 8.22451 6.51026 8.23473 6.04222 8.57224L2.99373 10.7706L2.99373 4.68429C2.99373 4.22551 3.36725 3.851 3.83247 3.851ZM10.5794 7.29679C10.5794 6.06542 11.5624 5.0672 12.7749 5.0672C13.9875 5.0672 14.9705 6.06542 14.9705 7.29679C14.9705 8.52817 13.9875 9.52639 12.7749 9.52639C11.5624 9.52639 10.5794 8.52817 10.5794 7.29679ZM13.7722 7.2967C13.7722 6.73699 13.3254 6.28325 12.7742 6.28325C12.223 6.28325 11.7762 6.73699 11.7762 7.2967C11.7762 7.85642 12.223 8.31015 12.7742 8.31015C13.3254 8.31015 13.7722 7.85642 13.7722 7.2967Z" fill-rule="evenodd"/>\n    </svg>\n    ',REC_LIST_MODAL_CORE_CONFIG={name:"RecListModal",prefixLocaleKey:"recListModal",locales:{zh:{title:"录像片段",empty:"暂无录像",eventFilter:"事件片段"},en:{title:"Recordings",empty:"No recordings",eventFilter:"Event"}}};function _create_class$8(Constructor,protoProps,staticProps){return protoProps&&function(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||false,descriptor.configurable=true,"value"in descriptor&&(descriptor.writable=true),Object.defineProperty(target,descriptor.key,descriptor);}}(Constructor.prototype,protoProps),Constructor}function _extends$h(){return _extends$h=Object.assign||function(target){for(var i=1;i<arguments.length;i++){var source=arguments[i];for(var key in source)Object.prototype.hasOwnProperty.call(source,key)&&(target[key]=source[key]);}return target},_extends$h.apply(this,arguments)}function _set_prototype_of$h(o,p){return _set_prototype_of$h=Object.setPrototypeOf||function(o,p){return o.__proto__=p,o},_set_prototype_of$h(o,p)}var _PREFIX_="ez-rec-list-modal",_ICON_EVENT_='<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M11.5 1.5H4.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-11a1 1 0 0 0-1-1Zm0 1.1v10.8h-7V2.6h7ZM6 5.2h4v-1H6v1Zm0 2.3h4v-1H6v1Zm0 2.3h2.7v-1H6v1Z"/></svg>',_REC_EVENT_ICONS_={1:_ICON_EVENT_,2:_ICON_EVENT_,3:_$REC_EVENT_ICONS$__humanDetection,4:'<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="faceDetection">\n    <path d="M4.26628 2.66602H2.93294C2.19694 2.66602 1.59961 3.26276 1.59961 3.99935V5.33268" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M1.59961 10.666V11.9993C1.59961 12.7353 2.19694 13.3327 2.93294 13.3327H4.26628" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M11.7334 13.3327H13.0667C13.8033 13.3327 14.4001 12.7353 14.4001 11.9993V10.666" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M14.4001 5.33268V3.99935C14.4001 3.26276 13.8033 2.66602 13.0667 2.66602H11.7334" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>\n    <path fill-rule="evenodd" clip-rule="evenodd" d="M4.26636 8.53273C4.26636 8.53273 3.74805 8.7145 3.74805 9.32262C3.74805 9.93074 4.12968 10.4493 4.62191 10.4493C4.73317 10.9272 5.97651 13.0867 8.08858 13.0867C10.0905 13.0867 11.5552 10.3969 11.5552 10.3969C11.5552 10.3969 12.2716 10.1395 12.2518 9.32262C12.2325 8.69788 11.7965 8.53273 11.7965 8.53273C11.7965 8.53273 12.1055 5.56552 9.99785 4.3185C7.89022 3.07148 6.36571 4.5319 6.36571 4.5319C6.36571 4.5319 4.11766 4.87602 4.2222 7.69628" fill="currentColor"/>\n  </svg>',5:_$REC_EVENT_ICONS$__vehicleDetection,6:'<svg viewBox="0 0 16 16" fill="none" width="1em" height="1em" focusable="false" aria-hidden="true" data-icon="petDetection">\n    <path d="M10.134 2.66309C11.9012 2.66316 13.3341 4.09615 13.3342 5.86328V10.6641C13.334 12.4311 11.9011 13.8632 10.134 13.8633H5.86743C4.10029 13.8633 2.6675 12.4311 2.66724 10.6641V5.86328C2.66739 4.09611 4.10022 2.66309 5.86743 2.66309H10.134ZM7.97583 7.95312C7.5222 7.95327 7.15454 8.32075 7.15454 8.77441C7.15459 9.07899 7.32174 9.34112 7.56763 9.4834C7.5526 9.52337 7.54321 9.56694 7.54321 9.6123C7.54296 10.2798 6.9996 10.8223 6.33228 10.8223C6.13114 10.8224 5.96802 10.9863 5.96802 11.1875C5.96822 11.3882 6.13127 11.5516 6.33228 11.5518C7.0251 11.5518 7.63284 11.185 7.97583 10.6367C8.31908 11.1851 8.92713 11.5518 9.62036 11.5518C9.82129 11.5516 9.98442 11.3881 9.98462 11.1875C9.98462 10.9864 9.8214 10.8225 9.62036 10.8223C8.95273 10.8223 8.4087 10.2798 8.40845 9.6123C8.40845 9.56694 8.39906 9.52337 8.38403 9.4834C8.63004 9.34115 8.79805 9.07907 8.7981 8.77441C8.7981 8.32066 8.42989 7.95312 7.97583 7.95312ZM5.06665 5.87207C4.62483 5.87226 4.26685 6.23032 4.26685 6.67188C4.26708 7.11353 4.62497 7.47149 5.06665 7.47168C5.50818 7.47168 5.86622 7.11365 5.86646 6.67188C5.86646 6.2302 5.50832 5.87207 5.06665 5.87207ZM10.9338 5.87207C10.492 5.87226 10.134 6.23032 10.134 6.67188C10.1343 7.11353 10.4922 7.47149 10.9338 7.47168C11.3754 7.47168 11.7334 7.11365 11.7336 6.67188C11.7336 6.2302 11.3755 5.87207 10.9338 5.87207Z" fill="currentColor"/>\n    <path d="M12.8 4.08984C12.9449 4.28499 13.0671 4.49562 13.1633 4.71777L15.1584 8.09668C15.4833 8.64759 15.5543 9.28148 15.3577 9.88086C15.1613 10.4797 14.7204 10.9735 14.1174 11.2705C13.8537 11.4002 13.4576 11.4741 13.1633 11.5137C13.0759 11.7889 12.9522 12.0484 12.8 12.2891V4.08984Z" fill="currentColor" fill-opacity="0.6"/>\n    <path d="M3.19946 12.4372C3.05452 12.242 2.93249 12.0315 2.83618 11.8093L0.841064 8.43039C0.51612 7.87943 0.44519 7.24568 0.641846 6.64621C0.838188 6.04713 1.27893 5.5536 1.88208 5.25656C2.14581 5.12684 2.54188 5.05303 2.83618 5.0134C2.92354 4.73812 3.04729 4.47872 3.19946 4.23801L3.19946 12.4372Z" fill="currentColor" fill-opacity="0.6"/>\n  </svg>',ALRAM:_ICON_EVENT_,TIMIING:_ICON_EVENT_,CAR:_$REC_EVENT_ICONS$__vehicleDetection,HD:_$REC_EVENT_ICONS$__humanDetection},_$REC_LIST_MODAL_DEFAULT_OPTIONS$_={width:260,height:490,buffer:5,startTimeFormat:"HH:mm",groupTitleFormat:"HH:00",showEventFilter:false,showCardTypeIcon:false,eventFilterChecked:false},RecListModal=function(_ControlCoreMixin){function RecListModal(container,options){var _this,_ref,_ref1,_ref2,_ref3,_ref4,_ref5,_ref6,_ref7,_ref8,_ref9,_ref10,_ref11,_ref12,_ref13,_ref14,_ref15,_ref16,_ref17,def=_$REC_LIST_MODAL_DEFAULT_OPTIONS$_,drawerContainer=RecListModal._resolveContainer(container),position=window.getComputedStyle(drawerContainer).position;drawerContainer===document.body||position&&"static"!==position||(drawerContainer.style.position="relative");var userOnOpenChange=null==options?void 0:options.onOpenChange,drawerOptions=_extends$h({},options,{placement:null!=(_ref=null==options?void 0:options.placement)?_ref:"right",width:null!=(_ref1=null==options?void 0:options.width)?_ref1:def.width,height:null!=(_ref2=null==options?void 0:options.height)?_ref2:def.height,showMask:null==(_ref3=null==options?void 0:options.showMask)||_ref3,maskClosable:null==(_ref4=null==options?void 0:options.maskClosable)||_ref4,showHeader:null==(_ref5=null==options?void 0:options.showHeader)||_ref5,showClose:null==(_ref6=null==options?void 0:options.showClose)||_ref6,closeOnEscape:null==(_ref7=null==options?void 0:options.closeOnEscape)||_ref7,title:void 0,content:void 0,className:["ez-rec-list-modal-drawer",null==options?void 0:options.className].filter(Boolean).join(" "),onOpenChange:function(open){null==userOnOpenChange||userOnOpenChange(open),function(self){if(void 0===self)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return self}(_this)._onDrawerOpenChange(open);}});(_this=_ControlCoreMixin.call(this,null!=options?options:{},REC_LIST_MODAL_CORE_CONFIG,drawerContainer,drawerOptions)||this)._$titleWrap=null,_this._eventCheckbox=null,_this._virtualScroll=null,_this._lazyLoader=null,_this._rows=[],_this._sortedSections=[],_this._eventOnly=false,_this._vsInited=false,_this._recordDestroyed=false,_this._activeIndex=-1,_this._userInteracting=false,_this._userScrollTimer=null,_this.recordOptions={sections:null!=(_ref8=null==options?void 0:options.sections)?_ref8:[],buffer:null!=(_ref9=null==options?void 0:options.buffer)?_ref9:def.buffer,coverQuery:null!=(_ref10=null==options?void 0:options.coverQuery)?_ref10:"",startTimeFormat:null!=(_ref11=null==options?void 0:options.startTimeFormat)?_ref11:def.startTimeFormat,groupTitleFormat:null!=(_ref12=null==options?void 0:options.groupTitleFormat)?_ref12:def.groupTitleFormat,emptyText:null!=(_ref13=null==options?void 0:options.emptyText)?_ref13:String(_this.t("empty")),showEventFilter:null!=(_ref14=null==options?void 0:options.showEventFilter)?_ref14:def.showEventFilter,eventFilterText:null!=(_ref15=null==options?void 0:options.eventFilterText)?_ref15:String(_this.t("eventFilter")),eventFilterChecked:null!=(_ref16=null==options?void 0:options.eventFilterChecked)?_ref16:def.eventFilterChecked,showCardTypeIcon:null!=(_ref17=null==options?void 0:options.showCardTypeIcon)?_ref17:def.showCardTypeIcon,isEvent:null==options?void 0:options.isEvent,renderCardIcon:null==options?void 0:options.renderCardIcon,onCardClick:null==options?void 0:options.onCardClick},_this._eventOnly=_this.recordOptions.eventFilterChecked,_this._activeTime="number"==typeof(null==options?void 0:options.activeTime)?options.activeTime:void 0,_this._titleText="string"==typeof(null==options?void 0:options.title)?options.title:String(_this.t("title"));var titleElement=_this._buildHeaderTitle();return _this._$listRoot=document.createElement("div"),_this._$listRoot.className=_PREFIX_+"-list",_this._$empty=document.createElement("div"),_this._$empty.className=_PREFIX_+"-empty",_this._$empty.textContent=_this.recordOptions.emptyText,_this._$empty.style.display="none",_this._$listRoot.appendChild(_this._$empty),_this._onListClick=_this._onListClick.bind(_this),_this._onUserScroll=_this._onUserScroll.bind(_this),_this._$listRoot.addEventListener("click",_this._onListClick),_this._buildRows(),_this.setTitle(titleElement),_this.setContent(_this._$listRoot),_this.applyInitialOpen(),_this}!function(subClass,superClass){if("function"!=typeof superClass&&null!==superClass)throw new TypeError("Super expression must either be null or a function");subClass.prototype=Object.create(superClass&&superClass.prototype,{constructor:{value:subClass,writable:true,configurable:true}}),superClass&&_set_prototype_of$h(subClass,superClass);}(RecListModal,_ControlCoreMixin);var _proto=RecListModal.prototype;return _proto.updateOptions=function(options){if(options){this.options=deepmerge(this.options,options,{clone:false,isMergeableObject:function(value){return null!==value&&"object"==(void 0===value?"undefined":(obj=value)&&"undefined"!=typeof Symbol&&obj.constructor===Symbol?"symbol":typeof obj)&&Object.getPrototypeOf(value)===Object.prototype;var obj;}});var patch={};void 0!==options.placement&&(patch.placement=options.placement),void 0!==options.width&&(patch.width=options.width),void 0!==options.height&&(patch.height=options.height),void 0!==options.showHeader&&(patch.showHeader=options.showHeader),void 0!==options.showClose&&(patch.showClose=options.showClose),void 0!==options.showMask&&(patch.showMask=options.showMask),void 0!==options.maskClosable&&(patch.maskClosable=options.maskClosable),void 0!==options.closeOnEscape&&(patch.closeOnEscape=options.closeOnEscape),void 0!==options.duration&&(patch.duration=options.duration),void 0!==options.zIndex&&(patch.zIndex=options.zIndex),void 0!==options.className&&(patch.className=["ez-rec-list-modal-drawer",options.className].filter(Boolean).join(" ")),void 0!==options.title&&(patch.title=options.title),void 0!==options.content&&(patch.content=options.content),Object.keys(patch).length>0&&_ControlCoreMixin.prototype.updateOptions.call(this,patch);}},_proto._onDrawerOpenChange=function(open){var recOptions=this.options;open?null==recOptions.onOpen||recOptions.onOpen.call(recOptions):null==recOptions.onClose||recOptions.onClose.call(recOptions),this._afterOpenChange();},_proto.setSections=function(sections){this.recordOptions.sections=sections||[],this._buildRows(),this._virtualScroll?this._virtualScroll.setData(this._rows):this.open&&this._ensureVirtualScroll(),this._toggleEmpty();},_proto.setActiveTime=function(time){this._activeTime="number"==typeof time?time:void 0,this._refreshActiveState(),this._scrollToActive();},_proto.showEventFilter=function(show){var _this=this;if(this.recordOptions.showEventFilter=show,show){var _this__$titleWrap;if(this._eventCheckbox)return;var checkbox=new Checkbox({label:this.recordOptions.eventFilterText,checked:this._eventOnly,onChange:function(checked){return _this._onEventFilterChange(checked)}});checkbox.el.addEventListener("mousedown",function(e){return e.stopPropagation()}),checkbox.el.addEventListener("touchstart",function(e){return e.stopPropagation()}),null==(_this__$titleWrap=this._$titleWrap)||_this__$titleWrap.appendChild(checkbox.el),this._eventCheckbox=checkbox;}else {if(!this._eventCheckbox)return;this._eventCheckbox.destroy(),this._eventCheckbox=null;}},_proto.destroy=function(){var _this__eventCheckbox,_this__virtualScroll,_this__lazyLoader;this._recordDestroyed||(this._recordDestroyed=true,null==(_this__eventCheckbox=this._eventCheckbox)||_this__eventCheckbox.destroy(),this._eventCheckbox=null,this._userScrollTimer&&(clearTimeout(this._userScrollTimer),this._userScrollTimer=null),this._$listRoot.removeEventListener("click",this._onListClick),this._$listRoot.removeEventListener("wheel",this._onUserScroll),this._$listRoot.removeEventListener("touchmove",this._onUserScroll),null==(_this__virtualScroll=this._virtualScroll)||_this__virtualScroll.destroy(),this._virtualScroll=null,null==(_this__lazyLoader=this._lazyLoader)||_this__lazyLoader.destroy(),this._lazyLoader=null),_ControlCoreMixin.prototype.destroy.call(this);},_proto._afterOpenChange=function(){this.open&&this._$listRoot&&(this._ensureVirtualScroll(),this._userInteracting=false,this._userScrollTimer&&(clearTimeout(this._userScrollTimer),this._userScrollTimer=null),this._scrollToActive(true));},_proto._rowHeight=function(row){return row&&"header"===row.type?28:this._cardRowHeight},_proto._buildHeaderTitle=function(){var _this=this,wrap=document.createElement("div");wrap.className=_PREFIX_+"-title",this._$titleWrap=wrap;var text=document.createElement("span");if(text.className=_PREFIX_+"-title-text",text.textContent=this._titleText,wrap.appendChild(text),this.recordOptions.showEventFilter){var checkbox=new Checkbox({label:this.recordOptions.eventFilterText,checked:this._eventOnly,onChange:function(checked){return _this._onEventFilterChange(checked)}});checkbox.el.addEventListener("mousedown",function(e){return e.stopPropagation()}),checkbox.el.addEventListener("touchstart",function(e){return e.stopPropagation()}),wrap.appendChild(checkbox.el),this._eventCheckbox=checkbox;}return wrap},_proto._onEventFilterChange=function(checked){var _this__virtualScroll;this._eventOnly=checked,this._buildRows(),null==(_this__virtualScroll=this._virtualScroll)||_this__virtualScroll.setData(this._rows),this._toggleEmpty();},_proto._ensureVirtualScroll=function(){var _this__virtualScroll,_this=this;this._recordDestroyed||(this._toggleEmpty(),this._vsInited?(null==(_this__virtualScroll=this._virtualScroll)||_this__virtualScroll.refresh(),this._observeVisibleImages()):(this._vsInited=true,this._lazyLoader=new ImageLazyLoader$1({root:this._$listRoot,logger:this.logger}),this._virtualScroll=new VirtualScroll(this._$listRoot,{data:this._rows,itemHeight:function(_index,row){return _this._rowHeight(row)},buffer:this.recordOptions.buffer,renderItem:function(index,item){return _this._renderRow(index,item)},onRender:function(){return _this._observeVisibleImages()}}),this._observeVisibleImages(),this._$listRoot.addEventListener("wheel",this._onUserScroll,{passive:true}),this._$listRoot.addEventListener("touchmove",this._onUserScroll,{passive:true}),this._scrollToActive(true)));},_proto._toggleEmpty=function(){this._$empty&&(this._$empty.style.display=0===this._rows.length?"":"none");},_proto._isEvent=function(section){return "function"==typeof this.recordOptions.isEvent?this.recordOptions.isEvent(section):!!_REC_EVENT_ICONS_[section.EVENT_TYPE]},_proto._buildRows=function(){var _this=this;this._activeIndex=-1;var sorted=(this.recordOptions.sections||[]).filter(function(s){return s&&"number"==typeof s.startTime&&"number"==typeof s.endTime}).filter(function(s){return !_this._eventOnly||_this._isEvent(s)}).slice().reverse();this._sortedSections=sorted;for(var rows=[],groups=new Map,i=0;i<sorted.length;i++){var section=sorted[i],key=distExports$4.DateTime.format(section.startTime,"YYYY-MM-DD HH"),bucket=groups.get(key);bucket||(bucket=[],groups.set(key,bucket)),bucket.push({section:section,index:i});}groups.forEach(function(bucket){rows.push({type:"header",title:distExports$4.DateTime.format(bucket[0].section.startTime,_this.recordOptions.groupTitleFormat),count:bucket.length});for(var i=0;i<bucket.length;i+=2)rows.push({type:"cards",items:bucket.slice(i,i+2)});}),this._rows=rows;},_proto._renderRow=function(_index,row){var _this=this;if(!row)return "";if("header"===row.type)return '<div class="'+_PREFIX_+'-group">\n        <span class="'+_PREFIX_+'-group-title">'+this._escape(row.title)+"</span>\n      </div>";var cards=row.items.map(function(it){return _this._renderCard(it.section,it.index)}).join("");return '<div class="'+_PREFIX_+'-row">'+cards+"</div>"},_proto._renderCard=function(section,index){var start,end,_DateTime_toDate,_DateTime_toDate1,secondNum,second,minute,startText=distExports$4.DateTime.format(section.startTime,this.recordOptions.startTimeFormat),durationText=(start=section.startTime,end=section.endTime,secondNum=Math.floor((null==(_DateTime_toDate=distExports$4.DateTime.toDate(end))?void 0:_DateTime_toDate.getTime())-(null==(_DateTime_toDate1=distExports$4.DateTime.toDate(start))?void 0:_DateTime_toDate1.getTime()))/1e3,second=secondNum%60,((minute=Math.floor(secondNum/60))>0?distExports$4.DateTime.fillZero(minute)+"'":"0'")+distExports$4.DateTime.fillZero(second)+"''"),cover=section.coverPic?""+section.coverPic+this.recordOptions.coverQuery:"",media=cover?'<img class="'+_PREFIX_+'-card-img ez-lazy-image" data-src="'+this._setImageScr(this._escape(cover))+'" alt="" />':'<div class="'+_PREFIX_+'-card-placeholder">'+_$REC_EVENT_ICONS$__picture+"</div>",icon=this._renderCardIcon(section),activeCls=this._isActive(section)?" "+_PREFIX_+"-card-active":"";return '<div class="'+_PREFIX_+"-card"+activeCls+'" data-card-index="'+index+'">\n      <div class="'+_PREFIX_+'-card-thumb">\n        '+media+'\n        <span class="'+_PREFIX_+'-card-start">'+this._escape(startText)+'</span>\n        <span class="'+_PREFIX_+'-card-duration">'+this._escape(durationText)+'</span>\n        <span class="'+_PREFIX_+'-card-playing">'+_$REC_EVENT_ICONS$__playing+"</span>\n        "+icon+"\n      </div>\n    </div>"},_proto._isActive=function(section){var t=this._activeTime;return "number"==typeof t&&t>=section.startTime&&t<=section.endTime},_proto._refreshActiveState=function(){var _this=this;this._$listRoot.querySelectorAll("."+_PREFIX_+"-card").forEach(function(card){var idx=Number(card.getAttribute("data-card-index")),section=_this._sortedSections[idx];card.classList.toggle(_PREFIX_+"-card-active",!!section&&_this._isActive(section));});},_proto._findActiveIndex=function(){if("number"!=typeof this._activeTime)return  -1;for(var i=0;i<this._sortedSections.length;i++)if(this._isActive(this._sortedSections[i]))return i;return  -1},_proto._rowIndexOfSection=function(sectionIndex){for(var i=0;i<this._rows.length;i++){var row=this._rows[i];if("cards"===row.type&&row.items.some(function(it){return it.index===sectionIndex}))return i}return  -1},_proto._scrollToActive=function(force){ void 0===force&&(force=false);var idx=this._findActiveIndex();if((force||idx!==this._activeIndex)&&(this._activeIndex=idx,!(idx<0||!this._virtualScroll||!force&&this._userInteracting))){var rowIndex=this._rowIndexOfSection(idx);rowIndex>=0&&this._virtualScroll.scrollToIndex(rowIndex,true);}},_proto._onUserScroll=function(){var _this=this;this._userInteracting=true,this._userScrollTimer&&clearTimeout(this._userScrollTimer),this._userScrollTimer=setTimeout(function(){_this._userInteracting=false,_this._userScrollTimer=null;},3e3);},_proto._renderCardIcon=function(section){return ""},_proto._observeVisibleImages=function(){if(this._lazyLoader){var imgs=this._$listRoot.querySelectorAll("img[data-src]");imgs.length&&this._lazyLoader.addImages(Array.from(imgs));}},_proto._onListClick=function(e){var onCardClick=this.recordOptions.onCardClick;if(onCardClick){var target=e.target,card=null==target?void 0:target.closest("."+_PREFIX_+"-card");if(card){var idx=Number(card.getAttribute("data-card-index")),section=this._sortedSections[idx];section&&onCardClick(section,idx,this._sortedSections);}}},_proto._escape=function(text){return String(text).replace(/[&<>"']/g,function(ch){switch(ch){case "&":return "&amp;";case "<":return "&lt;";case ">":return "&gt;";case '"':return "&quot;";default:return "&#39;"}})},_proto._setImageScr=function(src){if(src){var query="x=200&"+(this.options.coverQuery||"");return src+(src.includes("?")?"&":"?")+query}return ""},RecListModal._resolveContainer=function(container){if("string"==typeof container){var byId=document.getElementById(container);if(byId)return byId;try{return document.querySelector(container)||document.body}catch(unused){return document.body}}return container||document.body},_create_class$8(RecListModal,[{key:"_cardRowHeight",get:function(){return 70}}]),RecListModal}(ControlCoreMixin(Drawer));RecListModal.VERSION="1.0.0-beta.1";
 
 	function _extends$g() {
 	    _extends$g = Object.assign || function assign(target) {
@@ -12598,6 +12865,14 @@
 	    };
 	    return _set_prototype_of$g(o, p);
 	}
+	function _type_of$6(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+	}
+	/** 移动端非全屏：挂 body，底部弹出 */ var MOBILE_PANEL_HEIGHT = '60%';
+	/** 移动端全屏：挂播放器窗口，右侧弹出（窗口已横屏） */ var MOBILE_FULLSCREEN_PANEL_WIDTH = '50%';
+	/** 面板默认尺寸，与 `@ezuikit/control-rec-list-modal` 保持一致 */ var DEFAULT_PANEL_WIDTH = 260;
+	var DEFAULT_PANEL_HEIGHT = 490;
 	/**
 	 * 录像列表按钮控件
 	 *
@@ -12608,35 +12883,53 @@
 	    _inherits$e(RecList, Control);
 	    function RecList(options) {
 	        var _this;
-	        var _this__options_props, _this__options, _this_locale;
+	        var _this__options_props, _this__options, _options_props, _this_locale;
 	        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 	        _this = Control.call(this, _extends$g({}, options, {
 	            tagName: 'span',
 	            controlType: 'button',
 	            classNameSuffix: 'rec-list'
-	        })) || this, _this._panelOpen = false, _this.records = [];
+	        })) || this, _this._panelOpen = false, _this.records = [], /** 布局同步（关 / 开面板）期间不向外派发事件、不回调业务 onClose */ _this._syncing = false, /** 播放器窗口是否全屏（移动端为模拟全屏，窗口旋转横屏） */ _this._isCurrentFullscreen = false;
 	        _this._options = options;
 	        _this.records = ((_this__options = _this._options) == null ? void 0 : (_this__options_props = _this__options.props) == null ? void 0 : _this__options_props.recordList) || [];
 	        _this._render();
-	        _this._modal = new RecListModal(_this._options.rootContainer, _extends$g({
+	        _this._isCurrentFullscreen = !!((_options_props = options.props) == null ? void 0 : _options_props.isCurrentFullscreen);
+	        _this._layout = _this._resolveLayout();
+	        _this._modal = new RecListModal(_this._layout.container, _extends$g({
 	            showMask: false,
 	            title: (_this_locale = _this.locale) == null ? void 0 : _this_locale.BTN_REC_LIST_TITLE
 	        }, options, {
+	            placement: _this._layout.placement,
+	            width: _this._layout.width,
+	            height: _this._layout.height,
+	            getContainer: function getContainer() {
+	                return _this._resolveLayout().container;
+	            },
 	            showEventFilter: false,
 	            showCardTypeIcon: false,
 	            sections: [],
 	            onCardClick: function onCardClick(section, index, sections) {
-	                _this.emit(EVENTS$3.control.recListCardClick, section, index, sections);
+	                _this.emit(EVENTS$1.control.recListCardClick, section, index, sections);
 	            },
 	            onClose: function onClose() {
 	                var _this__options_onClose, _this__options;
+	                if (_this._syncing) return;
 	                _this._panelOpen = false;
 	                _this.active = false;
-	                _this.emit(EVENTS$3.control.recListChange, false);
+	                _this.emit(EVENTS$1.control.recListChange, false);
 	                (_this__options = _this._options) == null ? void 0 : (_this__options_onClose = _this__options.onClose) == null ? void 0 : _this__options_onClose.call(_this__options);
 	            }
 	        }));
-	        _this.on(EVENTS$3.setAllDayRecTimes, function(records) {
+	        // 移动端全屏或旋转：重置面板的挂载节点和位置
+	        // 移动端非全屏挂 body、底部弹出；全屏挂播放器窗口、右侧弹出（PC 始终挂播放器窗口、右侧弹出）
+	        _this.on(EVENTS$1.fullscreenChange, function(info) {
+	            _this._isCurrentFullscreen = !!(info == null ? void 0 : info.isCurrentFullscreen);
+	            _this._syncPanelLayout();
+	        });
+	        _this.on(EVENTS$1.orientationChange, function() {
+	            return _this._syncPanelLayout();
+	        });
+	        _this.on(EVENTS$1.setAllDayRecTimes, function(records) {
 	            var _this__options_props_urlInfo, _this__options_props, _this__options, // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 	            _this__modal;
 	            _this.disabled = records.length === 0;
@@ -12653,7 +12946,7 @@
 	            (_this__modal = _this._modal) == null ? void 0 : _this__modal.setSections(_this.records);
 	        // this._modal?.showEventFilter(this._options.showEventFilter ?? true);
 	        });
-	        _this.on(EVENTS$3.getOSDTime, function(time) {
+	        _this.on(EVENTS$1.getOSDTime, function(time) {
 	            if (time) {
 	                var _this__modal_setActiveTime, _this__modal;
 	                var _currentTime = time;
@@ -12662,24 +12955,99 @@
 	        });
 	        _this.on('TimeLine.onSectionIconClick', function(result) {
 	            var // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-	            _this__modal, // this._modal?.showEventFilter(false);
-	            // this._options.rootContainer
-	            _this__modal1, _this__modal2;
+	            _this__modal;
 	            var list = _this.records.slice(result.index || 0, result.index + result.count);
-	            var $rootContainer = _this._options.rootContainer;
-	            var width = $rootContainer.clientWidth;
-	            var rect = $rootContainer.getBoundingClientRect();
 	            (_this__modal = _this._modal) == null ? void 0 : _this__modal.setSections(list);
-	            (_this__modal1 = _this._modal) == null ? void 0 : _this__modal1.open();
-	            (_this__modal2 = _this._modal) == null ? void 0 : _this__modal2.setPosition(width + rect.x, rect.y);
+	            // this._modal?.showEventFilter(false);
+	            if (_this._modal) _this._modal.open = true;
 	        });
-	        _this.on(EVENTS$3.recListChange, function(open) {
+	        _this.on(EVENTS$1.recListChange, function(open) {
 	            _this._panelOpen = open;
 	            _this.active = open;
 	        });
 	        return _this;
 	    }
 	    var _proto = RecList.prototype;
+	    /**
+	   * 更新控件配置：播放地址变化后更新 `props.urlInfo`（后续片段封面拼接新的 decodekey）
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = {};
+	        var _options_props;
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$6(options)) !== 'object') return;
+	        Control.prototype.updateOptions.call(this, options);
+	        var next = _extends$g({}, this._options, options);
+	        if (options.props) {
+	            next.props = _extends$g({}, this._options.props || {}, options.props);
+	        }
+	        if (options.urlInfo !== undefined && !((_options_props = options.props) == null ? void 0 : _options_props.urlInfo)) {
+	            var props = _extends$g({}, next.props || {}, {
+	                urlInfo: options.urlInfo
+	            });
+	            next.props = props;
+	        }
+	        this._options = next;
+	    };
+	    /**
+	   * 按当前端与全屏状态计算面板布局
+	   *
+	   * 与 Broadcast 保持一致：
+	   * - PC：挂播放器窗口，右侧弹出
+	   * - 移动端非全屏：挂 body，底部弹出，高度 60%
+	   * - 移动端全屏：挂播放器窗口（已横屏），右侧弹出，宽度 50%
+	   */ _proto._resolveLayout = function _resolveLayout() {
+	        var rootContainer = this._options.rootContainer || document.body;
+	        if (!Utils.isMobile) return {
+	            container: rootContainer,
+	            placement: 'right',
+	            width: DEFAULT_PANEL_WIDTH,
+	            height: DEFAULT_PANEL_HEIGHT
+	        };
+	        if (this._isCurrentFullscreen) return {
+	            container: rootContainer,
+	            placement: 'right',
+	            width: MOBILE_FULLSCREEN_PANEL_WIDTH,
+	            height: DEFAULT_PANEL_HEIGHT
+	        };
+	        return {
+	            container: document.body,
+	            placement: 'bottom',
+	            width: DEFAULT_PANEL_WIDTH,
+	            height: MOBILE_PANEL_HEIGHT
+	        };
+	    };
+	    /**
+	   * 全屏 / 旋转后同步面板布局：挂载节点交给 Drawer 的 `getContainer`（每次打开时解析），
+	   * 方向 / 尺寸通过 `updateOptions` 重建 DOM；打开中先关再开，开合不向外派发
+	   */ _proto._syncPanelLayout = function _syncPanelLayout() {
+	        var modal = this._modal;
+	        if (!modal) return;
+	        var layout = this._resolveLayout();
+	        var prev = this._layout;
+	        if (prev && prev.container === layout.container && prev.placement === layout.placement && prev.width === layout.width && prev.height === layout.height) return;
+	        var wasOpen = modal.open;
+	        this._syncing = true;
+	        try {
+	            if (wasOpen) modal.open = false;
+	            this._applyLayout(modal, layout);
+	            if (wasOpen) modal.open = true;
+	        } finally{
+	            this._syncing = false;
+	        }
+	    };
+	    /**
+	   * 应用布局（不处理开合）
+	   */ _proto._applyLayout = function _applyLayout(modal, layout) {
+	        var _this = this;
+	        modal.options.getContainer = function() {
+	            return _this._resolveLayout().container;
+	        };
+	        var changed = {};
+	        if (modal.options.placement !== layout.placement) changed.placement = layout.placement;
+	        if (modal.options.width !== layout.width) changed.width = layout.width;
+	        if (modal.options.height !== layout.height) changed.height = layout.height;
+	        if (Object.keys(changed).length) modal.updateOptions(changed);
+	        this._layout = layout;
+	    };
 	    _proto._render = function _render() {
 	        var _this_locale;
 	        this.$container.innerHTML = IconComponents.recList({
@@ -12690,7 +13058,7 @@
 	   * 销毁
 	   */ _proto.destroy = function destroy() {
 	        if (this._panelOpen) {
-	            this.emit(EVENTS$3.control.recListChange, false);
+	            this.emit(EVENTS$1.control.recListChange, false);
 	        }
 	        if (this._modal) {
 	            this._modal.destroy();
@@ -12706,20 +13074,14 @@
 	        this.active = this._panelOpen;
 	        if (this.active) {
 	            var // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-	            _this__modal, // this._modal?.showEventFilter(this._options.showEventFilter ?? true);
-	            // this._options.rootContainer
-	            _this__modal1, _this__modal2;
-	            var $rootContainer = this._options.rootContainer;
-	            var width = $rootContainer.clientWidth;
-	            var rect = $rootContainer.getBoundingClientRect();
+	            _this__modal;
 	            (_this__modal = this._modal) == null ? void 0 : _this__modal.setSections(this.records);
-	            (_this__modal1 = this._modal) == null ? void 0 : _this__modal1.open();
-	            (_this__modal2 = this._modal) == null ? void 0 : _this__modal2.setPosition(width + rect.x, rect.y);
+	            // this._modal?.showEventFilter(this._options.showEventFilter ?? true);
+	            if (this._modal) this._modal.open = true;
 	        } else {
-	            var _this__modal3;
-	            (_this__modal3 = this._modal) == null ? void 0 : _this__modal3.close();
+	            if (this._modal) this._modal.open = false;
 	        }
-	        this.emit(EVENTS$3.control.recListChange, this._panelOpen);
+	        this.emit(EVENTS$1.control.recListChange, this._panelOpen);
 	    };
 	    return RecList;
 	}(Control);
@@ -12781,7 +13143,7 @@
 	        })) || this, _this._panelOpen = false;
 	        _this._options = options;
 	        _this._render();
-	        _this.on(EVENTS$3.alarmMessageChange, function(open) {
+	        _this.on(EVENTS$1.alarmMessageChange, function(open) {
 	            _this._panelOpen = open;
 	        });
 	        return _this;
@@ -12797,7 +13159,7 @@
 	   * 销毁
 	   */ _proto.destroy = function destroy() {
 	        if (this._panelOpen) {
-	            this.emit(EVENTS$3.control.alarmMessageChange, false);
+	            this.emit(EVENTS$1.control.alarmMessageChange, false);
 	        }
 	        Control.prototype.destroy.call(this);
 	    };
@@ -12807,7 +13169,7 @@
 	        var _this__options_onChange, _this__options;
 	        Control.prototype._onControlClick.call(this, e);
 	        this._panelOpen = !this._panelOpen;
-	        this.emit(EVENTS$3.control.alarmMessageChange, this._panelOpen);
+	        this.emit(EVENTS$1.control.alarmMessageChange, this._panelOpen);
 	        (_this__options = this._options) == null ? void 0 : (_this__options_onChange = _this__options.onChange) == null ? void 0 : _this__options_onChange.call(_this__options, this._panelOpen);
 	    };
 	    return AlarmMessage;
@@ -12855,6 +13217,10 @@
 	        return o;
 	    };
 	    return _set_prototype_of$e(o, p);
+	}
+	function _type_of$5(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 	}
 	var SELECT_DEFAULT_OPTIONS = {
 	    fieldNames: {
@@ -12977,11 +13343,20 @@
 	    }
 	    var _proto = Select.prototype;
 	    /**
-	   * 更新选项列表
-	   * @param list - 选项列表
-	   */ _proto.updateOptions = function updateOptions(list) {
+	   * 更新选项列表或控件配置
+	   * @param options - 选项列表；传入普通对象时按控件配置增量合并（主题运行期遍历更新时会传入）
+	   */ _proto.updateOptions = function updateOptions(options) {
 	        var _this = this;
-	        if (list === void 0) list = [];
+	        if (options === void 0) options = [];
+	        if (!Array.isArray(options)) {
+	            if (options && (typeof options === "undefined" ? "undefined" : _type_of$5(options)) === 'object') {
+	                var next = _extends$e({}, this._options, options);
+	                this._options = next;
+	                Control.prototype.updateOptions.call(this, options);
+	            }
+	            return;
+	        }
+	        var list = options;
 	        if ((list == null ? void 0 : list.length) > 0 && this._picker) {
 	            var _ref, _ref1;
 	            var _this__options_fieldNames, _this__options_fieldNames1, _this_locale, _this__picker;
@@ -13159,7 +13534,7 @@
 	    };
 	    return _set_prototype_of$d(o, p);
 	}
-	function _type_of$1(obj) {
+	function _type_of$4(obj) {
 	    "@swc/helpers - typeof";
 	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 	}
@@ -13240,25 +13615,25 @@
 	                var _options_onChange;
 	                options == null ? void 0 : (_options_onChange = options.onChange) == null ? void 0 : _options_onChange.call(options, value, item);
 	                if (value === 'auto') {
-	                    _assert_this_initialized$2(_this).emit(EVENTS$3.control.definitionChange, 'auto', _assert_this_initialized$2(_this)._level);
+	                    _assert_this_initialized$2(_this).emit(EVENTS$1.control.definitionChange, 'auto', _assert_this_initialized$2(_this)._level);
 	                } else {
 	                    _assert_this_initialized$2(_this)._level = value;
-	                    _assert_this_initialized$2(_this).emit(EVENTS$3.control.definitionChange, value, item);
+	                    _assert_this_initialized$2(_this).emit(EVENTS$1.control.definitionChange, value, item);
 	                }
 	            },
 	            onOpenChange: function onOpenChange(open, value, item) {
 	                var _options_onOpenChange;
 	                options == null ? void 0 : (_options_onOpenChange = options.onOpenChange) == null ? void 0 : _options_onOpenChange.call(options, open, value, item);
-	                _assert_this_initialized$2(_this).emit(EVENTS$3.control.definitionPanelOpenChange, open, value, item);
+	                _assert_this_initialized$2(_this).emit(EVENTS$1.control.definitionPanelOpenChange, open, value, item);
 	            }
 	        })) || this, _this._level = '';
 	        _this.options = options || {};
 	        // 清晰度列表更新（设备清晰度 / 能力集查询完成后，主题经 _themeEventemitter 转发过来）
-	        _this.on(EVENTS$3.setVideoLevelList, function(list) {
+	        _this.on(EVENTS$1.setVideoLevelList, function(list) {
 	            Select.prototype.updateOptions.call(_assert_this_initialized$2(_this), __filter(list || [], _this.locale));
 	        });
-	        _this.on(EVENTS$3.currentVideoLevel, function(item, realLevel) {
-	            var l = (typeof item === "undefined" ? "undefined" : _type_of$1(item)) === 'object' ? item.level : item;
+	        _this.on(EVENTS$1.currentVideoLevel, function(item, realLevel) {
+	            var l = (typeof item === "undefined" ? "undefined" : _type_of$4(item)) === 'object' ? item.level : item;
 	            _this._level = realLevel + '';
 	            if (l === 'auto') {
 	                var _options_locales_options_language;
@@ -13325,6 +13700,10 @@
 	    };
 	    return _set_prototype_of$c(o, p);
 	}
+	function _type_of$3(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+	}
 	// 支持的倍速列表, 需要是 2 的指数，不能小于 0.5， 最大 16 倍
 	var SUPPORT_SPEED = [
 	    0.5,
@@ -13375,13 +13754,13 @@
 	                var _options_onChange;
 	                value = +value;
 	                options == null ? void 0 : (_options_onChange = options.onChange) == null ? void 0 : _options_onChange.call(options, value, item);
-	                _assert_this_initialized$1(_this).emit(EVENTS$3.control.speedChange, value, item);
+	                _assert_this_initialized$1(_this).emit(EVENTS$1.control.speedChange, value, item);
 	            },
 	            onOpenChange: function onOpenChange(open, value, item) {
 	                var _options_onOpenChange;
 	                value = +value;
 	                options == null ? void 0 : (_options_onOpenChange = options.onOpenChange) == null ? void 0 : _options_onOpenChange.call(options, open, value, item);
-	                _assert_this_initialized$1(_this).emit(EVENTS$3.control.speedPanelOpenChange, open, value, item);
+	                _assert_this_initialized$1(_this).emit(EVENTS$1.control.speedPanelOpenChange, open, value, item);
 	            }
 	        })) || this, /** 用户按回放类型传入的倍速列表，切换回放类型时据此重新解析 */ _this._userSpeedLists = {};
 	        _this._userSpeedLists = {
@@ -13390,18 +13769,42 @@
 	            cloudRec: options.cloudRec,
 	            cloudRecord: options.cloudRecord
 	        };
-	        var url = options.props.url;
-	        _this._updateSpeedList(options.props.playType, url);
-	        _this.on(EVENTS$3.speedChange, function(speed) {
+	        _this._speedUrl = options.props.url;
+	        _this._speedPlayType = options.props.playType;
+	        _this._updateSpeedList(_this._speedPlayType, _this._speedUrl);
+	        _this.on(EVENTS$1.speedChange, function(speed) {
 	            if (_this.value !== speed + '') _this.value = speed + '';
 	        });
-	        _this.on(EVENTS$3.control.recTypeChange, function(type) {
+	        _this.on(EVENTS$1.control.recTypeChange, function(type) {
 	            // 切换回放类型后当前倍速可能不在新列表里，需要回落到列表内的档位
-	            _this._updateSpeedList(type, url, true);
+	            _this._speedPlayType = type;
+	            _this._updateSpeedList(type, _this._speedUrl, true);
 	        });
 	        return _this;
 	    }
 	    var _proto = Speed.prototype;
+	    /**
+	   * 更新控件配置：播放地址 / 回放类型变化后重算倍速列表
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = [];
+	        var _options_url, _options_playType;
+	        if (Array.isArray(options)) {
+	            Select.prototype.updateOptions.call(this, options);
+	            return;
+	        }
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$3(options)) !== 'object') return;
+	        Select.prototype.updateOptions.call(this, options);
+	        var props = options.props || {};
+	        var nextUrl = (_options_url = options.url) != null ? _options_url : props.url;
+	        var nextPlayType = (_options_playType = options.playType) != null ? _options_playType : props.playType;
+	        var urlChanged = nextUrl !== undefined && nextUrl !== this._speedUrl;
+	        var playTypeChanged = nextPlayType !== undefined && nextPlayType !== this._speedPlayType;
+	        if (nextUrl !== undefined) this._speedUrl = nextUrl;
+	        if (nextPlayType !== undefined) this._speedPlayType = nextPlayType;
+	        if (urlChanged || playTypeChanged) {
+	            this._updateSpeedList(this._speedPlayType, this._speedUrl, true);
+	        }
+	    };
 	    /**
 	   * 按回放类型重算倍速列表
 	   * @param type 回放类型
@@ -13465,7 +13868,7 @@
 	            return;
 	        }
 	        this.value = target + '';
-	        this.emit(EVENTS$3.control.speedChange, target, list.find(function(item) {
+	        this.emit(EVENTS$1.control.speedChange, target, list.find(function(item) {
 	            return item.value + '' === _this.value;
 	        }));
 	    };
@@ -13519,6 +13922,10 @@
 	        return o;
 	    };
 	    return _set_prototype_of$b(o, p);
+	}
+	function _type_of$2(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
 	}
 	/** 默认的码流顺序 */ var DEFAULT_STREAM_TYPES = [
 	    {
@@ -13592,17 +13999,17 @@
 	                var _options_onChange;
 	                var streamTypeIn = +value;
 	                options == null ? void 0 : (_options_onChange = options.onChange) == null ? void 0 : _options_onChange.call(options, streamTypeIn, item);
-	                _assert_this_initialized(_this).emit(EVENTS$3.control.streamTypeChange, streamTypeIn, item);
+	                _assert_this_initialized(_this).emit(EVENTS$1.control.streamTypeChange, streamTypeIn, item);
 	            },
 	            onOpenChange: function onOpenChange(open, value, item) {
 	                var _options_onOpenChange;
 	                var streamTypeIn = +value;
 	                options == null ? void 0 : (_options_onOpenChange = options.onOpenChange) == null ? void 0 : _options_onOpenChange.call(options, open, streamTypeIn, item);
-	                _assert_this_initialized(_this).emit(EVENTS$3.control.streamTypePanelOpenChange, open, streamTypeIn, item);
+	                _assert_this_initialized(_this).emit(EVENTS$1.control.streamTypePanelOpenChange, open, streamTypeIn, item);
 	            }
 	        })) || this, /** 设备是否支持主子码流，默认 false */ _this._supported = false, /** 当前回放类型 */ _this._recType = '';
 	        // SDK / 外部同步当前码流（例如切换地址后），只改显示，不再派发 Control.streamTypeChange
-	        _this.on(EVENTS$3.streamTypeChange, function(streamTypeIn) {
+	        _this.on(EVENTS$1.streamTypeChange, function(streamTypeIn) {
 	            if (_this.list.some(function(item) {
 	                return item.value + '' === streamTypeIn + '';
 	            }) && _this.value !== streamTypeIn + '') {
@@ -13610,7 +14017,7 @@
 	            }
 	        });
 	        // 手动切换回放类型（Rec 控件）后同步显隐
-	        _this.on(EVENTS$3.control.recTypeChange, function(type) {
+	        _this.on(EVENTS$1.control.recTypeChange, function(type) {
 	            return _this.syncByRecType(type);
 	        });
 	        // 初始状态：默认不支持（隐藏），props.supportLocalRecordStreamType 为 true（事件早于控件渲染）时才展示
@@ -13632,6 +14039,33 @@
 	            this.value = streamTypeIn + '';
 	        }
 	        this._updateVisible();
+	    };
+	    /**
+	   * 更新控件配置：播放地址变化后同步显隐与当前码流
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = [];
+	        var _options_urlInfo, _ref, _options_playType;
+	        if (Array.isArray(options)) {
+	            Select.prototype.updateOptions.call(this, options);
+	            return;
+	        }
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$2(options)) !== 'object') return;
+	        Select.prototype.updateOptions.call(this, options);
+	        var props = options.props || {};
+	        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : props.urlInfo;
+	        var streamTypeIn = +((_ref = urlInfo == null ? void 0 : urlInfo.streamTypeIn) != null ? _ref : 0);
+	        var validStreamTypeIn = isStreamTypeIn(streamTypeIn) ? streamTypeIn : undefined;
+	        if (typeof props.supportLocalRecordStreamType === 'boolean') {
+	            this.setSupported(props.supportLocalRecordStreamType, validStreamTypeIn);
+	        } else if (validStreamTypeIn !== undefined && this.list.some(function(item) {
+	            return item.value + '' === validStreamTypeIn + '';
+	        }) && this.value !== validStreamTypeIn + '') {
+	            this.value = validStreamTypeIn + '';
+	        }
+	        var playType = (_options_playType = options.playType) != null ? _options_playType : props.playType;
+	        if (playType !== undefined) {
+	            this.syncByRecType(playType);
+	        }
 	    };
 	    /**
 	   * 按回放类型更新显隐：只有本地回放（`rec`）才有主、子码流，直播、云存储、云录制下隐藏。
@@ -13729,7 +14163,7 @@
 	        _this._renderMonth = _this._value.slice(0, 7);
 	        _this._render();
 	        // 日期上的点
-	        _this.on(EVENTS$3.control.dateMonthChange, function(dates) {
+	        _this.on(EVENTS$1.control.dateMonthChange, function(dates) {
 	            var _this_datePicker_updateBadges, _this_datePicker;
 	            (_this_datePicker = _this.datePicker) == null ? void 0 : (_this_datePicker_updateBadges = _this_datePicker.updateBadges) == null ? void 0 : _this_datePicker_updateBadges.call(_this_datePicker, dates);
 	        });
@@ -13775,7 +14209,7 @@
 	                if (date && _this._value !== distExports$4.DateTime.format(date, 'YYYY-MM-DD') && isMobile1) {
 	                    _this._value = distExports$4.DateTime.format(date, 'YYYY-MM-DD');
 	                    _this.options.onOk == null ? void 0 : _this.options.onOk.call(_this.options, date);
-	                    _this.emit(EVENTS$3.control.dateChange, date);
+	                    _this.emit(EVENTS$1.control.dateChange, date);
 	                    if (date && _this.$container.querySelector("." + PREFIX_CLASS$1 + "-mobile-date-filter-value")) {
 	                        // 纯文本，用 textContent 避免把日期字符串交给 HTML 解析器
 	                        _this.$container.querySelector("." + PREFIX_CLASS$1 + "-mobile-date-filter-value").textContent = _this._getDateStr();
@@ -13786,7 +14220,7 @@
 	                if (date && _this._value !== distExports$4.DateTime.format(date, 'YYYY-MM-DD') && !isMobile1 && mode === 'date') {
 	                    _this._value = distExports$4.DateTime.format(date, 'YYYY-MM-DD');
 	                    _this.options.onChange == null ? void 0 : _this.options.onChange.call(_this.options, date);
-	                    _this.emit(EVENTS$3.control.dateChange, date);
+	                    _this.emit(EVENTS$1.control.dateChange, date);
 	                }
 	            },
 	            // 日历面板「上一月 / 上一年」，底层两种翻页都回调 onPrevMonth
@@ -13806,7 +14240,7 @@
 	            },
 	            onOpenChange: function onOpenChange(open) {
 	                _this.options.onPanelChange == null ? void 0 : _this.options.onPanelChange.call(_this.options, open, _this.datePicker.current);
-	                _this.emit(EVENTS$3.control.datePanelOpenChange, open, _this.datePicker.current);
+	                _this.emit(EVENTS$1.control.datePanelOpenChange, open, _this.datePicker.current);
 	                // 面板重新打开会跳回选中日期所在月份，且底层不会回调翻页钩子，这里补齐
 	                if (open) _this._onPanelDateChange(_this.datePicker.current);
 	            }
@@ -13873,10 +14307,10 @@
 	        this._renderMonth = month;
 	        if (year !== prevYear) {
 	            this.options.onYearChange == null ? void 0 : this.options.onYearChange.call(this.options, renderDate, year);
-	            this.emit(EVENTS$3.control.datePanelYearChange, renderDate, year);
+	            this.emit(EVENTS$1.control.datePanelYearChange, renderDate, year);
 	        }
 	        this.options.onMonthChange == null ? void 0 : this.options.onMonthChange.call(this.options, renderDate, month);
-	        this.emit(EVENTS$3.control.datePanelMonthChange, renderDate, month);
+	        this.emit(EVENTS$1.control.datePanelMonthChange, renderDate, month);
 	    };
 	    /**
 	   * 点击 Control 会触发
@@ -13977,12 +14411,12 @@
 	                if (time && _this._value !== time) {
 	                    _this._value = time;
 	                    _this.options.onChange == null ? void 0 : _this.options.onChange.call(_this.options, time, _times);
-	                    _this.emit(EVENTS$3.control.timeChange, time);
+	                    _this.emit(EVENTS$1.control.timeChange, time);
 	                }
 	            },
 	            onOpenChange: function onOpenChange(open) {
 	                _this.options.onPanelChange == null ? void 0 : _this.options.onPanelChange.call(_this.options, open, _this.timePicker.current);
-	                _this.emit(EVENTS$3.control.timePanelOpenChange, open, _this.timePicker.current);
+	                _this.emit(EVENTS$1.control.timePanelOpenChange, open, _this.timePicker.current);
 	            }
 	        }));
 	    };
@@ -14550,13 +14984,13 @@
 	        });
 	        _this.records = ((_this__options = _this._options) == null ? void 0 : (_this__options_props = _this__options.props) == null ? void 0 : _this__options_props.recordList) || [];
 	        _this._render();
-	        _this.on(EVENTS$3.setAllDayRecTimes, function(records) {
+	        _this.on(EVENTS$1.setAllDayRecTimes, function(records) {
 	            var // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 	            _this_timeLineUtil_updateTimeSections, _this_timeLineUtil;
 	            _this.records = records;
 	            (_this_timeLineUtil = _this.timeLineUtil) == null ? void 0 : (_this_timeLineUtil_updateTimeSections = _this_timeLineUtil.updateTimeSections) == null ? void 0 : _this_timeLineUtil_updateTimeSections.call(_this_timeLineUtil, records);
 	        });
-	        _this.on(EVENTS$3.getOSDTime, function(time) {
+	        _this.on(EVENTS$1.getOSDTime, function(time) {
 	            if (time) {
 	                var // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 	                _this_timeLineUtil_update, _this_timeLineUtil;
@@ -14583,13 +15017,13 @@
 	            onClickSeek: function onClickSeek(date) {
 	                if (date == null ? void 0 : date.getTime()) {
 	                    _this._options.onClickSeek == null ? void 0 : _this._options.onClickSeek.call(_this._options, date);
-	                    _this.emit(EVENTS$3.control.timeLineChange, date);
+	                    _this.emit(EVENTS$1.control.timeLineChange, date);
 	                }
 	            },
 	            onChange: function onChange(date) {
 	                if (_this._currentTime !== (date == null ? void 0 : date.getTime())) {
 	                    _this._options.onChange == null ? void 0 : _this._options.onChange.call(_this._options, date);
-	                    _this.emit(EVENTS$3.control.timeLineChange, date);
+	                    _this.emit(EVENTS$1.control.timeLineChange, date);
 	                }
 	            },
 	            onDragEnd: function onDragEnd(date, isOver) {
@@ -14608,11 +15042,11 @@
 	                //
 	                // 无播放区间时不补发，保持控件"拖出容器不 seek"的既有语义，避免破坏存量集成
 	                if (isOver === false && ((_this__options = _this._options) == null ? void 0 : (_this__options_props = _this__options.props) == null ? void 0 : (_this__options_props_playbackRange = _this__options_props.playbackRange) == null ? void 0 : _this__options_props_playbackRange.begin)) {
-	                    _this.emit(EVENTS$3.control.timeLineChange, date);
+	                    _this.emit(EVENTS$1.control.timeLineChange, date);
 	                }
 	            },
 	            onPickerOpenChange: function onPickerOpenChange(open) {
-	                _this.emit(EVENTS$3.control.timeLinePanelOpenChange, open);
+	                _this.emit(EVENTS$1.control.timeLinePanelOpenChange, open);
 	            },
 	            // 2025-10-27 仅移动端支持
 	            onPickerSelect: function onPickerSelect(item) {
@@ -14622,7 +15056,7 @@
 	                    else if ((item.startTime + '').length === 13) date = new Date(item.startTime);
 	                    else date = new Date(item.startTime);
 	                    _this._options.onChange == null ? void 0 : _this._options.onChange.call(_this._options, date);
-	                    _this.emit(EVENTS$3.control.timeLineChange, date);
+	                    _this.emit(EVENTS$1.control.timeLineChange, date);
 	                } catch (error) {
 	                }
 	            },
@@ -14784,11 +15218,11 @@
 	        // 区间只在初始化时设置，没有运行时变更入口
 	        _this._setRange((_this__options_props = _this._options.props) == null ? void 0 : _this__options_props.playbackRange);
 	        _this._setSegments(((_this__options_props1 = _this._options.props) == null ? void 0 : _this__options_props1.recordList) || []);
-	        _this.on(EVENTS$3.setAllDayRecTimes, function(records) {
+	        _this.on(EVENTS$1.setAllDayRecTimes, function(records) {
 	            _this._setSegments(records || []);
 	            _this._syncSegment(true);
 	        });
-	        _this.on(EVENTS$3.getOSDTime, function(time) {
+	        _this.on(EVENTS$1.getOSDTime, function(time) {
 	            if (!time || _this._isDragging) return;
 	            // 结束静默期内忽略回写，避免把补满的进度拉回（详见 PLAYBACK_END_SILENCE_MS）
 	            if (_this._silenceUntil > Date.now()) return;
@@ -14803,7 +15237,7 @@
 	        // 若干秒（实测 1~5s）。时间轴光标停在真实最后一帧是对的，但进度条表达的是"完成度"，
 	        // 停在 87% 却提示"回放结束"会让人以为卡住，所以这里补满。
 	        // noMoreSegment 不补：那时播放停在无录像间隔，补满会谎报已看完整段
-	        _this.on(EVENTS$3.playbackEnd, function(data) {
+	        _this.on(EVENTS$1.playbackEnd, function(data) {
 	            var _this__segments_this__currentIndex;
 	            if ((data == null ? void 0 : data.reason) !== 'reachRangeEnd' || _this._isDragging) return;
 	            var endMs = _this._currentIndex >= 0 ? (_this__segments_this__currentIndex = _this._segments[_this._currentIndex]) == null ? void 0 : _this__segments_this__currentIndex.endTime : _this._rangeEndMs;
@@ -14823,7 +15257,7 @@
 	                // 进度条会停住不动
 	                _this._silenceUntil = 0;
 	                _this._options.onChange == null ? void 0 : _this._options.onChange.call(_this._options, date);
-	                _this.emit(EVENTS$3.control.timeLineChange, date);
+	                _this.emit(EVENTS$1.control.timeLineChange, date);
 	            },
 	            onDragStart: function onDragStart() {
 	                _this._isDragging = true;
@@ -14959,6 +15393,10 @@
 	    };
 	    return _set_prototype_of$4(o, p);
 	}
+	function _type_of$1(obj) {
+	    "@swc/helpers - typeof";
+	    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+	}
 	/**
 	 * 展示设备序列号控件
 	 * @category Control
@@ -14985,6 +15423,22 @@
 	        var urlInfo = (_this___options_props = this.__options.props) == null ? void 0 : _this___options_props.urlInfo;
 	        $span.textContent = this._splicingString(this.__options.deviceName, urlInfo == null ? void 0 : urlInfo.deviceSerial);
 	        this.$container.replaceChildren($span);
+	    };
+	    /**
+	   * 更新控件配置：播放地址变化后按新的 deviceSerial 重新渲染
+	   */ _proto.updateOptions = function updateOptions(options) {
+	        if (options === void 0) options = {};
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$1(options)) !== 'object') return;
+	        Control.prototype.updateOptions.call(this, options);
+	        if (options.urlInfo !== undefined && !options.props) {
+	            var props = _extends$4({}, this.__options.props || {}, {
+	                urlInfo: options.urlInfo
+	            });
+	            this.__options.props = props;
+	        }
+	        if (options.props || options.urlInfo !== undefined || options.deviceName !== undefined) {
+	            this._render();
+	        }
 	    };
 	    /**
 	   * 更新设备序列号
@@ -15126,10 +15580,10 @@
 	            (_this_$popupContainer = this.$popupContainer) == null ? void 0 : (_this_$popupContainer_remove = _this_$popupContainer.remove) == null ? void 0 : _this_$popupContainer_remove.call(_this_$popupContainer);
 	            this.$popupContainer = null;
 	        }
-	        this.emit(EVENTS$3.theme.recFooterDestroy);
+	        this.emit(EVENTS$1.theme.recFooterDestroy);
 	    };
 	    return RecFooter;
-	}(EventEmitter$1);
+	}(EventEmitter);
 
 	function _inherits$2(subClass, superClass) {
 	    if (typeof superClass !== "function" && superClass !== null) {
@@ -15203,10 +15657,10 @@
 	    _proto.destroy = function destroy() {
 	        var _this_$container;
 	        (_this_$container = this.$container) == null ? void 0 : _this_$container.remove();
-	        this.emit(EVENTS$3.theme.mobileExtendDestroy);
+	        this.emit(EVENTS$1.theme.mobileExtendDestroy);
 	    };
 	    return MobileExtend;
-	}(EventEmitter$1);
+	}(EventEmitter);
 
 	function _extends$3() {
 	    _extends$3 = Object.assign || function assign(target) {
@@ -15337,7 +15791,7 @@
 	                    clearTimeout(_this._timer3);
 	                    _this._timer3 = null;
 	                }
-	                _this.emit(EVENTS$3.control.play, true, 'pause');
+	                _this.emit(EVENTS$1.control.play, true, 'pause');
 	            }, 250);
 	        }
 	    };
@@ -15356,7 +15810,7 @@
 	        theme._interactiveResult = null;
 	    }
 	    if (hasControls) {
-	        theme.emit(EVENTS$3.control.beforeUnmountControls);
+	        theme.emit(EVENTS$1.control.beforeUnmountControls);
 	    }
 	    // unmounted Controls
 	    if (Object.keys(theme.controls).length > 0) {
@@ -15414,11 +15868,11 @@
 	    }
 	    // 移除首帧同步监听（挂在 theme 上，需显式解绑，避免 changeTheme 累积）
 	    if (theme._onFirstFrameSync) {
-	        theme.removeListener(EVENTS$3.firstFrameDisplay, theme._onFirstFrameSync);
+	        theme.removeListener(EVENTS$1.firstFrameDisplay, theme._onFirstFrameSync);
 	        theme._onFirstFrameSync = null;
 	    }
 	    if (hasControls) {
-	        theme.emit(EVENTS$3.control.unmountedControls);
+	        theme.emit(EVENTS$1.control.unmountedControls);
 	    }
 	};
 
@@ -15615,10 +16069,38 @@
 	    var supported = ControlClass.supportedPlayTypes;
 	    // prettier-ignore
 	    theme.logger.warn("[" + iconId + '] control does not support playType "' + playType + '" (supported: ' + supported.join(', ') + "). It is still rendered, but may not work as expected.");
-	    theme.emit(EVENTS$3.control.unsupportedPlayType, iconId, playType, supported);
+	    theme.emit(EVENTS$1.control.unsupportedPlayType, iconId, playType, supported);
 	}
 	/**
-	 * 渲染控件
+	 * 构建传给控件的播放器状态快照
+	 *
+	 * `_renderTheme` 创建控件时使用；运行期配置变化（`_updateControlsOptions`）也会重新生成一份，
+	 * 让 `props` 相关的控件拿到最新的 `url` / `urlInfo` / `playType` 等状态。
+	 */ function _getThemeProps(theme, overrides) {
+	    if (overrides === void 0) overrides = {};
+	    var props = THEME_PROPS.reduce(function(acc, cur) {
+	        if (cur === 'url') {
+	            acc[cur] = theme.url || theme.options.url || '';
+	        } else {
+	            acc[cur] = theme[cur];
+	        }
+	        return acc;
+	    }, {});
+	    // 由于 resize 改变有延时（节流）， 第一次渲染时， 宽度高度可能为 0， 需要手动设置一下
+	    if (props.width === 0) {
+	        var _ref;
+	        var _theme_$container;
+	        props.width = Math.floor((_ref = (_theme_$container = theme.$container) == null ? void 0 : _theme_$container.clientWidth) != null ? _ref : 0);
+	    }
+	    if (props.height === 0) {
+	        var _ref1;
+	        var _theme_$container1;
+	        props.height = Math.floor((_ref1 = (_theme_$container1 = theme.$container) == null ? void 0 : _theme_$container1.clientHeight) != null ? _ref1 : 0);
+	    }
+	    return _extends$2({}, props, overrides);
+	}
+	/**
+	 * 渲染主题
 	 * @param $container - 控件渲染节点
 	 * @param btnList - 控件按钮列表
 	 */ // prettier-ignore
@@ -15659,7 +16141,7 @@
 	                        }, ((_theme_options = theme.options) == null ? void 0 : _theme_options["deviceOptions"]) || {}, {
 	                            props: props
 	                        }));
-	                        theme.emit(EVENTS$3.control.deviceControlInit);
+	                        theme.emit(EVENTS$1.control.deviceControlInit);
 	                        _checkPlayTypeSupport(theme, item.iconId, Controls["device"]);
 	                    }
 	                }
@@ -15772,28 +16254,14 @@
 	                        }));
 	                    }
 	                    theme.controls = {}; // 防止为 null
-	                    theme.emit(EVENTS$3.control.beforeMountControls);
+	                    theme.emit(EVENTS$1.control.beforeMountControls);
 	                    filterThemeData = _filterControls(themeData);
 	                    theme._themeData = filterThemeData;
 	                    if (filterThemeData.poster) {
 	                        theme.setPoster(filterThemeData.poster);
 	                    }
 	                    if (!theme._playing) (_theme_posterControl = theme.posterControl) == null ? void 0 : _theme_posterControl.show();
-	                    props = THEME_PROPS.reduce(function(acc, cur) {
-	                        if (cur === 'url') {
-	                            acc[cur] = theme.options.url;
-	                        } else {
-	                            acc[cur] = theme[cur];
-	                        }
-	                        return acc;
-	                    }, {});
-	                    // 由于 resize 改变有延时（节流）， 第一次渲染时， 宽度高度可能为 0， 需要手动设置一下
-	                    if (props.width === 0) {
-	                        props.width = Math.floor(theme.$container.clientWidth);
-	                    }
-	                    if (props.height === 0) {
-	                        props.height = Math.floor(theme.$container.clientHeight);
-	                    }
+	                    props = _getThemeProps(theme);
 	                    if (filterThemeData.header) {
 	                        theme._header = new Header$1({
 	                            getPopupContainer: function getPopupContainer() {
@@ -15823,7 +16291,7 @@
 	                            // 监听鼠标移动 , header 和 footer 的交互和动画
 	                            // prettier-ignore
 	                            theme._interactiveResult = interactiveHF(theme.$container, ((themeData == null ? void 0 : themeData.autoFocus) || 3) * 1000, function(open) {
-	                                theme.emit(EVENTS$3.control.controlsBarOpenChange, open);
+	                                theme.emit(EVENTS$1.control.controlsBarOpenChange, open);
 	                            });
 	                            // 当移动端 picker 控件打开时需要关闭动画（定时器）
 	                            // 暂停 header footer 的动画(定时器)
@@ -15923,7 +16391,7 @@
 	                                }, ((_theme_options = theme.options) == null ? void 0 : _theme_options.alarmMessageOptions) || {}, {
 	                                    props: props
 	                                }));
-	                                theme.emit(EVENTS$3.control.alarmMessageControlInit);
+	                                theme.emit(EVENTS$1.control.alarmMessageControlInit);
 	                                _checkPlayTypeSupport(theme, 'alarmMessage', Controls['alarmMessage']);
 	                            }
 	                            if ((theme.options.timeLineOptions !== null || !theme.options.disabledTimeLine) && ((_theme_options_mobileExtendOptions5 = theme.options.mobileExtendOptions) == null ? void 0 : _theme_options_mobileExtendOptions5.controls.includes('timeLine')) && _needTimeLine) {
@@ -15934,7 +16402,7 @@
 	                            }
 	                        }
 	                    }
-	                    theme.emit(EVENTS$3.control.mountedControls);
+	                    theme.emit(EVENTS$1.control.mountedControls);
 	                    if (!theme.playing) theme._disabled(true);
 	                    // 同步 loading 状态（修复：_loadingControl 创建前设置的 loading=true 不生效的问题）
 	                    if (theme._loading && theme._loadingControl) {
@@ -15967,7 +16435,7 @@
 	            showSectionIcon: theme.options.recListOptions !== null ? (_ref = (_theme_options_timeLineOptions = theme.options.timeLineOptions) == null ? void 0 : _theme_options_timeLineOptions.showSectionIcon) != null ? _ref : true : true,
 	            props: props
 	        }));
-	        theme.emit(EVENTS$3.control.timeLineControlInit);
+	        theme.emit(EVENTS$1.control.timeLineControlInit);
 	        _checkPlayTypeSupport(theme, 'timeLine', Controls['timeLine']);
 	    }
 	};
@@ -15986,7 +16454,7 @@
 	        }, ((_theme_options = theme.options) == null ? void 0 : _theme_options["segmentProgressOptions"]) || {}, {
 	            props: props
 	        }));
-	        theme.emit(EVENTS$3.control.segmentProgressControlInit);
+	        theme.emit(EVENTS$1.control.segmentProgressControlInit);
 	        _checkPlayTypeSupport(theme, 'segmentProgress', Controls['segmentProgress']);
 	    }
 	};
@@ -16004,7 +16472,7 @@
 	        }, ((_theme_options = theme.options) == null ? void 0 : _theme_options["dateOptions"]) || {}, {
 	            props: props
 	        }));
-	        theme.emit(EVENTS$3.control.dateControlInit);
+	        theme.emit(EVENTS$1.control.dateControlInit);
 	        _checkPlayTypeSupport(theme, 'date', Controls['date']);
 	    }
 	};
@@ -16022,7 +16490,7 @@
 	        }, ((_theme_options = theme.options) == null ? void 0 : _theme_options["timeOptions"]) || {}, {
 	            props: props
 	        }));
-	        theme.emit(EVENTS$3.control.timeControlInit);
+	        theme.emit(EVENTS$1.control.timeControlInit);
 	        _checkPlayTypeSupport(theme, 'time', Controls['time']);
 	    }
 	};
@@ -16042,7 +16510,7 @@
 	        }, ((_theme_options = theme.options) == null ? void 0 : _theme_options["recOptions"]) || {}, {
 	            props: props
 	        }));
-	        theme.emit(EVENTS$3.control.recControlInit);
+	        theme.emit(EVENTS$1.control.recControlInit);
 	        _checkPlayTypeSupport(theme, 'rec', Controls['rec']);
 	    }
 	    if ((_theme_controls1 = theme.controls) == null ? void 0 : _theme_controls1['recControl']) ((_theme_controls2 = theme.controls) == null ? void 0 : _theme_controls2['recControl']).addRecType(playType);
@@ -16396,12 +16864,12 @@
 	                case 2:
 	                    res = _state.sent();
 	                    if (isSuccess(res)) {
-	                        theme.builderEvent(EVENTS$3.http[name], 'http', {
+	                        theme.builderEvent(EVENTS$1.http[name], 'http', {
 	                            data: res,
 	                            path: path
 	                        }, "" + i18nKey + "_SUCCESS");
 	                    } else {
-	                        theme.builderEvent(EVENTS$3.http[name], 'httpError', {
+	                        theme.builderEvent(EVENTS$1.http[name], 'httpError', {
 	                            data: res,
 	                            path: path
 	                        }, "" + i18nKey + "_FAILED");
@@ -16413,7 +16881,7 @@
 	                case 3:
 	                    error = _state.sent();
 	                    (_theme_logger1 = theme.logger) == null ? void 0 : _theme_logger1.error("" + name + " failed:", error);
-	                    theme.builderEvent(EVENTS$3.http[name], 'httpError', {
+	                    theme.builderEvent(EVENTS$1.http[name], 'httpError', {
 	                        data: '',
 	                        path: path
 	                    }, "" + i18nKey + "_FAILED");
@@ -16540,10 +17008,10 @@
 	                    if (res && theme.videoLevelList.find(function(item) {
 	                        return item.level === 'auto';
 	                    })) {
-	                        theme.emit(EVENTS$3.setVideoLevelList, theme.videoLevelList);
+	                        theme.emit(EVENTS$1.setVideoLevelList, theme.videoLevelList);
 	                    }
 	                    // 设备能力集变化后同步本地回放码流切换的支持性（theme.deviceCapacity 可能为空）
-	                    theme.emit(EVENTS$3.supportLocalRecordStreamType, theme.supportLocalRecordStreamType, theme.currentStreamTypeIn);
+	                    theme.emit(EVENTS$1.supportLocalRecordStreamType, theme.supportLocalRecordStreamType, theme.currentStreamTypeIn);
 	                    return [
 	                        2,
 	                        res
@@ -16628,7 +17096,7 @@
 	                case 1:
 	                    res = _state.sent();
 	                    if (res) {
-	                        theme.emit(EVENTS$3.setVideoLevelList, theme.videoLevelList);
+	                        theme.emit(EVENTS$1.setVideoLevelList, theme.videoLevelList);
 	                    }
 	                    return [
 	                        2,
@@ -16702,7 +17170,7 @@
 	                        4
 	                    ];
 	                case 4:
-	                    theme.emit(EVENTS$3.control.broadcastApiResult, result);
+	                    theme.emit(EVENTS$1.control.broadcastApiResult, result);
 	                    return [
 	                        2,
 	                        res
@@ -18556,7 +19024,7 @@
 	                _this._seekDate = ((_this_urlInfo4 = _this.urlInfo) == null ? void 0 : (_this_urlInfo_searchParams3 = _this_urlInfo4.searchParams) == null ? void 0 : _this_urlInfo_searchParams3.begin) ? distExports$4.DateTime.toDate((_this_urlInfo5 = _this.urlInfo) == null ? void 0 : (_this_urlInfo_searchParams4 = _this_urlInfo5.searchParams) == null ? void 0 : _this_urlInfo_searchParams4.begin) : distExports$4.DateTime.toDate(distExports$4.DateTime.format(new Date(), 'YYYY/MM/DD') + ' 00:00:00');
 	            }
 	        }
-	        _bindEventLogger(_this, EVENTS$3);
+	        _bindEventLogger(_this, EVENTS$1);
 	        options.onInitializing == null ? void 0 : options.onInitializing.call(options, _this); // 在初始化时，执行回调 支持 i18n logger
 	        if (_this.options.autoPlay) {
 	            _this.playing = true;
@@ -18569,8 +19037,8 @@
 	            },
 	            scaleMode: _this.scaleMode
 	        });
-	        _this.contentControl.on(EVENTS$3.control.contentRerender, function(info) {
-	            _this.emit(EVENTS$3.control.contentRerender, info);
+	        _this.contentControl.on(EVENTS$1.control.contentRerender, function(info) {
+	            _this.emit(EVENTS$1.control.contentRerender, info);
 	        });
 	        //  zoom utils
 	        __zoom(_this, _this.contentControl.$content, _extends({}, _this.options.zoomOptions || {}, {
@@ -18620,6 +19088,26 @@
 	        return _this;
 	    }
 	    var _proto = Theme.prototype;
+	    /**
+	   * 根据播放地址解析当前播放类型
+	   */ _proto._resolvePlayType = function _resolvePlayType(url) {
+	        var target = url || '';
+	        var urlInfo = target ? distExports$4.parseEzopenUrl(target) : {};
+	        if (distExports$4.isEzvizPlaybackUrl(target)) {
+	            var _urlInfo_searchParams;
+	            if ((urlInfo == null ? void 0 : urlInfo.recType) === 'cloud' && (urlInfo == null ? void 0 : (_urlInfo_searchParams = urlInfo.searchParams) == null ? void 0 : _urlInfo_searchParams.busType) === '7') {
+	                // 标准流不支持云录制
+	                return 'cloudRecord';
+	            } else if ((urlInfo == null ? void 0 : urlInfo.recType) === 'cloud') {
+	                return 'cloudRec';
+	            } else {
+	                return 'rec';
+	            }
+	        } else if (distExports$4.isEzvizLiveUrl(target)) {
+	            return 'live';
+	        }
+	        return '';
+	    };
 	    /**
 	   * 重新调整播放器窗口大小
 	   *
@@ -18721,7 +19209,7 @@
 	   * @returns {void}
 	   */ _proto.changeTheme = function changeTheme(themeData) {
 	        this._renderTheme(themeData);
-	        this.emit == null ? void 0 : this.emit.call(this, EVENTS$3.changeTheme, themeData);
+	        this.emit == null ? void 0 : this.emit.call(this, EVENTS$1.changeTheme, themeData);
 	    };
 	    /**
 	   * 设置封面(仅设置，不会默认展示出来)
@@ -18745,7 +19233,7 @@
 	        if (options === void 0) options = {};
 	        var _this_logger, _this;
 	        (_this_logger = this.logger) == null ? void 0 : _this_logger.setOptions(options);
-	        (_this = this) == null ? void 0 : _this.emit(EVENTS$3.setLoggerOptions, options);
+	        (_this = this) == null ? void 0 : _this.emit(EVENTS$1.setLoggerOptions, options);
 	    };
 	    /**
 	   * 设置视频画面缩放模式
@@ -18844,7 +19332,7 @@
 	            // 防止多次销毁
 	            return;
 	        }
-	        this.emit(EVENTS$3.theme.beforeDestroy);
+	        this.emit(EVENTS$1.theme.beforeDestroy);
 	        (_this__templateAbortController = this._templateAbortController) == null ? void 0 : _this__templateAbortController.abort();
 	        this._templateAbortController = null;
 	        this._removeEventListener();
@@ -18867,7 +19355,7 @@
 	        // if (this.i18n) this.i18n = null!; // 注释是为了防止出错
 	        this.recMonth = []; // 清空数据
 	        this._videoInfo = {};
-	        this.emit(EVENTS$3.theme.destroyed);
+	        this.emit(EVENTS$1.theme.destroyed);
 	        this.removeAllListeners();
 	        // if (this.logger) this.logger = null!; // 注释是为了防止出错
 	        // 销毁后，将 destroyed 设置为 true
@@ -19000,7 +19488,7 @@
 	                return _this._missingText(scope, variables);
 	            }
 	        });
-	        this.services = new Services$2({
+	        this.services = new Services$3({
 	            sdkType: this.options.sdkType,
 	            baseURL: this.options.env ? this.options.env.domain : null,
 	            accessToken: this.options.accessToken,
@@ -19088,12 +19576,12 @@
 	            // 全屏变化
 	            onChange: function onChange(info) {
 	                if (info.isCurrentFullscreen) {
-	                    _this.emit(EVENTS$3.fullscreen);
+	                    _this.emit(EVENTS$1.fullscreen);
 	                } else if (_this._isCurrentFullscreen) {
-	                    _this.emit(EVENTS$3.exitFullscreen);
+	                    _this.emit(EVENTS$1.exitFullscreen);
 	                }
 	                _this._isCurrentFullscreen = info.isCurrentFullscreen;
-	                _this.emit(EVENTS$3.fullscreenChange, _extends({}, info, {
+	                _this.emit(EVENTS$1.fullscreenChange, _extends({}, info, {
 	                    orientationAngle: _this._orientationAngle
 	                }));
 	                _this._isRotated();
@@ -19128,7 +19616,7 @@
 	                }
 	                if (_this.orientationAngle !== orientation.angle) {
 	                    // 屏幕方向变换
-	                    _this.emit(EVENTS$3.orientationChange, orientation.angle);
+	                    _this.emit(EVENTS$1.orientationChange, orientation.angle);
 	                }
 	                _this._orientationAngle = orientation.angle;
 	                // 旋转过后获取可视内容区的高宽 （防止 window resize（已知 iPad Chrome 有这个问题） 可能获取的最终值不对， 需要旋转完成后再次获取一次）
@@ -19240,7 +19728,7 @@
 	                        ],
 	                        wrapClassName: "" + PREFIX_CLASS$1 + "-header-more",
 	                        onOpenChange: function onOpenChange(open) {
-	                            _this.emit(EVENTS$3.control.headerMorePanelOpenChange, open);
+	                            _this.emit(EVENTS$1.control.headerMorePanelOpenChange, open);
 	                        }
 	                    });
 	                    (_this_controls1 = this.controls) == null ? void 0 : (_this_controls_recControl = _this_controls1.recControl) == null ? void 0 : _this_controls_recControl.resetPopupContainer(this._headerMoreControl.$panel);
@@ -19305,7 +19793,7 @@
 	                        ],
 	                        wrapClassName: "" + PREFIX_CLASS$1 + "-footer-more",
 	                        onOpenChange: function onOpenChange(open) {
-	                            _this.emit(EVENTS$3.control.footerMorePanelOpenChange, open);
+	                            _this.emit(EVENTS$1.control.footerMorePanelOpenChange, open);
 	                        }
 	                    });
 	                }
@@ -19514,10 +20002,16 @@
 	   * @since 3.2.0
 	   */ _proto.setSpaceId = function setSpaceId(spaceId) {
 	        var _this_urlInfo_searchParams;
+	        var prevUrl = this._url;
 	        if (this.urlInfo.recType === 'cloud' && ((_this_urlInfo_searchParams = this.urlInfo.searchParams) == null ? void 0 : _this_urlInfo_searchParams.busType) === '7') {
 	            this._url = this._url.replace(/spaceId=\d+/, "spaceId=" + spaceId);
 	        }
 	        this.options.spaceId = spaceId;
+	        if (this._url !== prevUrl) {
+	            this._updateControlsOptions({
+	                url: this._url
+	            });
+	        }
 	    };
 	    /**
 	   * @deprecated 请使用 {@link setSpaceId}，此别名仅作兼容保留
@@ -20297,6 +20791,47 @@
 	    _proto._updateServicesOptions = function _updateServicesOptions(options) {
 	        var _this_services_updateOptions, _this_services;
 	        (_this_services = this.services) == null ? void 0 : (_this_services_updateOptions = _this_services.updateOptions) == null ? void 0 : _this_services_updateOptions.call(_this_services, options);
+	        this._updateControlsOptions(options);
+	    };
+	    /**
+	   * 遍历所有控件并更新配置
+	   *
+	   * 播放地址、鉴权信息等运行期配置变化后调用：把 `options` 与当前由播放地址派生的
+	   * `url` / `urlInfo` / `playType` / `deviceSerial` / `channelNo` 以及最新的 `props` 快照
+	   * 组装成增量配置，逐个分发给控件（控件按需覆盖 `updateOptions`）。
+	   * @param options 发生变化的配置项（`ServicesOptions` 的字段或控件配置增量）
+	   */ _proto._updateControlsOptions = function _updateControlsOptions(options) {
+	        if (options === void 0) options = {};
+	        var _options_url, _options_urlInfo, _options_playType;
+	        var controls = this.controls || {};
+	        var url = (_options_url = options.url) != null ? _options_url : this.url;
+	        var urlInfo = (_options_urlInfo = options.urlInfo) != null ? _options_urlInfo : url === this.url ? this.urlInfo : url ? distExports$4.parseEzopenUrl(url) : {};
+	        var playType = (_options_playType = options.playType) != null ? _options_playType : url === this.url ? this.playType : this._resolvePlayType(url);
+	        var parsedInfo = urlInfo;
+	        var props = _getThemeProps(this, {
+	            url: url,
+	            urlInfo: urlInfo,
+	            playType: playType
+	        });
+	        var patch = _extends({}, options, {
+	            url: url,
+	            urlInfo: urlInfo,
+	            playType: playType,
+	            deviceSerial: parsedInfo == null ? void 0 : parsedInfo.deviceSerial,
+	            channelNo: parsedInfo == null ? void 0 : parsedInfo.channelNo,
+	            props: props,
+	            sdkType: this.options.sdkType
+	        });
+	        if (patch.env === undefined && this.options.env !== undefined) {
+	            patch.env = this.options.env;
+	        }
+	        Object.values(controls).forEach(function(control) {
+	            if (!control) return;
+	            var updateOptions = control.updateOptions;
+	            if (typeof updateOptions === 'function') {
+	                updateOptions.call(control, _extends({}, patch));
+	            }
+	        });
 	    };
 	    _create_class(Theme, [
 	        {
@@ -20324,10 +20859,10 @@
 	                            url = urlObj1.toString();
 	                        }
 	                    }
+	                    this._url = url;
 	                    this._updateServicesOptions({
 	                        url: url
 	                    });
-	                    this._url = url;
 	                }
 	            }
 	        },
@@ -20368,20 +20903,7 @@
 	   * theme.playType // 'cloudRec'
 	   * ```
 	   */ function get() {
-	                if (this.isEzvizPlaybackUrl(this._url)) {
-	                    var _this_urlInfo, _this_urlInfo_searchParams, _this_urlInfo1, _this_urlInfo2;
-	                    if (((_this_urlInfo = this.urlInfo) == null ? void 0 : _this_urlInfo.recType) === 'cloud' && ((_this_urlInfo1 = this.urlInfo) == null ? void 0 : (_this_urlInfo_searchParams = _this_urlInfo1.searchParams) == null ? void 0 : _this_urlInfo_searchParams.busType) === '7') {
-	                        // 标准流不支持云录制
-	                        return 'cloudRecord';
-	                    } else if (((_this_urlInfo2 = this.urlInfo) == null ? void 0 : _this_urlInfo2.recType) === 'cloud') {
-	                        return 'cloudRec';
-	                    } else {
-	                        return 'rec';
-	                    }
-	                } else if (this.isEzvizLiveUrl(this._url)) {
-	                    return 'live';
-	                }
-	                return '';
+	                return this._resolvePlayType(this._url);
 	            }
 	        },
 	        {
@@ -20505,11 +21027,11 @@
 	                        });
 	                        this._disabled(true);
 	                    }
-	                    this.emit(EVENTS$3.play, playing);
+	                    this.emit(EVENTS$1.play, playing);
 	                    if ((_this_controls = this.controls) == null ? void 0 : _this_controls.playControl) {
 	                        if (this.controls.playControl.playing !== playing) {
 	                            var _this_controls1;
-	                            (_this_controls1 = this.controls) == null ? void 0 : _this_controls1.playControl.emit(EVENTS$3.play, playing);
+	                            (_this_controls1 = this.controls) == null ? void 0 : _this_controls1.playControl.emit(EVENTS$1.play, playing);
 	                        }
 	                    }
 	                    (_this__pauseControl = this._pauseControl) == null ? void 0 : (_this__pauseControl_show = _this__pauseControl.show) == null ? void 0 : _this__pauseControl_show.call(_this__pauseControl, playing);
@@ -20553,7 +21075,7 @@
 	                }
 	                if (this._loading !== loading) {
 	                    this._loading = loading;
-	                    this.emit(EVENTS$3.loading, loading);
+	                    this.emit(EVENTS$1.loading, loading);
 	                }
 	            }
 	        },
@@ -20575,14 +21097,14 @@
 	                    if (this._volume !== volume) {
 	                        var _this_controls;
 	                        this._volume = volume;
-	                        this.emit(EVENTS$3.volumechange, volume, this._muted);
+	                        this.emit(EVENTS$1.volumechange, volume, this._muted);
 	                        // prettier-ignore
 	                        if ((_this_controls = this.controls) == null ? void 0 : _this_controls.volumeControl) {
 	                            var _this_controls_volumeControl, _this_controls1;
 	                            // 防止多次触发
 	                            if (((_this_controls1 = this.controls) == null ? void 0 : (_this_controls_volumeControl = _this_controls1.volumeControl) == null ? void 0 : _this_controls_volumeControl.volume) !== volume) {
 	                                // prettier-ignore
-	                                this.controls.volumeControl.emit(EVENTS$3.volumechange, volume, this._muted);
+	                                this.controls.volumeControl.emit(EVENTS$1.volumechange, volume, this._muted);
 	                            }
 	                        }
 	                    }
@@ -20608,14 +21130,14 @@
 	                if (this._muted !== muted) {
 	                    var _this_controls;
 	                    this._muted = muted;
-	                    this.emit(EVENTS$3.volumechange, this._volume, this._muted);
+	                    this.emit(EVENTS$1.volumechange, this._volume, this._muted);
 	                    // 防止多次触发
 	                    // prettier-ignore
 	                    if ((_this_controls = this.controls) == null ? void 0 : _this_controls.volumeControl) {
 	                        var _this_controls_volumeControl, _this_controls1;
 	                        if (((_this_controls1 = this.controls) == null ? void 0 : (_this_controls_volumeControl = _this_controls1.volumeControl) == null ? void 0 : _this_controls_volumeControl.muted) !== muted) {
 	                            // prettier-ignore
-	                            this.controls.volumeControl.emit(EVENTS$3.volumechange, this._volume, muted);
+	                            this.controls.volumeControl.emit(EVENTS$1.volumechange, this._volume, muted);
 	                        }
 	                    }
 	                }
@@ -20633,7 +21155,7 @@
 	   */ function set(zooming) {
 	                if (this._zooming !== zooming) {
 	                    this._zooming = zooming;
-	                    this.emit(EVENTS$3.zoomingChange, zooming);
+	                    this.emit(EVENTS$1.zoomingChange, zooming);
 	                    if (this.zoomUtil) {
 	                        if (zooming) {
 	                            var _this_zoomUtil_setUpEventListeners, _this_zoomUtil, _this_zoomUtil_setAllowZoom, _this_zoomUtil1;
@@ -20717,7 +21239,7 @@
 	                if (zoom !== this._zoom) {
 	                    var _this_zoomUtil_setZoom, _this_zoomUtil, _this;
 	                    this._zoom = zoom;
-	                    this.emit(EVENTS$3.zoomChange, zoom);
+	                    this.emit(EVENTS$1.zoomChange, zoom);
 	                    (_this = this) == null ? void 0 : (_this_zoomUtil = _this.zoomUtil) == null ? void 0 : (_this_zoomUtil_setZoom = _this_zoomUtil.setZoom) == null ? void 0 : _this_zoomUtil_setZoom.call(_this_zoomUtil, zoom);
 	                }
 	            }
@@ -20757,7 +21279,7 @@
 	                speed = +speed;
 	                if (speed !== +this._speed) {
 	                    this._speed = speed;
-	                    this.emit(EVENTS$3.speedChange, speed);
+	                    this.emit(EVENTS$1.speedChange, speed);
 	                }
 	            }
 	        },
@@ -20986,14 +21508,14 @@
 	        }
 	    ]);
 	    return Theme;
-	}(EventEmitter$1);
+	}(EventEmitter);
 	/** 所有私有流的模板 @since 0.0.1 */ Theme.TEMPLATES = TEMPLATES;
-	/** 事件名称 @since 0.0.1 */ Theme.EVENTS = EVENTS$3;
+	/** 事件名称 @since 0.0.1 */ Theme.EVENTS = EVENTS$1;
 	/** 语言包 @since 0.0.1 */ Theme.LOCALES = {
 	    zh: zh,
 	    en: en
 	};
-	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.2.2-beta.12';
+	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.3.0-beta.1';
 	/** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 	// 不要动这里的代码， 这个出口是为了编译成 umd 规范的文件
