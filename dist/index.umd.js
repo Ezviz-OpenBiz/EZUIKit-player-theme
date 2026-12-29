@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.3.0-beta.2
-* Copyright (c) 2026-12-29 13:28:16 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.3.0-beta.3
+* Copyright (c) 2026-12-29 14:03:50 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 (function (global, factory) {
@@ -871,6 +871,8 @@
 	   * |:-------------:|:---------------:|
 	   * | 插入第一个位置 |    追加在末尾    |
 	   */ _proto.resetPopupContainer = function resetPopupContainer(popupContainer, append, element) {
+	        // destroy() 后 $container 已被置空，不再允许重新挂载
+	        if (!this.$container) return;
 	        if (popupContainer !== this.$popupContainer) {
 	            if (this.$popupContainer.contains(this.$container)) {
 	                this.$popupContainer.removeChild(this.$container);
@@ -1131,6 +1133,8 @@
 	   * @remarks `html` 会原样写入 `innerHTML`，**不做转义**，仅接受可信内容。
 	   * @param html 自定义动画内容, 如果不存在则使用默认动画
 	   */ _proto.show = function show(html) {
+	        // 控件销毁后不再访问已清空的 $container
+	        if (!this.$container) return;
 	        if (html) this.$container.innerHTML = html;
 	        // 初始化， 出流再等待中（回放出流结束不包括）
 	        this.$container.style.display = 'flex';
@@ -1217,6 +1221,8 @@
 	   * 设置封面 这里不对 poster 进行缓存，如果有值优先使用，如果没有值优先使用 初始化传入的值
 	   * @param {string} poster 封面地址或 base64 数据
 	   */ _proto.setPoster = function setPoster(poster) {
+	        // 控件销毁后不再访问已清空的 $container
+	        if (!this.$container) return;
 	        poster = poster != null ? poster : this._options.poster;
 	        // 空值一律清空。原先只判 `=== ''`，poster 为 undefined 时会渲染出
 	        // `<img src="undefined">`，浏览器会去请求 ./undefined 再触发 error 回调
@@ -1575,6 +1581,8 @@
 	        var _this = this;
 	        if (type === void 0) type = 'info';
 	        if (duration === void 0) duration = 2;
+	        // 控件销毁后不再渲染 toast，避免在 rootContainer 上残留节点与定时器
+	        if (!this.$container) return;
 	        if (this._toastTimer) clearTimeout(this._toastTimer);
 	        this._toastTimer = null;
 	        if (this.options.rootContainer) {
@@ -1605,6 +1613,9 @@
 	        var _this = this;
 	        if (duration === void 0) duration = 0;
 	        if (type === void 0) type = 'info';
+	        // 控件销毁后 Control.destroy() 会清空 $container；此时再调用（如播放器销毁后异步回调）
+	        // 必须直接忽略，否则写 null.innerHTML 会抛 TypeError
+	        if (!this.$container) return;
 	        if (this._timer) {
 	            // 清除上一次的定时器
 	            clearTimeout(this._timer);
@@ -3039,7 +3050,9 @@
 	        this.$container.appendChild(this.$content);
 	    };
 	    _proto._updateUI = function _updateUI() {
+	        // 销毁后 $content 已被置空，不再更新 UI
 	        var $progress = this.$content;
+	        if (!$progress) return;
 	        $progress == null ? void 0 : $progress.setAttribute('data-value', this._value + '');
 	        // prettier-ignore
 	        if ($progress.querySelector("." + PREFIX_CLASS$1 + "-progress-slider-fill")) {
@@ -3370,6 +3383,8 @@
 	        }
 	    };
 	    _proto._updateUI = function _updateUI() {
+	        // 控件销毁后 $container 已被置空，不再更新图标状态
+	        if (!this.$container) return;
 	        this._$content.classList.remove(PREFIX_CLASS$1 + '-icon-volume-muted');
 	        this._$content.classList.remove(PREFIX_CLASS$1 + '-icon-volume-zero');
 	        this._$content.classList.remove(PREFIX_CLASS$1 + '-icon-volume-low');
@@ -4200,7 +4215,8 @@
 	   * 销毁
 	   */ _proto.destroy = function destroy() {
 	        var _this__fullscreenUtil;
-	        this.$container.innerHTML = '';
+	        // 重复 destroy 时 $container 已被 Control.destroy() 置空
+	        if (this.$container) this.$container.innerHTML = '';
 	        (_this__fullscreenUtil = this._fullscreenUtil) == null ? void 0 : _this__fullscreenUtil.destroy();
 	        this._fullscreenUtil = null;
 	        Control.prototype.destroy.call(this);
@@ -4298,8 +4314,8 @@
 	    /**
 	   * 销毁
 	   */ _proto.destroy = function destroy() {
-	        var _this__delegation;
-	        this.$container.removeEventListener('dblclick', this._onDBlClick);
+	        var _this_$container, _this__delegation;
+	        (_this_$container = this.$container) == null ? void 0 : _this_$container.removeEventListener('dblclick', this._onDBlClick);
 	        (_this__delegation = this._delegation) == null ? void 0 : _this__delegation.destroy();
 	        this._delegation = null;
 	        Control.prototype.destroy.call(this);
@@ -4323,6 +4339,8 @@
 	   * 添加回放类型图标
 	   * @param {string} id 回放类型 'rec' | 'cloudRec' | 'cloudRecord'
 	   */ _proto.addRecType = function addRecType(id) {
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        var spanIcon = '';
 	        switch(id){
 	            case 'rec':
@@ -4354,6 +4372,8 @@
 	        }
 	    };
 	    _proto._activeIcon = function _activeIcon(type) {
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        var $list = this.$container.querySelectorAll("." + PREFIX_CLASS$1 + "-icon");
 	        $list.forEach(function($item) {
 	            $item.classList.remove("" + PREFIX_CLASS$1 + "-active");
@@ -7649,7 +7669,7 @@
 	                            this.post(API.ezopen, {
 	                                body: formData,
 	                                headers: {
-	                                    sdkVersion: '3.3.0-beta.2'
+	                                    sdkVersion: '3.3.0-beta.3'
 	                                }
 	                            }).then(function(response) {
 	                                return _async_to_generator$e(function() {
@@ -9783,12 +9803,17 @@
 	        if (this.active) {
 	            var _this__$zoomPanel_classList, _this__$zoomPanel;
 	            (_this__$zoomPanel = this._$zoomPanel) == null ? void 0 : (_this__$zoomPanel_classList = _this__$zoomPanel.classList) == null ? void 0 : _this__$zoomPanel_classList.add("" + PREFIX_CLASS$1 + "-hide");
-	            this._progress.value = 1;
+	            if (this._progress) this._progress.value = 1;
 	            this.active = false;
 	            Control.prototype.reset.call(this, hide);
 	        }
 	    };
 	    _proto.destroy = function destroy() {
+	        var // Progress 的委托监听需一并销毁，否则销毁后残留监听引用已移除的面板节点
+	        _this__progress_destroy, _this__progress;
+	        (_this__progress = this._progress) == null ? void 0 : (_this__progress_destroy = _this__progress.destroy) == null ? void 0 : _this__progress_destroy.call(_this__progress);
+	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+	        this._progress = null;
 	        if (this._options.rootContainer && this._$zoomPanel) {
 	            var _this__options_rootContainer;
 	            (_this__options_rootContainer = this._options.rootContainer) == null ? void 0 : _this__options_rootContainer.removeChild(this._$zoomPanel);
@@ -9833,7 +9858,7 @@
 	                } else {
 	                    var _this__$zoomPanel_classList1, _this__$zoomPanel1;
 	                    (_this__$zoomPanel1 = this._$zoomPanel) == null ? void 0 : (_this__$zoomPanel_classList1 = _this__$zoomPanel1.classList) == null ? void 0 : _this__$zoomPanel_classList1.add("" + PREFIX_CLASS$1 + "-hide");
-	                    this._progress.value = 1;
+	                    if (this._progress) this._progress.value = 1;
 	                    this.emit(EVENTS$1.control.zoomPanelOpenChange, false);
 	                }
 	            }
@@ -10837,6 +10862,9 @@
 	        }
 	        (_this_$panel = this.$panel) == null ? void 0 : _this_$panel.removeEventListener('dblclick', this._onDBlPanelClick);
 	        (_this_$panel1 = this.$panel) == null ? void 0 : (_this_$panel_remove = _this_$panel1.remove) == null ? void 0 : _this_$panel_remove.call(_this_$panel1);
+	        // 销毁后置空，避免 active setter 继续操作已移除的节点
+	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+	        this.$panel = null;
 	        Control.prototype.destroy.call(this);
 	    };
 	    _proto._render = function _render() {
@@ -10933,7 +10961,8 @@
 	                return this._isRotated;
 	            },
 	            set: function set(rotated) {
-	                this._ptzControl.isRotate = rotated;
+	                // 控件销毁后 _ptzControl 已被置空
+	                if (this._ptzControl) this._ptzControl.isRotate = rotated;
 	                this._isRotated = rotated;
 	            }
 	        },
@@ -10950,9 +10979,11 @@
 	                this._active = active;
 	                this._updateActiveState(active);
 	                if (this._active) {
-	                    this.$panel.classList.remove("" + PREFIX_CLASS$1 + "-hide");
+	                    var _this_$panel;
+	                    (_this_$panel = this.$panel) == null ? void 0 : _this_$panel.classList.remove("" + PREFIX_CLASS$1 + "-hide");
 	                } else {
-	                    this.$panel.classList.add("" + PREFIX_CLASS$1 + "-hide");
+	                    var _this_$panel1;
+	                    (_this_$panel1 = this.$panel) == null ? void 0 : _this_$panel1.classList.add("" + PREFIX_CLASS$1 + "-hide");
 	                }
 	            }
 	        }
@@ -11116,6 +11147,8 @@
 	                return this._active;
 	            },
 	            set: function set(active) {
+	                // 控件销毁后不再启动录制计时器，避免 setInterval 泄漏
+	                if (!this.$container) return;
 	                if (this._disabled && !this._active) {
 	                    // 不允许禁用情况下激活
 	                    return;
@@ -11688,7 +11721,7 @@
 	   * 更新控件配置：播放地址 / 鉴权变化后更新面板的设备与鉴权信息
 	   */ _proto.updateOptions = function updateOptions(options) {
 	        if (options === void 0) options = {};
-	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$b(options)) !== 'object') return;
+	        if (!options || (typeof options === "undefined" ? "undefined" : _type_of$b(options)) !== 'object' || !this.$container) return;
 	        Control.prototype.updateOptions.call(this, options);
 	        this._options = _extends$n({}, this._options, options);
 	        if (options.sdkType !== undefined) {
@@ -11769,6 +11802,8 @@
 	    };
 	    _proto._render = function _render() {
 	        var _this_locale;
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        this.$container.innerHTML = IconComponents.broadcast({
 	            title: (_this_locale = this.locale) == null ? void 0 : _this_locale.BTN_BROADCAST
 	        });
@@ -12173,6 +12208,8 @@
 	    /**
 	   * 打开 AI 对话框（面板不存在时创建）
 	   */ _proto.open = function open() {
+	        // 控件销毁后 $container 已被置空，不再创建面板 / 渲染
+	        if (!this.$container) return;
 	        if (this.active) return;
 	        this._togglePanel(true);
 	        this._setActive(true);
@@ -12229,6 +12266,8 @@
 	        return (urlInfo == null ? void 0 : (_urlInfo_searchParams = urlInfo.searchParams) == null ? void 0 : _urlInfo_searchParams.busType) !== '7' && (urlInfo == null ? void 0 : urlInfo.recType) === 'cloud' && this._options.sdkType === 'base';
 	    };
 	    _proto._updateVisible = function _updateVisible() {
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        if (this._visible()) {
 	            this.$container.style.removeProperty('display');
 	        } else {
@@ -12389,6 +12428,8 @@
 	    };
 	    _proto._render = function _render() {
 	        var _this_locale;
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        this.$container.innerHTML = IconComponents.aiChat({
 	            title: (_this_locale = this.locale) == null ? void 0 : _this_locale.BTN_AICHAT,
 	            line_id: 'ezpleyer___AI_CHAT_LINEAR_GRADIENT___' + '' + uuid()
@@ -13381,7 +13422,8 @@
 	    _proto._render = function _render(item) {
 	        var _ref;
 	        var _this__options_fieldNames;
-	        if (this.list.length === 0) {
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container || this.list.length === 0) {
 	            return;
 	        }
 	        var labelKey = (_ref = (_this__options_fieldNames = this._options.fieldNames) == null ? void 0 : _this__options_fieldNames.label) != null ? _ref : 'label';
@@ -13496,7 +13538,8 @@
 	            },
 	            set: function set(disabled) {
 	                this._disabled = disabled;
-	                this._picker.disabled = disabled;
+	                // 控件销毁后 _picker 已被置空
+	                if (this._picker) this._picker.disabled = disabled;
 	                this._updateDisabledState(disabled);
 	            }
 	        }
@@ -14081,6 +14124,8 @@
 	        this._updateVisible();
 	    };
 	    /** 显示条件：设备支持主子码流 且 当前是本地回放 */ _proto._updateVisible = function _updateVisible() {
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        var visible = this._supported && this._recType === 'rec';
 	        this.$container.style.display = visible ? '' : 'none';
 	        this.$container.classList.toggle("" + PREFIX_CLASS$1 + "-hide", !visible);
@@ -14257,6 +14302,8 @@
 	   */ _proto.setDate = function setDate(date, change) {
 	        if (change === void 0) change = true;
 	        var _this_datePicker;
+	        // 控件销毁后 datePicker 与 $container 均已清空，直接忽略
+	        if (!this.$container) return;
 	        (_this_datePicker = this.datePicker) == null ? void 0 : _this_datePicker.setCurrent(date, change);
 	        // 主动设值由调用方发起，同步展示月份但不触发年 / 月变化回调
 	        if (date) this._renderMonth = distExports$4.DateTime.format(date, 'YYYY-MM');
@@ -14429,6 +14476,8 @@
 	   * @param time 设置的时间 HH:mm:ss
 	   */ _proto.setTime = function setTime(time) {
 	        var _this_timePicker;
+	        // 控件销毁后 timePicker 与 $container 均已清空，直接忽略
+	        if (!this.$container) return;
 	        (_this_timePicker = this.timePicker) == null ? void 0 : _this_timePicker.setCurrent(time);
 	        if (time && this._value !== time) {
 	            this._value = time;
@@ -15078,7 +15127,8 @@
 	        this.timeLineUtil.update(new Date());
 	    };
 	    _proto.setWidth = function setWidth(width) {
-	        if (!distExports$4.isMobile()) this.timeLineUtil.resize(width);
+	        // 控件销毁后 timeLineUtil 已被置空
+	        if (!distExports$4.isMobile() && this.timeLineUtil) this.timeLineUtil.resize(width);
 	    };
 	    _proto._renderAddReduce = function _renderAddReduce() {
 	        var _this = this;
@@ -15419,6 +15469,8 @@
 	    var _proto = Device.prototype;
 	    _proto._render = function _render() {
 	        var _this___options_props;
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        // deviceSerial 由播放地址解析而来（parseEzopenUrl 对它不做字符校验），
 	        // 这里只需要纯文本，用 textContent 从根上避免注入
 	        var $span = document.createElement('span');
@@ -15449,6 +15501,8 @@
 	   * @param deviceSerial - 设备序列号
 	   * @param deviceName - 设备名称
 	   */ _proto.update = function update(deviceName, deviceSerial) {
+	        // 控件销毁后 $container 已被置空
+	        if (!this.$container) return;
 	        if (this.$container.querySelector("." + PREFIX_CLASS$1 + "-text-device")) {
 	            var $span = this.$container.querySelector("." + PREFIX_CLASS$1 + "-text-device");
 	            var text = this._splicingString(deviceName, deviceSerial);
@@ -15825,17 +15879,27 @@
 	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	        theme.controls = null;
 	    }
+	    // 销毁后同步置空引用：避免销毁后的 theme.loading / setPoster / zoom 等公共 setter
+	    // 继续访问已销毁控件（Control.destroy() 已清空 $container）
 	    if (theme._pauseControl) {
 	        theme._pauseControl.destroy == null ? void 0 : theme._pauseControl.destroy.call(theme._pauseControl);
+	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+	        theme._pauseControl = null;
 	    }
 	    if (theme._loadingControl) {
 	        theme._loadingControl.destroy == null ? void 0 : theme._loadingControl.destroy.call(theme._loadingControl);
+	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+	        theme._loadingControl = null;
 	    }
 	    if (theme.messageControl) {
 	        theme.messageControl.destroy == null ? void 0 : theme.messageControl.destroy.call(theme.messageControl);
+	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+	        theme.messageControl = null;
 	    }
 	    if (theme.posterControl) {
 	        theme.posterControl.destroy == null ? void 0 : theme.posterControl.destroy.call(theme.posterControl);
+	        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+	        theme.posterControl = null;
 	    }
 	    if (theme._headerMoreControl) {
 	        theme._headerMoreControl.destroy == null ? void 0 : theme._headerMoreControl.destroy.call(theme._headerMoreControl);
@@ -21519,7 +21583,7 @@
 	    zh: zh,
 	    en: en
 	};
-	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.3.0-beta.2';
+	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.3.0-beta.3';
 	/** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 	// 不要动这里的代码， 这个出口是为了编译成 umd 规范的文件
