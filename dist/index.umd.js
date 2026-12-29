@@ -1,6 +1,6 @@
 /*
-* @ezuikit/player-theme v3.3.0-beta.1
-* Copyright (c) 2026-12-28 09:47:07 Ezviz-OpenBiz
+* @ezuikit/player-theme v3.3.0-beta.2
+* Copyright (c) 2026-12-29 13:28:16 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 (function (global, factory) {
@@ -1648,9 +1648,13 @@
 	   * 隐藏消息， 并清空消息内容
 	   */ _proto.hide = function hide() {
 	        var _this = this;
+	        var _this_$popupContainer;
+	        // 控件销毁后 Control.destroy() 会清空 $container；此时再调用 hide()（例如播放器销毁后
+	        // 异步回调隐藏消息）必须直接忽略，否则写 null.innerHTML 会抛 TypeError (BUGOL-31429)
+	        if (!this.$container) return;
 	        // 每次隐藏都清空内 消息内容
 	        this.$container.innerHTML = '';
-	        Array.from(this.$popupContainer.classList).forEach(function(className) {
+	        Array.from(((_this_$popupContainer = this.$popupContainer) == null ? void 0 : _this_$popupContainer.classList) || []).forEach(function(className) {
 	            var regex = new RegExp("^" + PREFIX_CLASS$1 + "-has-message", 'ig');
 	            if (regex.test(className)) {
 	                _this.$popupContainer.classList.remove(className);
@@ -7645,7 +7649,7 @@
 	                            this.post(API.ezopen, {
 	                                body: formData,
 	                                headers: {
-	                                    sdkVersion: '3.3.0-beta.1'
+	                                    sdkVersion: '3.3.0-beta.2'
 	                                }
 	                            }).then(function(response) {
 	                                return _async_to_generator$e(function() {
@@ -19423,7 +19427,7 @@
 	    /** 初始化配置项 */ _proto._initOptions = function _initOptions(options) {
 	        var _this = this;
 	        if (options === void 0) options = {};
-	        var _this_options_loggerOptions, _this_options_extraParams, _this_options_extraParams1, _this_options_definitionOptions;
+	        var _this_options_extraParams, _this_options_extraParams1, _this_options_definitionOptions;
 	        // 先对模块级默认配置做一次深拷贝，得到全新的嵌套对象/数组，
 	        // 避免 this.options 与 THEME_DEFAULT_OPTIONS（如 mobileExtendOptions.controls、env、loggerOptions）
 	        // 共享引用而在多实例间相互污染。
@@ -19449,9 +19453,9 @@
 	            throw new Error('container node cannot be video or canvas!');
 	        }
 	        this.staticPath = this.options.staticPath;
-	        this.logger = Logger(_extends({}, this.options.loggerOptions || {}, {
-	            name: ((_this_options_loggerOptions = this.options.loggerOptions) == null ? void 0 : _this_options_loggerOptions.name) || this.options.type.toUpperCase()
-	        }));
+	        this.logger = Logger(_extends({
+	            name: 'theme' + (typeof this.options.id === 'string' ? ' #' + this.options.id : '')
+	        }, this.options.loggerOptions || {}));
 	        this.logger.log(navigator.userAgent || 'unknown');
 	        this.logger.log('[Theme Version] ', Theme.THEME_VERSION);
 	        if ('container' in this.options) {
@@ -21515,7 +21519,7 @@
 	    zh: zh,
 	    en: en
 	};
-	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.3.0-beta.1';
+	/** 版本号 @since 0.0.1 */ Theme.THEME_VERSION = '3.3.0-beta.2';
 	/** 清晰度 */ Theme.VIDEO_LEVEL_NAME = VIDEO_LEVEL_NAME;
 
 	// 不要动这里的代码， 这个出口是为了编译成 umd 规范的文件
